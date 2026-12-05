@@ -658,6 +658,10 @@ Nhiệm vụ của bạn:
       selectedClassId: 'CLS_12A1',
       draftQuestions: [],
       activeExamSession: null,
+      studentPortalLocked: false,
+      lockedExamId: null,
+      lockedHomeworkId: null,
+      studentSessionVerified: null,
       _lastDigitizedRows: [],
       _lastShuffledPack: null,
       _aiGenContext: {
@@ -828,16 +832,28 @@ Nhiệm vụ của bạn:
         try {
           const params = new URLSearchParams(window.location.search);
           const examId = params.get('exam');
-          if (examId) {
-            const found = this.state.exams.find(e => e.id === examId);
-            if (found) {
-              this.state.role = 'student';
-              const cls = this.getClassById(found.classId);
-              if (cls && cls.students.length > 0) {
-                this.state.activeStudentId = cls.students[0].id;
-              }
+          const hwId = params.get('hw');
+          const modeParam = params.get('mode');
+          if (examId || hwId || modeParam === 'student') {
+            this.studentPortalLocked = true;
+            this.state.role = 'student';
+            this.studentSessionVerified = null;
+            if (examId) {
+              this.lockedExamId = examId;
               this.currentTab = 'student_exams';
-              setTimeout(() => this.openExamConfirmModal(found.id), 250);
+              const found = this.state.exams.find(e => e.id === examId);
+              if (found) {
+                setTimeout(() => this.openStudentQRLoginModal(found.id, 'exam'), 150);
+              }
+            } else if (hwId) {
+              this.lockedHomeworkId = hwId;
+              this.currentTab = 'student_homeworks';
+              const foundHw = this.state.homeworks.find(h => h.id === hwId);
+              if (foundHw) {
+                setTimeout(() => this.openStudentQRLoginModal(foundHw.id, 'homework'), 150);
+              }
+            } else {
+              this.currentTab = 'student_exams';
             }
           }
         } catch (_) {}
@@ -978,12 +994,16 @@ Nhiệm vụ của bạn:
       // NAVIGATION & ROLE SWITCHING
       // =========================================================================
       switchRole(newRole) {
+        if (this.studentPortalLocked && newRole === 'teacher') {
+          this.toast('Bạn đang truy cập bằng mã giao bài của Giáo viên — không được phép chuyển sang màn hình Giáo viên!', 'error');
+          return;
+        }
         if (this.activeExamSession) {
           this.toast('Không thể chuyển vai trò khi đang làm bài thi trực tuyến!', 'warning');
           return;
         }
         this.state.role = newRole;
-        this.currentTab = newRole === 'teacher' ? 'dashboard' : 'student_homeworks';
+        this.currentTab = newRole === 'teacher' ? 'dashboard' : 'student_exams';
         this.saveState();
         this.renderHeader();
         this.renderMain();
@@ -1063,23 +1083,30 @@ Nhiệm vụ của bạn:
 
             <!-- Role Switcher -->
             <div class="flex items-center gap-2 shrink-0">
-              ${!isTeacher && allStudents.length > 0 ? `
-                <select onchange="app.switchActiveStudent(this.value)"
-                  class="hidden md:block px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 max-w-[180px]">
-                  ${allStudents.map(s => `<option value="${s.id}" ${activeSt && activeSt.id === s.id ? 'selected' : ''}>${this.escapeHtml(s.fullName)} (${this.escapeHtml(s.className.split('-')[0].trim())})</option>`).join('')}
-                </select>
-              ` : ''}
+              ${this.studentPortalLocked ? `
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-extrabold text-indigo-800">
+                  <i class="fa-solid fa-lock text-indigo-600"></i>
+                  <span>Cổng Học Sinh (Chỉ làm bài được giao)</span>
+                </div>
+              ` : `
+                ${!isTeacher && allStudents.length > 0 ? `
+                  <select onchange="app.switchActiveStudent(this.value)"
+                    class="hidden md:block px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 max-w-[180px]">
+                    ${allStudents.map(s => `<option value="${s.id}" ${activeSt && activeSt.id === s.id ? 'selected' : ''}>${this.escapeHtml(s.fullName)} (${this.escapeHtml(s.className.split('-')[0].trim())})</option>`).join('')}
+                  </select>
+                ` : ''}
 
-              <div class="bg-slate-100 p-1 rounded-xl flex items-center text-xs font-bold">
-                <button onclick="app.switchRole('teacher')"
-                  class="px-2.5 py-1 rounded-lg transition-all cursor-pointer ${isTeacher ? 'bg-white text-blue-700 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}">
-                  <i class="fa-solid fa-chalkboard-user mr-1"></i>Giáo viên
-                </button>
-                <button onclick="app.switchRole('student')"
-                  class="px-2.5 py-1 rounded-lg transition-all cursor-pointer ${!isTeacher ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}">
-                  <i class="fa-solid fa-user-graduate mr-1"></i>Học sinh
-                </button>
-              </div>
+                <div class="bg-slate-100 p-1 rounded-xl flex items-center text-xs font-bold">
+                  <button onclick="app.switchRole('teacher')"
+                    class="px-2.5 py-1 rounded-lg transition-all cursor-pointer ${isTeacher ? 'bg-white text-blue-700 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}">
+                    <i class="fa-solid fa-chalkboard-user mr-1"></i>Giáo viên
+                  </button>
+                  <button onclick="app.switchRole('student')"
+                    class="px-2.5 py-1 rounded-lg transition-all cursor-pointer ${!isTeacher ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-500 hover:text-slate-800'}">
+                    <i class="fa-solid fa-user-graduate mr-1"></i>Học sinh
+                  </button>
+                </div>
+              `}
             </div>
           </div>
         `;
@@ -2671,74 +2698,206 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
         this.toast(`AI đã sinh thành công ${generated.length} câu hỏi chuẩn cấu trúc Bộ GD&ĐT!`, 'success');
       },
 
+      matchCurriculumTopicForMatrixRow(topicLabel, topics) {
+        const normLabel = topicLabel.toLowerCase();
+        let bestTopic = null;
+        let bestScore = 0;
+        const keywords = normLabel.split(/[^a-zà-ỹ0-9]+/).filter(w => w.length >= 3);
+
+        topics.forEach(tp => {
+          const hay = (tp.title + ' ' + tp.objectives).toLowerCase();
+          let score = 0;
+          keywords.forEach(kw => {
+            if (hay.includes(kw)) score += 1;
+          });
+          if (score > bestScore) {
+            bestScore = score;
+            bestTopic = tp;
+          }
+        });
+        return bestScore > 0 ? bestTopic : null;
+      },
+
+      buildStrictMatrixQuestionItem(qType, level, topicTitle, matchedTopic, indexInRow) {
+        const cleanTopic = topicTitle.replace(/^(?:chủ đề|chương|bài)\s*\d*\s*[:\.\-]?\s*/i, '').trim() || topicTitle;
+        if (matchedTopic) {
+          const sameType = (matchedTopic.questions || []).filter(q => q.type === qType);
+          const exactLevel = sameType.filter(q => (q.level || '').toLowerCase() === level.toLowerCase());
+          const candidates = exactLevel.length > 0 ? exactLevel : sameType;
+          if (candidates.length > 0) {
+            const picked = JSON.parse(JSON.stringify(candidates[indexInRow % candidates.length]));
+            picked.level = level;
+            if (indexInRow >= candidates.length) {
+              picked.text = `[${cleanTopic} • Mức ${level} - Câu ${indexInRow + 1}] ` + picked.text;
+            }
+            return picked;
+          }
+        }
+
+        if (qType === 'MCQ') {
+          return {
+            type: 'MCQ',
+            level,
+            text: `[${cleanTopic} - ${level}] Nhận định trọng tâm nào sau đây phản ánh đúng bản chất nội dung "${cleanTopic}" theo yêu cầu cần đạt của Chương trình GDPT 2018?`,
+            options: [
+              `Phản ánh đúng quy luật, đặc điểm cốt lõi và ý nghĩa thực tiễn của ${cleanTopic}.`,
+              `Chỉ tập trung vào các yếu tố hình thức bên ngoài, tách rời bối cảnh của ${cleanTopic}.`,
+              `Phủ nhận vai trò và giá trị nền tảng của nội dung ${cleanTopic}.`,
+              `Không có mối liên hệ nào với chương trình học và thực tiễn vận dụng.`
+            ],
+            correctIndex: 0,
+            points: 0.25,
+            explanation: `Bám sát yêu cầu cần đạt mức độ ${level} của nội dung: ${cleanTopic}.`
+          };
+        }
+
+        if (qType === 'TF') {
+          return {
+            type: 'TF',
+            level,
+            text: `[${cleanTopic} - ${level}] Xét tính đúng sai của các nhận định sau khi phân tích nội dung "${cleanTopic}":`,
+            statements: [
+              `Nội dung "${cleanTopic}" là một mạch kiến thức trọng tâm trong cấu trúc chương trình môn học.`,
+              `Việc nắm vững bản chất "${cleanTopic}" giúp giải quyết hiệu quả các tình huống thực tiễn liên quan.`,
+              `Các yếu tố cấu thành "${cleanTopic}" có mối quan hệ hữu cơ, tác động qua lại lẫn nhau.`,
+              `Nội dung "${cleanTopic}" hoàn toàn không có giá trị vận dụng trong thực tiễn đời sống.`
+            ],
+            tfAnswers: [true, true, true, false],
+            points: 1.0,
+            explanation: `Các mệnh đề a, b, c đúng theo chuẩn kiến thức của "${cleanTopic}"; mệnh đề d sai.`
+          };
+        }
+
+        return {
+          type: 'SA',
+          level,
+          text: `[${cleanTopic} - ${level}] Có bao nhiêu nội dung/yếu tố trọng tâm được xác định trong chuyên đề "${cleanTopic}"? (Ghi số nguyên)`,
+          shortAnswer: '3',
+          points: 0.5,
+          explanation: `Chuyên đề "${cleanTopic}" gồm 3 trọng tâm kiến thức cốt lõi.`
+        };
+      },
+
       generateQuestionsFromMatrixText(matrixText, subject, grade, scale) {
         const subBank = GDPT_2018_CURRICULUM[subject] || GDPT_2018_CURRICULUM['Lịch sử'];
         const topics = subBank[grade] || subBank[Object.keys(subBank)[0]] || [];
-        const poolMCQ = [];
-        const poolTF = [];
-        const poolSA = [];
-
-        topics.forEach(tp => {
-          (tp.questions || []).forEach(q => {
-            if (q.type === 'MCQ') poolMCQ.push(JSON.parse(JSON.stringify(q)));
-            else if (q.type === 'TF') poolTF.push(JSON.parse(JSON.stringify(q)));
-            else if (q.type === 'SA') poolSA.push(JSON.parse(JSON.stringify(q)));
-          });
-        });
-
-        // Đếm số lượng câu yêu cầu từ các dòng ma trận
-        let reqMCQ = 0;
-        let reqTF = 0;
-        let reqSA = 0;
         const lines = matrixText.split(/\r?\n/).filter(l => l.trim());
 
-        lines.forEach(line => {
-          const m1 = line.match(/phần\s*i\b[^0-9]*(\d+)/i) || line.match(/mcq[^0-9]*(\d+)/i);
-          const m2 = line.match(/phần\s*ii\b[^0-9]*(\d+)/i) || line.match(/đúng\s*\/?\s*sai[^0-9]*(\d+)/i);
-          const m3 = line.match(/phần\s*iii\b[^0-9]*(\d+)/i) || line.match(/trả\s*lời\s*ngắn[^0-9]*(\d+)/i);
-          if (m1) reqMCQ += parseInt(m1[1], 10);
-          if (m2) reqTF += parseInt(m2[1], 10);
-          if (m3) reqSA += parseInt(m3[1], 10);
+        const rowSpecs = [];
 
-          // Nếu là dòng CSV có cột số: TT, Chủ đề, NB, TH, TF, SA
-          if (!m1 && !m2 && !m3 && (line.includes('|') || line.includes(','))) {
+        lines.forEach((rawLine, lineIdx) => {
+          const line = rawLine.trim();
+          if (/^(?:ma\s*trận|tt|stt|tổng\s*cộng|tổng\s*số|ghi\s*chú)/i.test(line)) return;
+
+          // Pattern 1: Structured text with explicit Phần I / Phần II / Phần III counts on a topic row
+          const hasPartTags = /phần\s*i|phần\s*ii|phần\s*iii|mcq|đúng\s*\/?\s*sai|trả\s*lời\s*ngắn/i.test(line);
+          if (hasPartTags) {
+            const topicPart = line.split('|')[0].trim() || `Nội dung kiến thức ${rowSpecs.length + 1}`;
+            const m1 = line.match(/phần\s*i[^0-9]*(\d+)/i) || line.match(/mcq[^0-9]*(\d+)/i);
+            const m2 = line.match(/phần\s*ii[^0-9]*(\d+)/i) || line.match(/đúng\s*\/?\s*sai[^0-9]*(\d+)/i);
+            const m3 = line.match(/phần\s*iii[^0-9]*(\d+)/i) || line.match(/trả\s*lời\s*ngắn[^0-9]*(\d+)/i);
+
+            const nbMatch = line.match(/(\d+)\s*nb/i);
+            const thMatch = line.match(/(\d+)\s*th/i);
+            const vdMatch = line.match(/(\d+)\s*vd/i);
+
+            const cMcq = m1 ? parseInt(m1[1], 10) : 0;
+            const cTf = m2 ? parseInt(m2[1], 10) : 0;
+            const cSa = m3 ? parseInt(m3[1], 10) : 0;
+
+            if (cMcq > 0 || cTf > 0 || cSa > 0) {
+              rowSpecs.push({
+                topicTitle: topicPart,
+                mcqNB: nbMatch ? parseInt(nbMatch[1], 10) : Math.ceil(cMcq / 2),
+                mcqTH: thMatch ? parseInt(thMatch[1], 10) : Math.floor(cMcq / 2),
+                mcqVD: vdMatch ? parseInt(vdMatch[1], 10) : Math.max(0, cMcq - Math.ceil(cMcq / 2) - Math.floor(cMcq / 2)),
+                mcqTotal: cMcq,
+                tfCount: cTf,
+                saCount: cSa
+              });
+              return;
+            }
+          }
+
+          // Pattern 2: CSV / Pipe table row: TT | Chủ đề / Nội dung | NB | TH | Phần II (Đ/S) | Phần III (TLN) | Tổng điểm
+          if (line.includes('|') || line.includes(',')) {
             const cols = line.split(/[|,]/).map(c => c.trim());
-            const nums = cols.slice(2).map(v => parseInt(v, 10)).filter(n => !isNaN(n) && n >= 0 && n <= 30);
-            if (nums.length >= 3) {
-              reqMCQ += (nums[0] || 0) + (nums.length >= 4 ? (nums[1] || 0) : 0);
-              reqTF += nums.length >= 4 ? (nums[2] || 0) : (nums[1] || 0);
-              reqSA += nums.length >= 4 ? (nums[3] || 0) : (nums[2] || 0);
+            const topicCol = /^\d+$/.test(cols[0]) ? (cols[1] || '') : (cols[0] || '');
+            if (!topicCol || /^(chủ đề|nội dung|tổng)/i.test(topicCol)) return;
+
+            const startIdx = /^\d+$/.test(cols[0]) ? 2 : 1;
+            const rawNums = cols.slice(startIdx).map(v => parseFloat(v.replace(',', '.')));
+            const intNums = rawNums.filter(n => !isNaN(n) && Number.isInteger(n) && n >= 0 && n <= 40);
+
+            if (intNums.length >= 3) {
+              const nb = intNums[0] || 0;
+              const th = intNums.length >= 4 ? (intNums[1] || 0) : 0;
+              const tf = intNums.length >= 4 ? (intNums[2] || 0) : (intNums[1] || 0);
+              const sa = intNums.length >= 4 ? (intNums[3] || 0) : (intNums[2] || 0);
+              if (nb + th + tf + sa > 0) {
+                rowSpecs.push({
+                  topicTitle: topicCol,
+                  mcqNB: nb,
+                  mcqTH: th,
+                  mcqVD: 0,
+                  mcqTotal: nb + th,
+                  tfCount: tf,
+                  saCount: sa
+                });
+              }
             }
           }
         });
 
-        if (reqMCQ === 0 && reqTF === 0 && reqSA === 0) {
-          reqMCQ = 4;
-          reqTF = 2;
-          reqSA = 2;
+        // Fallback if unstructured matrix text was pasted
+        if (rowSpecs.length === 0) {
+          rowSpecs.push({
+            topicTitle: lines[0] || `${subject} ${grade}`,
+            mcqNB: 2,
+            mcqTH: 2,
+            mcqVD: 0,
+            mcqTotal: 4,
+            tfCount: 2,
+            saCount: 2
+          });
         }
-        reqMCQ = Math.min(reqMCQ, 24);
-        reqTF = Math.min(reqTF, 8);
-        reqSA = Math.min(reqSA, 12);
 
-        const pickWithCycle = (pool, count, tagPrefix) => {
-          if (pool.length === 0) return [];
-          const out = [];
-          for (let i = 0; i < count; i++) {
-            const base = JSON.parse(JSON.stringify(pool[i % pool.length]));
-            if (i >= pool.length) {
-              base.text = `[Mở rộng ma trận - Biến thể ${Math.floor(i / pool.length) + 1}] ` + base.text;
+        const outMCQ = [];
+        const outTF = [];
+        const outSA = [];
+
+        rowSpecs.forEach(spec => {
+          const matchedTopic = this.matchCurriculumTopicForMatrixRow(spec.topicTitle, topics);
+
+          // Build exact MCQ questions matching NB -> TH -> VD counts for this matrix row
+          let builtMcq = 0;
+          const levelPlan = [
+            { level: 'Nhận biết', count: spec.mcqNB },
+            { level: 'Thông hiểu', count: spec.mcqTH },
+            { level: 'Vận dụng', count: spec.mcqVD }
+          ];
+          levelPlan.forEach(lp => {
+            for (let k = 0; k < lp.count; k++) {
+              outMCQ.push(this.buildStrictMatrixQuestionItem('MCQ', lp.level, spec.topicTitle, matchedTopic, builtMcq++));
             }
-            out.push(base);
+          });
+          while (builtMcq < spec.mcqTotal) {
+            outMCQ.push(this.buildStrictMatrixQuestionItem('MCQ', 'Thông hiểu', spec.topicTitle, matchedTopic, builtMcq++));
           }
-          return out;
-        };
 
-        return [
-          ...pickWithCycle(poolMCQ, reqMCQ, 'MCQ'),
-          ...pickWithCycle(poolTF, reqTF, 'TF'),
-          ...pickWithCycle(poolSA, reqSA, 'SA')
-        ];
+          // Build exact TF (Phần II) questions for this matrix row
+          for (let t = 0; t < spec.tfCount; t++) {
+            outTF.push(this.buildStrictMatrixQuestionItem('TF', 'Thông hiểu', spec.topicTitle, matchedTopic, t));
+          }
+
+          // Build exact SA (Phần III) questions for this matrix row
+          for (let s = 0; s < spec.saCount; s++) {
+            outSA.push(this.buildStrictMatrixQuestionItem('SA', 'Vận dụng', spec.topicTitle, matchedTopic, s));
+          }
+        });
+
+        // Group strictly in Ministry structure: Phần I (MCQ) -> Phần II (TF) -> Phần III (SA)
+        return [...outMCQ, ...outTF, ...outSA];
       },
 
       generateQuestionsFromDocumentText(docText, nMcq = 4, nTf = 2, nSa = 2) {
@@ -3794,7 +3953,7 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
         const cls = this.getClassById(exam.classId);
 
         const baseUrl = window.location.href.split('?')[0];
-        const qrLink = `${baseUrl}?exam=${encodeURIComponent(exam.id)}&code=${encodeURIComponent(exam.examCode || '101')}`;
+        const qrLink = `${baseUrl}?mode=student&exam=${encodeURIComponent(exam.id)}&code=${encodeURIComponent(exam.examCode || '101')}`;
 
         this.openModal(`
           <div class="p-5 sm:p-6 max-w-xl mx-auto">
@@ -3896,16 +4055,162 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
         const exam = this.state.exams.find(e => e.id === examId);
         if (!exam) return;
         this.closeModal();
+        this.studentPortalLocked = true;
+        this.lockedExamId = exam.id;
+        this.studentSessionVerified = null;
         this.state.role = 'student';
-        const cls = this.getClassById(exam.classId);
-        if (cls && cls.students.length > 0) {
-          this.state.activeStudentId = cls.students[0].id;
-        }
         this.saveState();
         this.currentTab = 'student_exams';
         this.renderHeader();
         this.renderMain();
-        this.openExamConfirmModal(exam.id);
+        this.openStudentQRLoginModal(exam.id, 'exam');
+      },
+
+      openStudentQRLoginModal(targetId, targetType = 'exam') {
+        const exam = targetType === 'exam' ? this.state.exams.find(e => e.id === targetId) : null;
+        const hw = targetType === 'homework' ? this.state.homeworks.find(h => h.id === targetId) : null;
+        const item = exam || hw;
+        if (!item) return;
+
+        const assignedCls = this.getClassById(item.classId);
+        const classStudents = assignedCls ? assignedCls.students : [];
+        const prefillName = this.studentSessionVerified?.fullName || '';
+        const prefillClass = this.studentSessionVerified?.className || (assignedCls ? assignedCls.name : '');
+
+        this.openModal(`
+          <div class="p-6 max-w-lg mx-auto space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-lg shadow-xs">
+                  <i class="fa-solid fa-user-check"></i>
+                </div>
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase text-indigo-600">Xác thực Thí sinh • Cổng Học Sinh</span>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Đăng nhập làm bài theo mã QR Giáo viên giao</h3>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-indigo-50/90 border border-indigo-200 rounded-2xl p-3.5 text-xs text-indigo-950 space-y-1">
+              <p class="font-extrabold text-indigo-900"><i class="fa-solid fa-file-signature mr-1 text-indigo-600"></i> Đề được giao: ${this.escapeHtml(item.title)}</p>
+              ${exam ? `<p>• Mã đề: <strong>${this.escapeHtml(exam.examCode || '101')}</strong> • Thời gian: <strong>${exam.durationMinutes} phút</strong> • Số câu: <strong>${exam.questions.length} câu</strong></p>` : ''}
+              <p class="text-[11px] text-indigo-700 font-semibold"><i class="fa-solid fa-lock mr-1"></i> Chế độ khóa học sinh đang bật: chỉ được phép làm đề này và không thể truy cập màn hình Giáo viên.</p>
+            </div>
+
+            <form onsubmit="app.handleStudentQRLoginSubmit(event, '${item.id}', '${targetType}')" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">1. Chọn nhanh từ danh sách lớp (hoặc tự nhập bên dưới)</label>
+                <select id="qr-login-student-select" onchange="app.onSelectRosterStudentForQRLogin(this.value, '${assignedCls ? assignedCls.id : ''}')"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800">
+                  <option value="">-- Chọn tên của em trong danh sách lớp ${assignedCls ? this.escapeHtml(assignedCls.name) : ''} --</option>
+                  ${classStudents.map(st => `<option value="${st.id}">${this.escapeHtml(st.fullName)} (Mã HS: ${this.escapeHtml(st.code)})</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div class="sm:col-span-7">
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">2. Họ và tên học sinh *</label>
+                  <input type="text" id="qr-login-fullname" required value="${this.escapeHtml(prefillName)}"
+                    placeholder="Ghi rõ họ và tên đầy đủ..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div class="sm:col-span-5">
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">3. Lớp *</label>
+                  <input type="text" id="qr-login-classname" required value="${this.escapeHtml(prefillClass)}"
+                    placeholder="VD: 12A1"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500">Bấm nút bên cạnh để bắt đầu tính giờ làm bài.</span>
+                <button type="submit"
+                  class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold text-sm hover:bg-indigo-700 shadow-sm cursor-pointer">
+                  <i class="fa-solid fa-play mr-1.5"></i> Bắt đầu làm bài
+                </button>
+              </div>
+            </form>
+          </div>
+        `);
+      },
+
+      onSelectRosterStudentForQRLogin(studentId, classId) {
+        const cls = this.getClassById(classId);
+        if (!cls) return;
+        const st = cls.students.find(s => s.id === studentId);
+        if (!st) return;
+        const nameEl = document.getElementById('qr-login-fullname');
+        const clsEl = document.getElementById('qr-login-classname');
+        if (nameEl) nameEl.value = st.fullName;
+        if (clsEl) clsEl.value = cls.name;
+      },
+
+      handleStudentQRLoginSubmit(e, targetId, targetType = 'exam') {
+        e.preventDefault();
+        const fullName = (document.getElementById('qr-login-fullname')?.value || '').trim();
+        const className = (document.getElementById('qr-login-classname')?.value || '').trim();
+        const selectedRosterId = (document.getElementById('qr-login-student-select')?.value || '').trim();
+
+        if (!fullName || fullName.length < 2) {
+          this.toast('Vui lòng ghi rõ Họ và tên học sinh trước khi làm bài!', 'warning');
+          return;
+        }
+        if (!className) {
+          this.toast('Vui lòng ghi rõ Lớp học của em trước khi làm bài!', 'warning');
+          return;
+        }
+
+        const item = targetType === 'exam'
+          ? this.state.exams.find(x => x.id === targetId)
+          : this.state.homeworks.find(x => x.id === targetId);
+        if (!item) return;
+
+        let targetCls = this.getClassById(item.classId) || this.state.classes[0];
+        let matchedStudent = null;
+
+        if (targetCls) {
+          if (selectedRosterId) {
+            matchedStudent = targetCls.students.find(s => s.id === selectedRosterId);
+          }
+          if (!matchedStudent) {
+            matchedStudent = targetCls.students.find(s => s.fullName.toLowerCase() === fullName.toLowerCase());
+          }
+          if (!matchedStudent) {
+            matchedStudent = {
+              id: 'HS_QR_' + Date.now(),
+              code: 'QR' + String(Math.floor(1000 + Math.random() * 9000)),
+              fullName: `${fullName} (${className})`,
+              gender: 'Nam',
+              dob: '2009-01-01'
+            };
+            targetCls.students.push(matchedStudent);
+          }
+        }
+
+        if (matchedStudent) {
+          this.state.activeStudentId = matchedStudent.id;
+        }
+
+        this.studentSessionVerified = {
+          studentId: matchedStudent ? matchedStudent.id : ('HS_QR_' + Date.now()),
+          fullName,
+          className,
+          targetId,
+          targetType,
+          verifiedAt: this.nowFormatted()
+        };
+
+        this.saveState();
+        this.closeModal();
+        this.renderHeader();
+        this.renderMain();
+
+        if (targetType === 'exam') {
+          this.toast(`Xin chào ${fullName} (${className})! Đang mở phòng thi...`, 'success');
+          this.startExamSession(targetId);
+        } else {
+          this.openSubmitHomeworkModal(targetId);
+        }
       },
 
       // =========================================================================
@@ -3937,30 +4242,36 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
                 <p>• Hoán vị thứ tự câu hỏi trong từng phần và đảo vị trí các phương án A, B, C, D kèm bảng đáp án và biểu điểm đã cài.</p>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <div>
-                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Số lượng mã đề cần tạo</label>
-                  <select id="shuffle-count" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
-                    <option value="2">2 mã đề (101, 102)</option>
-                    <option value="4" selected>4 mã đề (101, 102, 103, 104)</option>
-                    <option value="6">6 mã đề (101 → 106)</option>
-                    <option value="8">8 mã đề (101 → 108)</option>
-                  </select>
+              <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Số lượng mã đề cần đảo (tùy ý)</label>
+                    <input type="number" id="shuffle-count" value="4" min="1" max="50"
+                      placeholder="Nhập số lượng mã đề (VD: 4, 6, 12, 24)..."
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-bold text-amber-900" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mã đề bắt đầu (tùy ý số chữ số)</label>
+                    <input type="text" id="shuffle-start-code" value="101"
+                      placeholder="VD: 01, 101, 2026, 10001..."
+                      class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold text-indigo-800" />
+                  </div>
+                  <div class="flex flex-col justify-center gap-1.5 pt-1 sm:pt-4 text-xs font-semibold text-slate-700">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" id="shuffle-opt-questions" checked class="w-4 h-4 rounded text-amber-600" />
+                      <span>Đảo thứ tự câu hỏi trong từng phần</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" id="shuffle-opt-choices" checked class="w-4 h-4 rounded text-amber-600" />
+                      <span>Đảo thứ tự đáp án A, B, C, D</span>
+                    </label>
+                  </div>
                 </div>
                 <div>
-                  <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mã đề bắt đầu</label>
-                  <input type="number" id="shuffle-start-code" value="101" min="1" max="999"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold" />
-                </div>
-                <div class="flex flex-col justify-center gap-1.5 pt-2 sm:pt-4 text-xs font-semibold text-slate-700">
-                  <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" id="shuffle-opt-questions" checked class="w-4 h-4 rounded text-amber-600" />
-                    <span>Đảo thứ tự câu hỏi trong từng phần</span>
-                  </label>
-                  <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" id="shuffle-opt-choices" checked class="w-4 h-4 rounded text-amber-600" />
-                    <span>Đảo thứ tự đáp án A, B, C, D</span>
-                  </label>
+                  <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Hoặc nhập danh sách mã đề tự đặt riêng (cách nhau bởi dấu phẩy — bỏ trống nếu tự tăng từ mã bắt đầu):</label>
+                  <input type="text" id="shuffle-custom-codes"
+                    placeholder="VD: 101, 205, 309, 412 hoặc 0001, 0002, 0003, 0004"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold text-slate-800" />
                 </div>
               </div>
 
@@ -3996,8 +4307,21 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
         const exam = this.state.exams.find(e => e.id === examId);
         if (!exam) return;
 
-        const count = parseInt(document.getElementById('shuffle-count')?.value || '4', 10);
-        const startCode = parseInt(document.getElementById('shuffle-start-code')?.value || '101', 10);
+        const customCodesRaw = (document.getElementById('shuffle-custom-codes')?.value || '').trim();
+        const customCodeList = customCodesRaw
+          ? customCodesRaw.split(/[,;\s]+/).map(s => s.trim()).filter(Boolean)
+          : [];
+
+        let count = parseInt(document.getElementById('shuffle-count')?.value || '4', 10);
+        if (isNaN(count) || count < 1) count = 1;
+        if (count > 50) count = 50;
+        if (customCodeList.length > 0) {
+          count = customCodeList.length;
+        }
+
+        const startCodeStr = (document.getElementById('shuffle-start-code')?.value || '101').trim() || '101';
+        const digitLen = /^\d+$/.test(startCodeStr) ? startCodeStr.length : 0;
+        const startCodeNum = /^\d+$/.test(startCodeStr) ? parseInt(startCodeStr, 10) : 101;
         const doShuffleQ = document.getElementById('shuffle-opt-questions')?.checked ?? true;
         const doShuffleOpt = document.getElementById('shuffle-opt-choices')?.checked ?? true;
 
@@ -4007,7 +4331,14 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
 
         const variants = [];
         for (let v = 0; v < count; v++) {
-          const code = String(startCode + v).padStart(3, '0');
+          let code;
+          if (customCodeList[v]) {
+            code = customCodeList[v];
+          } else if (digitLen > 0) {
+            code = String(startCodeNum + v).padStart(digitLen, '0');
+          } else {
+            code = `${startCodeStr}-${v + 1}`;
+          }
           let q1 = doShuffleQ ? this.shuffleArrayCopy(part1) : JSON.parse(JSON.stringify(part1));
           let q2 = doShuffleQ ? this.shuffleArrayCopy(part2) : JSON.parse(JSON.stringify(part2));
           let q3 = doShuffleQ ? this.shuffleArrayCopy(part3) : JSON.parse(JSON.stringify(part3));
@@ -5301,16 +5632,22 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
         const student = this.getActiveStudent();
         if (!student) return '<div class="p-8 text-center text-slate-400">Chưa có dữ liệu học sinh.</div>';
 
-        const myExams = this.state.exams.filter(e => e.classId === student.classId);
+        const myExams = this.studentPortalLocked && this.lockedExamId
+          ? this.state.exams.filter(e => e.id === this.lockedExamId)
+          : this.state.exams.filter(e => e.classId === student.classId);
+
+        const verifiedBanner = this.studentSessionVerified
+          ? `Thí sinh: <strong>${this.escapeHtml(this.studentSessionVerified.fullName)}</strong> • Lớp: <strong>${this.escapeHtml(this.studentSessionVerified.className)}</strong>`
+          : `Lớp: <strong>${this.escapeHtml(student.className)}</strong> • Vui lòng ghi rõ Họ tên & Lớp trước khi bấm Bắt đầu làm bài`;
 
         return `
           <div class="fade-in space-y-6">
             <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Phòng thi trực tuyến — ${this.escapeHtml(student.fullName)}</h1>
-                <p class="text-xs text-slate-500">Lớp: <strong>${this.escapeHtml(student.className)}</strong> • Đề thi chuẩn cấu trúc 3 phần Bộ GD&ĐT</p>
+                <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Phòng thi trực tuyến — ${this.escapeHtml(this.studentSessionVerified?.fullName || student.fullName)}</h1>
+                <p class="text-xs text-slate-500">${verifiedBanner}</p>
               </div>
-              <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs">${myExams.length} kỳ thi</span>
+              <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs">${myExams.length} đề thi được giao</span>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -5373,27 +5710,7 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
       openExamConfirmModal(examId) {
         const exam = this.state.exams.find(e => e.id === examId);
         if (!exam) return;
-
-        this.openModal(`
-          <div class="p-6 text-center max-w-md mx-auto">
-            <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-4 text-2xl">
-              <i class="fa-solid fa-shield-halved"></i>
-            </div>
-            <h3 class="text-lg font-extrabold text-slate-900 mb-2">Xác nhận vào phòng thi</h3>
-            <p class="text-sm font-semibold text-slate-700 mb-3">${this.escapeHtml(exam.title)}</p>
-            <div class="bg-slate-50 rounded-xl p-3.5 text-left text-xs text-slate-600 space-y-1.5 mb-5 border border-slate-200/70">
-              <p>• Thời gian làm bài: <strong>${exam.durationMinutes} phút</strong> (tự động nộp bài khi hết giờ).</p>
-              <p>• Cấu trúc đề: <strong>Phần I (A,B,C,D)</strong>, <strong>Phần II (Đúng/Sai)</strong>, <strong>Phần III (Trả lời ngắn)</strong>.</p>
-              <p>• Cảnh báo: Hệ thống ghi nhận số lần rời khỏi màn hình thi để báo cáo giáo viên.</p>
-            </div>
-            <div class="flex justify-center gap-3">
-              <button onclick="app.closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 cursor-pointer">Quay lại</button>
-              <button onclick="app.startExamSession('${exam.id}')" class="px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 shadow-sm cursor-pointer">
-                Vào thi ngay
-              </button>
-            </div>
-          </div>
-        `);
+        this.openStudentQRLoginModal(exam.id, 'exam');
       },
 
       startExamSession(examId) {
@@ -5433,7 +5750,9 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
           examTitle: exam.title,
           examCode: exam.examCode || '101',
           studentId: student.id,
-          studentName: student.fullName,
+          studentName: (this.studentSessionVerified && this.studentSessionVerified.fullName)
+            ? `${this.studentSessionVerified.fullName} — Lớp ${this.studentSessionVerified.className}`
+            : student.fullName,
           antiCheat: exam.antiCheat,
           tfScoringMode: exam.tfScoringMode || 'step',
           customScoreMap: exam.customScoreMap || {},
