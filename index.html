@@ -643,7 +643,7 @@ Nhiệm vụ của bạn:
     const app = {
       state: {
         role: 'teacher',
-        activeStudentId: 'HS_12A1_01',
+        activeStudentId: '',
         aiConfig: {
           endpoint: '/api/digitize',
           apiKey: '',
@@ -695,7 +695,7 @@ Nhiệm vụ của bạn:
       getDefaultState() {
         return {
           role: 'teacher',
-          activeStudentId: 'HS_12A1_01',
+          activeStudentId: '',
           aiConfig: {
             endpoint: '/api/digitize',
             apiKey: '',
@@ -845,6 +845,14 @@ Nhiệm vụ của bạn:
             this.state.activeStudentId = '';
           }
         }
+        if (this._decodedQrExam) {
+          if (!Array.isArray(this.state.exams)) this.state.exams = [];
+          const existingIdx = this.state.exams.findIndex(e => e.id === this._decodedQrExam.id);
+          if (existingIdx === -1) {
+            this.state.exams.unshift(this._decodedQrExam);
+          }
+          if (!this.lockedExamId) this.lockedExamId = this._decodedQrExam.id;
+        }
         if (this.state.classes.length > 0 && !this.getClassById(this.selectedClassId)) {
           this.selectedClassId = this.state.classes[0].id;
         }
@@ -870,19 +878,102 @@ Nhiệm vụ của bạn:
         this.toast('Đã khôi phục dữ liệu mẫu chuẩn hệ thống!', 'success');
       },
 
+      encodeExamPayloadToBase64(exam) {
+        try {
+          const compact = {
+            id: exam.id,
+            c: exam.examCode || '101',
+            t: exam.title,
+            cls: exam.classId,
+            d: exam.durationMinutes,
+            m: exam.maxAttempts,
+            sq: exam.shuffleQuestions ? 1 : 0,
+            ac: exam.antiCheat ? 1 : 0,
+            sc: exam.totalScale || 10,
+            tf: exam.tfScoringMode || 'step',
+            q: (exam.questions || []).map(q => ({
+              id: q.id,
+              y: q.type || 'MCQ',
+              x: q.text,
+              o: q.options,
+              ci: q.correctIndex,
+              st: q.statements,
+              ta: q.tfAnswers,
+              sa: q.shortAnswer,
+              p: q.points
+            }))
+          };
+          const bytes = new TextEncoder().encode(JSON.stringify(compact));
+          let bin = '';
+          bytes.forEach(b => { bin += String.fromCharCode(b); });
+          return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        } catch (e) {
+          return '';
+        }
+      },
+
+      decodeExamPayloadFromBase64(b64Url) {
+        try {
+          let b64 = String(b64Url || '').replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const compact = JSON.parse(new TextDecoder().decode(bytes));
+          if (!compact || !compact.id) return null;
+          return {
+            id: compact.id,
+            examCode: compact.c || '101',
+            title: compact.t || 'Đề thi trực tuyến',
+            classId: compact.cls || 'CLS_12A1',
+            durationMinutes: compact.d || 45,
+            maxAttempts: compact.m || 1,
+            shuffleQuestions: !!compact.sq,
+            shuffleOptions: !!compact.sq,
+            antiCheat: !!compact.ac,
+            totalScale: compact.sc || 10,
+            tfScoringMode: compact.tf || 'step',
+            customScoreMap: {},
+            createdAt: this.nowFormatted().split(' ')[0],
+            questions: (compact.q || []).map((q, idx) => ({
+              id: q.id || ('Q_QR_' + idx),
+              type: q.y || 'MCQ',
+              text: q.x || '',
+              options: q.o || ['', '', '', ''],
+              correctIndex: q.ci ?? 0,
+              statements: q.st || ['', '', '', ''],
+              tfAnswers: q.ta || [true, false, true, false],
+              shortAnswer: q.sa || '',
+              points: Number(q.p) || 0.25,
+              explanation: ''
+            })),
+            results: []
+          };
+        } catch (e) {
+          return null;
+        }
+      },
+
       checkUrlDeepLink() {
         try {
           const params = new URLSearchParams(window.location.search);
           const examId = params.get('exam');
           const hwId = params.get('hw');
           const modeParam = params.get('mode');
-          if (examId || hwId || modeParam === 'student') {
+          const dataParam = params.get('data');
+          if (dataParam) {
+            this._decodedQrExam = this.decodeExamPayloadFromBase64(dataParam);
+          }
+          if (examId || hwId || modeParam === 'student' || this._decodedQrExam) {
             this.studentPortalLocked = true;
             this.state.role = 'student';
             this.state.activeStudentId = '';
             this.studentSessionVerified = null;
             if (examId) {
               this.lockedExamId = examId;
+              this.currentTab = 'student_exams';
+            } else if (this._decodedQrExam) {
+              this.lockedExamId = this._decodedQrExam.id;
               this.currentTab = 'student_exams';
             } else if (hwId) {
               this.lockedHomeworkId = hwId;
@@ -933,29 +1024,25 @@ Nhiệm vụ của bạn:
       },
 
       getActiveStudent() {
+        if (!this.studentSessionVerified || !this.studentSessionVerified.studentId) {
+          return null;
+        }
         const all = this.getAllStudents();
-        if (this.studentPortalLocked) {
-          if (!this.studentSessionVerified || !this.studentSessionVerified.studentId) {
-            return null;
-          }
-          const foundInRoster = all.find(s => s.id === this.studentSessionVerified.studentId);
-          if (foundInRoster) {
-            return {
-              ...foundInRoster,
-              fullName: this.studentSessionVerified.fullName || foundInRoster.fullName,
-              className: this.studentSessionVerified.className || foundInRoster.className
-            };
-          }
+        const foundInRoster = all.find(s => s.id === this.studentSessionVerified.studentId);
+        if (foundInRoster) {
           return {
-            id: this.studentSessionVerified.studentId,
-            code: this.studentSessionVerified.code || 'QR',
-            fullName: this.studentSessionVerified.fullName,
-            classId: this.studentSessionVerified.classId || '',
-            className: this.studentSessionVerified.className || ''
+            ...foundInRoster,
+            fullName: this.studentSessionVerified.fullName || foundInRoster.fullName,
+            className: this.studentSessionVerified.className || foundInRoster.className
           };
         }
-        if (all.length === 0) return null;
-        return all.find(s => s.id === this.state.activeStudentId) || all[0];
+        return {
+          id: this.studentSessionVerified.studentId,
+          code: this.studentSessionVerified.code || 'QR',
+          fullName: this.studentSessionVerified.fullName,
+          classId: this.studentSessionVerified.classId || '',
+          className: this.studentSessionVerified.className || ''
+        };
       },
 
       decodeSmartTextBuffer(arrayBuffer) {
@@ -1058,6 +1145,9 @@ Nhiệm vụ của bạn:
           return;
         }
         this.state.role = newRole;
+        if (newRole === 'student' && !this.studentSessionVerified) {
+          this.state.activeStudentId = '';
+        }
         this.currentTab = newRole === 'teacher' ? 'dashboard' : 'student_exams';
         this.saveState();
         this.renderHeader();
@@ -1578,6 +1668,10 @@ Nhiệm vụ của bạn:
             </form>
           </div>
         `);
+        setTimeout(() => {
+          const nameInput = document.getElementById('qr-login-fullname');
+          if (nameInput) nameInput.focus();
+        }, 80);
       },
 
       handleCreateClass(e) {
@@ -2859,16 +2953,16 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
           if (/^(?:ma\s*trận|tt|stt|tổng\s*cộng|tổng\s*số|ghi\s*chú)/i.test(line)) return;
 
           // Pattern 1: Structured text with explicit Phần I / Phần II / Phần III counts on a topic row
-          const hasPartTags = /phần\s*i|phần\s*ii|phần\s*iii|mcq|đúng\s*\/?\s*sai|trả\s*lời\s*ngắn/i.test(line);
+          const hasPartTags = /phần\s*i(?![iv])|phần\s*ii(?!i)|phần\s*iii\b|mcq|đúng\s*\/?\s*sai|trả\s*lời\s*ngắn/i.test(line);
           if (hasPartTags) {
             const topicPart = line.split('|')[0].trim() || `Nội dung kiến thức ${rowSpecs.length + 1}`;
-            const m1 = line.match(/phần\s*i[^0-9]*(\d+)/i) || line.match(/mcq[^0-9]*(\d+)/i);
-            const m2 = line.match(/phần\s*ii[^0-9]*(\d+)/i) || line.match(/đúng\s*\/?\s*sai[^0-9]*(\d+)/i);
-            const m3 = line.match(/phần\s*iii[^0-9]*(\d+)/i) || line.match(/trả\s*lời\s*ngắn[^0-9]*(\d+)/i);
+            const m1 = line.match(/phần\s*i(?![iv])[^0-9]*(\d+)/i) || line.match(/mcq[^0-9]*(\d+)/i);
+            const m2 = line.match(/phần\s*ii(?!i)[^0-9]*(\d+)/i) || line.match(/đúng\s*\/?\s*sai[^0-9]*(\d+)/i);
+            const m3 = line.match(/phần\s*iii\b[^0-9]*(\d+)/i) || line.match(/trả\s*lời\s*ngắn[^0-9]*(\d+)/i);
 
-            const nbMatch = line.match(/(\d+)\s*nb/i);
-            const thMatch = line.match(/(\d+)\s*th/i);
-            const vdMatch = line.match(/(\d+)\s*vd/i);
+            const nbMatch = line.match(/(\d+)\s*nb\b/i);
+            const thMatch = line.match(/(\d+)\s*th\b/i);
+            const vdMatch = line.match(/(\d+)\s*vd\b/i);
 
             const cMcq = m1 ? parseInt(m1[1], 10) : 0;
             const cTf = m2 ? parseInt(m2[1], 10) : 0;
@@ -4022,7 +4116,12 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
         const cls = this.getClassById(exam.classId);
 
         const baseUrl = window.location.href.split('?')[0];
-        const qrLink = `${baseUrl}?mode=student&exam=${encodeURIComponent(exam.id)}&code=${encodeURIComponent(exam.examCode || '101')}`;
+        const encodedPayload = this.encodeExamPayloadToBase64(exam);
+        const candidateLink = `${baseUrl}?mode=student&exam=${encodeURIComponent(exam.id)}&code=${encodeURIComponent(exam.examCode || '101')}${encodedPayload ? `&data=${encodedPayload}` : ''}`;
+        const qrLink = candidateLink.length <= 2200
+          ? candidateLink
+          : `${baseUrl}?mode=student&exam=${encodeURIComponent(exam.id)}&code=${encodeURIComponent(exam.examCode || '101')}`;
+        const payloadTooLongForQR = candidateLink.length > 2200;
 
         this.openModal(`
           <div class="p-5 sm:p-6 max-w-xl mx-auto">
@@ -4050,6 +4149,7 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
               <p class="text-xs text-indigo-800 font-medium">
                 <i class="fa-solid fa-mobile-screen-button mr-1"></i> Học sinh dùng Camera điện thoại, Zalo hoặc máy tính bảng quét mã QR để vào làm bài ngay.
               </p>
+              ${payloadTooLongForQR ? `<p class="text-[11px] text-amber-800 bg-amber-100 border border-amber-300 rounded-xl px-3 py-2 font-semibold">Đề thi nhiều câu hỏi vượt dung lượng QR trực tiếp: khi quét trên máy khác chưa có dữ liệu trình duyệt của Thầy/Cô, hãy gửi kèm file đề hoặc mở trực tiếp trên cùng máy.</p>` : ''}
             </div>
 
             <div class="space-y-3">
@@ -4252,7 +4352,7 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
           }
           if (!matchedStudent) {
             matchedStudent = {
-              id: 'HS_QR_' + Date.now(),
+              id: 'HS_QR_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
               code: 'QR' + String(Math.floor(1000 + Math.random() * 9000)),
               fullName: fullName,
               customClassName: className,
@@ -4266,7 +4366,7 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
           }
         }
 
-        const finalStudentId = matchedStudent ? matchedStudent.id : ('HS_QR_' + Date.now());
+        const finalStudentId = matchedStudent ? matchedStudent.id : ('HS_QR_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
         const finalCode = matchedStudent ? matchedStudent.code : ('QR' + String(Math.floor(1000 + Math.random() * 9000)));
         this.state.activeStudentId = finalStudentId;
 
@@ -5575,24 +5675,41 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
       // =========================================================================
       renderUnauthenticatedQRBanner(targetId, targetType = 'exam') {
         const item = targetType === 'exam'
-          ? this.state.exams.find(e => e.id === targetId)
-          : this.state.homeworks.find(h => h.id === targetId);
+          ? (this.state.exams.find(e => e.id === targetId) || this.state.exams[0])
+          : (this.state.homeworks.find(h => h.id === targetId) || this.state.homeworks[0]);
+        const resolvedId = item ? item.id : (targetId || '');
         return `
-          <div class="fade-in max-w-xl mx-auto my-8 bg-white rounded-3xl border-2 border-amber-300 p-6 sm:p-8 shadow-md text-center space-y-4">
-            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">
-              <i class="fa-solid fa-user-lock"></i>
-            </div>
-            <div class="space-y-1.5">
-              <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-extrabold text-[11px] uppercase">Yêu cầu xác thực thí sinh</span>
-              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Em chưa đăng nhập thông tin làm bài</h2>
+          <div class="fade-in max-w-xl mx-auto my-6 bg-white rounded-3xl border-2 border-indigo-200 p-6 sm:p-8 shadow-md space-y-5">
+            <div class="text-center space-y-2">
+              <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl mx-auto shadow-xs">
+                <i class="fa-solid fa-user-check"></i>
+              </div>
+              <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 font-extrabold text-[11px] uppercase">Xác thực thí sinh bắt buộc</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Nhập Họ và tên & Lớp trước khi làm bài</h2>
               <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Để đảm bảo bài làm và điểm số được lưu chính xác theo tên của em${item ? ` cho <strong>"${this.escapeHtml(item.title)}"</strong>` : ''}, vui lòng nhập đầy đủ <strong>Họ và tên</strong> và <strong>Lớp</strong> trước khi bắt đầu.
+                Để bài làm và điểm số lưu chính xác theo tên thí sinh${item ? ` cho <strong>"${this.escapeHtml(item.title)}"</strong>` : ''}, vui lòng nhập đầy đủ thông tin bên dưới.
               </p>
             </div>
-            <button type="button" onclick="app.openStudentQRLoginModal('${this.escapeHtml(targetId || '')}', '${targetType}')"
-              class="px-6 py-3 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm hover:bg-indigo-700 shadow-sm cursor-pointer">
-              <i class="fa-solid fa-user-check mr-1.5"></i> Nhập Họ tên & Lớp để xác thực ngay
-            </button>
+
+            <form onsubmit="app.handleStudentQRLoginSubmit(event, '${this.escapeHtml(resolvedId)}', '${targetType}')" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Họ và tên thí sinh *</label>
+                <input type="text" id="qr-login-fullname" required autocomplete="off"
+                  placeholder="Nhập đầy đủ Họ và tên (VD: Nguyễn Văn An)..."
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Lớp *</label>
+                <input type="text" id="qr-login-classname" required autocomplete="off"
+                  placeholder="Nhập tên lớp (VD: 12A1)..."
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <input type="hidden" id="qr-login-student-select" value="" />
+              <button type="submit"
+                class="w-full py-3 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm hover:bg-indigo-700 shadow-sm cursor-pointer">
+                <i class="fa-solid fa-play mr-1.5"></i> Xác nhận & Bắt đầu làm bài
+              </button>
+            </form>
           </div>
         `;
       },
@@ -5600,10 +5717,7 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
       viewStudentHomeworks() {
         const student = this.getActiveStudent();
         if (!student) {
-          if (this.studentPortalLocked) {
-            return this.renderUnauthenticatedQRBanner(this.lockedHomeworkId || '', 'homework');
-          }
-          return '<div class="p-8 text-center text-slate-400">Chưa có dữ liệu học sinh.</div>';
+          return this.renderUnauthenticatedQRBanner(this.lockedHomeworkId || (this.state.homeworks[0]?.id || ''), 'homework');
         }
 
         const myHomeworks = this.state.homeworks.filter(h => h.classId === student.classId);
@@ -5750,10 +5864,7 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
       viewStudentExams() {
         const student = this.getActiveStudent();
         if (!student) {
-          if (this.studentPortalLocked) {
-            return this.renderUnauthenticatedQRBanner(this.lockedExamId || '', 'exam');
-          }
-          return '<div class="p-8 text-center text-slate-400">Chưa có dữ liệu học sinh.</div>';
+          return this.renderUnauthenticatedQRBanner(this.lockedExamId || (this.state.exams[0]?.id || ''), 'exam');
         }
 
         const myExams = this.studentPortalLocked && this.lockedExamId
