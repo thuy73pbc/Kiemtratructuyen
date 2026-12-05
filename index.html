@@ -674,11 +674,22 @@ Nhiệm vụ của bạn:
       },
 
       init() {
+        this.checkUrlDeepLink();
         this.loadState();
         this.bindAntiCheatListeners();
-        this.checkUrlDeepLink();
         this.renderHeader();
         this.renderMain();
+        if (this.studentPortalLocked) {
+          setTimeout(() => {
+            if (this.lockedExamId) {
+              const found = this.state.exams.find(e => e.id === this.lockedExamId);
+              if (found) this.openStudentQRLoginModal(found.id, 'exam');
+            } else if (this.lockedHomeworkId) {
+              const foundHw = this.state.homeworks.find(h => h.id === this.lockedHomeworkId);
+              if (foundHw) this.openStudentQRLoginModal(foundHw.id, 'homework');
+            }
+          }, 120);
+        }
       },
 
       getDefaultState() {
@@ -790,18 +801,49 @@ Nhiệm vụ của bạn:
         };
       },
 
+      getEmptyStudentPortalState() {
+        const base = this.getDefaultState();
+        return {
+          ...base,
+          role: 'student',
+          activeStudentId: '',
+          classes: base.classes.map(cls => ({
+            ...cls,
+            students: []
+          })),
+          homeworks: base.homeworks.map(hw => ({
+            ...hw,
+            submissions: []
+          })),
+          exams: base.exams.map(ex => ({
+            ...ex,
+            results: []
+          }))
+        };
+      },
+
       loadState() {
         try {
           const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('VTT_EDUPRO_2026_STATE_V1');
           if (saved) {
             const parsed = JSON.parse(saved);
-            this.state = { ...this.getDefaultState(), ...parsed };
+            const fallbackBase = this.studentPortalLocked ? this.getEmptyStudentPortalState() : this.getDefaultState();
+            this.state = { ...fallbackBase, ...parsed };
+          } else if (this.studentPortalLocked) {
+            // Thiết bị mới quét QR: tuyệt đối KHÔNG tự nạp danh sách học sinh demo
+            this.state = this.getEmptyStudentPortalState();
           } else {
             this.state = this.getDefaultState();
             this.saveState();
           }
         } catch (e) {
-          this.state = this.getDefaultState();
+          this.state = this.studentPortalLocked ? this.getEmptyStudentPortalState() : this.getDefaultState();
+        }
+        if (this.studentPortalLocked) {
+          this.state.role = 'student';
+          if (!this.studentSessionVerified) {
+            this.state.activeStudentId = '';
+          }
         }
         if (this.state.classes.length > 0 && !this.getClassById(this.selectedClassId)) {
           this.selectedClassId = this.state.classes[0].id;
@@ -837,21 +879,14 @@ Nhiệm vụ của bạn:
           if (examId || hwId || modeParam === 'student') {
             this.studentPortalLocked = true;
             this.state.role = 'student';
+            this.state.activeStudentId = '';
             this.studentSessionVerified = null;
             if (examId) {
               this.lockedExamId = examId;
               this.currentTab = 'student_exams';
-              const found = this.state.exams.find(e => e.id === examId);
-              if (found) {
-                setTimeout(() => this.openStudentQRLoginModal(found.id, 'exam'), 150);
-              }
             } else if (hwId) {
               this.lockedHomeworkId = hwId;
               this.currentTab = 'student_homeworks';
-              const foundHw = this.state.homeworks.find(h => h.id === hwId);
-              if (foundHw) {
-                setTimeout(() => this.openStudentQRLoginModal(foundHw.id, 'homework'), 150);
-              }
             } else {
               this.currentTab = 'student_exams';
             }
@@ -899,6 +934,26 @@ Nhiệm vụ của bạn:
 
       getActiveStudent() {
         const all = this.getAllStudents();
+        if (this.studentPortalLocked) {
+          if (!this.studentSessionVerified || !this.studentSessionVerified.studentId) {
+            return null;
+          }
+          const foundInRoster = all.find(s => s.id === this.studentSessionVerified.studentId);
+          if (foundInRoster) {
+            return {
+              ...foundInRoster,
+              fullName: this.studentSessionVerified.fullName || foundInRoster.fullName,
+              className: this.studentSessionVerified.className || foundInRoster.className
+            };
+          }
+          return {
+            id: this.studentSessionVerified.studentId,
+            code: this.studentSessionVerified.code || 'QR',
+            fullName: this.studentSessionVerified.fullName,
+            classId: this.studentSessionVerified.classId || '',
+            className: this.studentSessionVerified.className || ''
+          };
+        }
         if (all.length === 0) return null;
         return all.find(s => s.id === this.state.activeStudentId) || all[0];
       },
@@ -1084,9 +1139,23 @@ Nhiệm vụ của bạn:
             <!-- Role Switcher -->
             <div class="flex items-center gap-2 shrink-0">
               ${this.studentPortalLocked ? `
-                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-extrabold text-indigo-800">
-                  <i class="fa-solid fa-lock text-indigo-600"></i>
-                  <span>Cổng Học Sinh (Chỉ làm bài được giao)</span>
+                <div class="flex items-center gap-2">
+                  ${this.studentSessionVerified ? `
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-emerald-800">
+                      <i class="fa-solid fa-user-check text-emerald-600"></i>
+                      <span>${this.escapeHtml(this.studentSessionVerified.fullName)} • ${this.escapeHtml(this.studentSessionVerified.className)}</span>
+                      <button type="button" onclick="app.openStudentQRLoginModal(app.lockedExamId || app.lockedHomeworkId, app.lockedExamId ? 'exam' : 'homework')"
+                        class="ml-1 px-2 py-0.5 rounded-lg bg-white border border-emerald-300 text-[11px] text-emerald-700 hover:bg-emerald-100 cursor-pointer">
+                        Đổi tên
+                      </button>
+                    </div>
+                  ` : `
+                    <button type="button" onclick="app.openStudentQRLoginModal(app.lockedExamId || app.lockedHomeworkId, app.lockedExamId ? 'exam' : 'homework')"
+                      class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-xs font-extrabold text-amber-900 hover:bg-amber-100 cursor-pointer">
+                      <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                      <span>Chưa xác thực thí sinh — Bấm đăng nhập</span>
+                    </button>
+                  `}
                 </div>
               ` : `
                 ${!isTeacher && allStudents.length > 0 ? `
@@ -4075,7 +4144,7 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
         const assignedCls = this.getClassById(item.classId);
         const classStudents = assignedCls ? assignedCls.students : [];
         const prefillName = this.studentSessionVerified?.fullName || '';
-        const prefillClass = this.studentSessionVerified?.className || (assignedCls ? assignedCls.name : '');
+        const prefillClass = this.studentSessionVerified?.className || '';
 
         this.openModal(`
           <div class="p-6 max-w-lg mx-auto space-y-4">
@@ -4086,47 +4155,50 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
                 </div>
                 <div>
                   <span class="text-[11px] font-extrabold uppercase text-indigo-600">Xác thực Thí sinh • Cổng Học Sinh</span>
-                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Đăng nhập làm bài theo mã QR Giáo viên giao</h3>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Xác thực thông tin thí sinh trước khi làm bài</h3>
                 </div>
               </div>
+              <button type="button" onclick="app.closeModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer" title="Đóng tạm thời"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
             <div class="bg-indigo-50/90 border border-indigo-200 rounded-2xl p-3.5 text-xs text-indigo-950 space-y-1">
               <p class="font-extrabold text-indigo-900"><i class="fa-solid fa-file-signature mr-1 text-indigo-600"></i> Đề được giao: ${this.escapeHtml(item.title)}</p>
               ${exam ? `<p>• Mã đề: <strong>${this.escapeHtml(exam.examCode || '101')}</strong> • Thời gian: <strong>${exam.durationMinutes} phút</strong> • Số câu: <strong>${exam.questions.length} câu</strong></p>` : ''}
-              <p class="text-[11px] text-indigo-700 font-semibold"><i class="fa-solid fa-lock mr-1"></i> Chế độ khóa học sinh đang bật: chỉ được phép làm đề này và không thể truy cập màn hình Giáo viên.</p>
+              <p class="text-[11px] text-indigo-700 font-semibold"><i class="fa-solid fa-shield-halved mr-1"></i> Vui lòng tự điền chính xác <strong>Họ và tên</strong> và <strong>Lớp</strong> của em để hệ thống ghi nhận đúng điểm số.</p>
             </div>
 
             <form onsubmit="app.handleStudentQRLoginSubmit(event, '${item.id}', '${targetType}')" class="space-y-3.5">
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-700 mb-1">1. Chọn nhanh từ danh sách lớp (hoặc tự nhập bên dưới)</label>
-                <select id="qr-login-student-select" onchange="app.onSelectRosterStudentForQRLogin(this.value, '${assignedCls ? assignedCls.id : ''}')"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800">
-                  <option value="">-- Chọn tên của em trong danh sách lớp ${assignedCls ? this.escapeHtml(assignedCls.name) : ''} --</option>
-                  ${classStudents.map(st => `<option value="${st.id}">${this.escapeHtml(st.fullName)} (Mã HS: ${this.escapeHtml(st.code)})</option>`).join('')}
-                </select>
-              </div>
+              ${classStudents.length > 0 ? `
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Chọn nhanh từ danh sách lớp (nếu có sẵn trên máy)</label>
+                  <select id="qr-login-student-select" onchange="app.onSelectRosterStudentForQRLogin(this.value, '${assignedCls ? assignedCls.id : ''}')"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800">
+                    <option value="">-- Tự nhập Họ tên & Lớp bên dưới (Khuyên dùng) --</option>
+                    ${classStudents.map(st => `<option value="${st.id}">${this.escapeHtml(st.fullName)} (Mã HS: ${this.escapeHtml(st.code)})</option>`).join('')}
+                  </select>
+                </div>
+              ` : '<input type="hidden" id="qr-login-student-select" value="" />'}
 
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                 <div class="sm:col-span-7">
-                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">2. Họ và tên học sinh *</label>
-                  <input type="text" id="qr-login-fullname" required value="${this.escapeHtml(prefillName)}"
-                    placeholder="Ghi rõ họ và tên đầy đủ..."
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Họ và tên thí sinh *</label>
+                  <input type="text" id="qr-login-fullname" required autocomplete="off" value="${this.escapeHtml(prefillName)}"
+                    placeholder="Nhập đầy đủ Họ và tên (VD: Nguyễn Văn An)..."
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
                 <div class="sm:col-span-5">
-                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">3. Lớp *</label>
-                  <input type="text" id="qr-login-classname" required value="${this.escapeHtml(prefillClass)}"
-                    placeholder="VD: 12A1"
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Lớp *</label>
+                  <input type="text" id="qr-login-classname" required autocomplete="off" value="${this.escapeHtml(prefillClass)}"
+                    placeholder="Nhập tên lớp (VD: 12A1)..."
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
               </div>
 
               <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] text-slate-500">Bấm nút bên cạnh để bắt đầu tính giờ làm bài.</span>
+                <span class="text-[11px] text-slate-500">Thông tin này sẽ hiển thị trực tiếp trên bảng điểm của Giáo viên.</span>
                 <button type="submit"
                   class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold text-sm hover:bg-indigo-700 shadow-sm cursor-pointer">
-                  <i class="fa-solid fa-play mr-1.5"></i> Bắt đầu làm bài
+                  <i class="fa-solid fa-play mr-1.5"></i> Xác nhận & Bắt đầu làm bài
                 </button>
               </div>
             </form>
@@ -4152,11 +4224,11 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
         const selectedRosterId = (document.getElementById('qr-login-student-select')?.value || '').trim();
 
         if (!fullName || fullName.length < 2) {
-          this.toast('Vui lòng ghi rõ Họ và tên học sinh trước khi làm bài!', 'warning');
+          this.toast('Vui lòng nhập đầy đủ Họ và tên thí sinh trước khi làm bài!', 'warning');
           return;
         }
         if (!className) {
-          this.toast('Vui lòng ghi rõ Lớp học của em trước khi làm bài!', 'warning');
+          this.toast('Vui lòng nhập rõ Lớp học của em trước khi làm bài!', 'warning');
           return;
         }
 
@@ -4173,28 +4245,37 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
             matchedStudent = targetCls.students.find(s => s.id === selectedRosterId);
           }
           if (!matchedStudent) {
-            matchedStudent = targetCls.students.find(s => s.fullName.toLowerCase() === fullName.toLowerCase());
+            matchedStudent = targetCls.students.find(
+              s => s.fullName.toLowerCase() === fullName.toLowerCase() &&
+                   (!s.customClassName || s.customClassName.toLowerCase() === className.toLowerCase())
+            );
           }
           if (!matchedStudent) {
             matchedStudent = {
               id: 'HS_QR_' + Date.now(),
               code: 'QR' + String(Math.floor(1000 + Math.random() * 9000)),
-              fullName: `${fullName} (${className})`,
+              fullName: fullName,
+              customClassName: className,
               gender: 'Nam',
               dob: '2009-01-01'
             };
             targetCls.students.push(matchedStudent);
+          } else {
+            matchedStudent.fullName = fullName;
+            matchedStudent.customClassName = className;
           }
         }
 
-        if (matchedStudent) {
-          this.state.activeStudentId = matchedStudent.id;
-        }
+        const finalStudentId = matchedStudent ? matchedStudent.id : ('HS_QR_' + Date.now());
+        const finalCode = matchedStudent ? matchedStudent.code : ('QR' + String(Math.floor(1000 + Math.random() * 9000)));
+        this.state.activeStudentId = finalStudentId;
 
         this.studentSessionVerified = {
-          studentId: matchedStudent ? matchedStudent.id : ('HS_QR_' + Date.now()),
+          studentId: finalStudentId,
+          code: finalCode,
           fullName,
           className,
+          classId: targetCls ? targetCls.id : item.classId,
           targetId,
           targetType,
           verifiedAt: this.nowFormatted()
@@ -4206,7 +4287,7 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
         this.renderMain();
 
         if (targetType === 'exam') {
-          this.toast(`Xin chào ${fullName} (${className})! Đang mở phòng thi...`, 'success');
+          this.toast(`Xin chào ${fullName} (Lớp ${className})! Đang mở phòng thi...`, 'success');
           this.startExamSession(targetId);
         } else {
           this.openSubmitHomeworkModal(targetId);
@@ -4666,10 +4747,16 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
                 <tbody class="divide-y divide-slate-100 text-xs">
                   ${exam.results.map(r => {
                     const st = cls?.students.find(s => s.id === r.studentId);
+                    const displayCode = r.studentCode || (st ? st.code : '-');
+                    const displayName = r.studentName || (st ? st.fullName : r.studentId);
+                    const displayClass = r.studentClass || (st && st.customClassName ? st.customClassName : (cls ? cls.name : ''));
                     return `
                       <tr class="hover:bg-slate-50">
-                        <td class="py-2.5 px-3 font-mono text-blue-700 font-semibold">${st ? this.escapeHtml(st.code) : '-'}</td>
-                        <td class="py-2.5 px-3 font-bold text-slate-800">${st ? this.escapeHtml(st.fullName) : r.studentId}</td>
+                        <td class="py-2.5 px-3 font-mono text-blue-700 font-semibold">${this.escapeHtml(displayCode)}</td>
+                        <td class="py-2.5 px-3 font-bold text-slate-800">
+                          ${this.escapeHtml(displayName)}
+                          ${displayClass ? `<span class="ml-1.5 px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">${this.escapeHtml(displayClass)}</span>` : ''}
+                        </td>
                         <td class="py-2.5 px-3 text-center font-extrabold text-blue-700">${r.score}/${r.maxScore}</td>
                         <td class="py-2.5 px-3 text-center">${r.correctCount}/${r.totalQuestions}</td>
                         <td class="py-2.5 px-3 text-center">${this.formatDuration(r.timeSpentSeconds)}</td>
@@ -4701,12 +4788,15 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
         const headers = ['STT', 'Mã HS', 'Họ và tên', 'Lớp', 'Mã đề', 'Điểm số', 'Điểm tối đa', 'Số câu đúng', 'Tổng số câu', 'Số lần rời tab', 'Thời gian nộp'];
         const rows = exam.results.map((r, idx) => {
           const st = cls?.students.find(s => s.id === r.studentId);
+          const outCode = r.studentCode || (st ? st.code : '');
+          const outName = r.studentName || (st ? st.fullName : r.studentId);
+          const outClass = r.studentClass || (st && st.customClassName ? st.customClassName : (cls ? cls.name : ''));
           return [
             idx + 1,
-            `"${st ? st.code : ''}"`,
-            `"${st ? st.fullName : r.studentId}"`,
-            `"${cls ? cls.name : ''}"`,
-            `"${exam.examCode || '101'}"`,
+            `"${String(outCode).replace(/"/g, '""')}"`,
+            `"${String(outName).replace(/"/g, '""')}"`,
+            `"${String(outClass).replace(/"/g, '""')}"`,
+            `"${String(exam.examCode || '101').replace(/"/g, '""')}"`,
             r.score,
             r.maxScore,
             r.correctCount,
@@ -5483,9 +5573,38 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
       // =========================================================================
       // 5. STUDENT HOMEWORK VIEW & SUBMISSION
       // =========================================================================
+      renderUnauthenticatedQRBanner(targetId, targetType = 'exam') {
+        const item = targetType === 'exam'
+          ? this.state.exams.find(e => e.id === targetId)
+          : this.state.homeworks.find(h => h.id === targetId);
+        return `
+          <div class="fade-in max-w-xl mx-auto my-8 bg-white rounded-3xl border-2 border-amber-300 p-6 sm:p-8 shadow-md text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">
+              <i class="fa-solid fa-user-lock"></i>
+            </div>
+            <div class="space-y-1.5">
+              <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-extrabold text-[11px] uppercase">Yêu cầu xác thực thí sinh</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Em chưa đăng nhập thông tin làm bài</h2>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Để đảm bảo bài làm và điểm số được lưu chính xác theo tên của em${item ? ` cho <strong>"${this.escapeHtml(item.title)}"</strong>` : ''}, vui lòng nhập đầy đủ <strong>Họ và tên</strong> và <strong>Lớp</strong> trước khi bắt đầu.
+              </p>
+            </div>
+            <button type="button" onclick="app.openStudentQRLoginModal('${this.escapeHtml(targetId || '')}', '${targetType}')"
+              class="px-6 py-3 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm hover:bg-indigo-700 shadow-sm cursor-pointer">
+              <i class="fa-solid fa-user-check mr-1.5"></i> Nhập Họ tên & Lớp để xác thực ngay
+            </button>
+          </div>
+        `;
+      },
+
       viewStudentHomeworks() {
         const student = this.getActiveStudent();
-        if (!student) return '<div class="p-8 text-center text-slate-400">Chưa có dữ liệu học sinh.</div>';
+        if (!student) {
+          if (this.studentPortalLocked) {
+            return this.renderUnauthenticatedQRBanner(this.lockedHomeworkId || '', 'homework');
+          }
+          return '<div class="p-8 text-center text-slate-400">Chưa có dữ liệu học sinh.</div>';
+        }
 
         const myHomeworks = this.state.homeworks.filter(h => h.classId === student.classId);
 
@@ -5630,7 +5749,12 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
       // =========================================================================
       viewStudentExams() {
         const student = this.getActiveStudent();
-        if (!student) return '<div class="p-8 text-center text-slate-400">Chưa có dữ liệu học sinh.</div>';
+        if (!student) {
+          if (this.studentPortalLocked) {
+            return this.renderUnauthenticatedQRBanner(this.lockedExamId || '', 'exam');
+          }
+          return '<div class="p-8 text-center text-slate-400">Chưa có dữ liệu học sinh.</div>';
+        }
 
         const myExams = this.studentPortalLocked && this.lockedExamId
           ? this.state.exams.filter(e => e.id === this.lockedExamId)
@@ -5750,6 +5874,9 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
           examTitle: exam.title,
           examCode: exam.examCode || '101',
           studentId: student.id,
+          studentCode: (this.studentSessionVerified && this.studentSessionVerified.code) ? this.studentSessionVerified.code : (student.code || ''),
+          rawStudentName: (this.studentSessionVerified && this.studentSessionVerified.fullName) ? this.studentSessionVerified.fullName : student.fullName,
+          studentClassName: (this.studentSessionVerified && this.studentSessionVerified.className) ? this.studentSessionVerified.className : (student.customClassName || student.className || ''),
           studentName: (this.studentSessionVerified && this.studentSessionVerified.fullName)
             ? `${this.studentSessionVerified.fullName} — Lớp ${this.studentSessionVerified.className}`
             : student.fullName,
@@ -6051,10 +6178,23 @@ BẢNG ĐÁP ÁN CUỐI ĐỀ:
         const roundedMax = Math.round(maxScore * 100) / 100;
         const timeSpent = Math.max(1, s.totalSeconds - Math.max(0, s.remainingSeconds));
 
+        const verifiedName = (this.studentSessionVerified && this.studentSessionVerified.fullName)
+          ? this.studentSessionVerified.fullName
+          : (s.rawStudentName || s.studentName);
+        const verifiedClass = (this.studentSessionVerified && this.studentSessionVerified.className)
+          ? this.studentSessionVerified.className
+          : (s.studentClassName || '');
+        const verifiedCode = (this.studentSessionVerified && this.studentSessionVerified.code)
+          ? this.studentSessionVerified.code
+          : (s.studentCode || '');
+
         if (exam) {
           exam.results.push({
             id: 'RES_' + Date.now(),
             studentId: s.studentId,
+            studentCode: verifiedCode,
+            studentName: verifiedName,
+            studentClass: verifiedClass,
             score: finalScore,
             maxScore: roundedMax,
             correctCount,
