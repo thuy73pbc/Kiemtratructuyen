@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VTT EduPro 2026 - Quản lý Lớp học, AI Khảo thí & Đảo Đề TNMaker (v8)</title>
+  <title>VTT EduPro 2026 - Quản lý Lớp học, AI Khảo thí & Đảo Đề TNMaker (v7)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -47,7 +47,7 @@
   <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5"></main>
 
   <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
-    <strong>VTT EduPro 2026 (v8)</strong> • Quản lý Lớp thật (Đồng bộ QR), AI Sinh đề từ Tài liệu & Đề mẫu đa định dạng, Trộn mã đề & Xuất file Đề đảo / QR TNMaker
+    <strong>VTT EduPro 2026 (v7)</strong> • Quản lý Lớp thật (Đồng bộ QR), AI Sinh đề từ Tài liệu & Đề mẫu đa định dạng, Trộn mã đề & Xuất QR TNMaker
   </footer>
 
   <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-2.5 sm:p-5">
@@ -144,8 +144,8 @@
       { type: 'SA', text: 'Tính đến năm 2025, Việt Nam đã gia nhập ASEAN được tròn bao nhiêu năm? (Ghi số nguyên)', shortAnswer: '30', points: 2.0, explanation: '1995 đến 2025 là tròn 30 năm.' }
     ];
 
-    const STORAGE_KEY = 'VTT_EDUPRO_2026_STATE_V8';
-    const EXAM_AUTOSAVE_KEY = 'VTT_EDUPRO_2026_EXAM_DRAFT_V8';
+    const STORAGE_KEY = 'VTT_EDUPRO_2026_STATE_V7';
+    const EXAM_AUTOSAVE_KEY = 'VTT_EDUPRO_2026_EXAM_DRAFT_V7';
 
     const app = {
       state: {
@@ -280,7 +280,7 @@
 
       loadState() {
         try {
-          const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('VTT_EDUPRO_2026_STATE_V7') || localStorage.getItem('VTT_EDUPRO_2026_STATE_V6');
+          const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('VTT_EDUPRO_2026_STATE_V6');
           if (saved) {
             const parsed = JSON.parse(saved);
             this.state = { ...this.getDefaultState(), ...parsed };
@@ -295,6 +295,8 @@
           this.state = this.getDefaultState();
         }
 
+        // [SỬA LỖI TRIỆT ĐỂ QUÉT MÃ QR]: Nếu mã QR chứa danh sách lớp thật của giáo viên,
+        // thay thế hoàn toàn lớp demo trên máy học sinh bằng đúng các lớp thật từ mã QR!
         if (Array.isArray(this._decodedQrRoster) && this._decodedQrRoster.length > 0) {
           this._qrRosterLocked = true;
           this.state.classes = this._decodedQrRoster.map(qrCls => ({
@@ -334,6 +336,7 @@
 
       saveState() {
         try {
+          // Không ghi đè kho dữ liệu gốc của giáo viên nếu đang mở link QR khóa roster trên cùng trình duyệt
           if (this._qrRosterLocked) return;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
         } catch (e) {
@@ -374,6 +377,7 @@
       encodeExamPayloadToBase64(exam, compactLevel = 0) {
         try {
           const targetClass = this.getClassById(exam.classId);
+          // Ưu tiên lớp được giao đề này trước, kèm các lớp thật (không lấy lớp demo nếu giáo viên đã tạo lớp thật)
           const realClasses = (this.state.classes || []).filter(c => !c.isDemo);
           const pool = realClasses.length > 0 ? realClasses : (this.state.classes || []);
           let sourceClasses = [];
@@ -397,6 +401,7 @@
             }))
           }));
 
+          // Mức compactLevel === 2: giữ nguyên danh sách lớp thật + đề rút gọn tối đa để không bao giờ rớt roster
           const compact = {
             id: exam.id,
             c: exam.examCode || '101',
@@ -825,7 +830,7 @@
                 <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">Năm học 2026 - 2027 • Chuẩn CT GDPT 2018 & TNMaker</span>
                 <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">Hệ thống Quản lý Lớp học, AI Khảo thí & Đảo Đề TNMaker</h1>
                 <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
-                  Tạo đề từ Ma trận đặc tả, từ Tài liệu giáo viên nạp vào hoặc từ Đề mẫu chuẩn 3 phần; nhập câu hỏi thủ công thêm nhanh từng phần tuỳ ý; đảo nhiều mã đề và tải trọn bộ đề đảo (Word .doc, HTML/PDF in ấn, Excel đáp án & gói ZIP) kèm mã QR TNMaker.
+                  Tạo đề từ Ma trận đặc tả, từ Tài liệu giáo viên nạp vào hoặc từ Đề mẫu chuẩn 3 phần; đảo nhiều mã đề và xuất mã QR đáp án chuẩn quét chấm điện thoại bằng phần mềm <strong>TNMaker</strong>.
                 </p>
               </div>
               <div class="flex flex-wrap gap-2.5 shrink-0">
@@ -1186,7 +1191,8 @@
       },
 
       // =========================================================================
-      // 2. AI TẠO ĐỀ TỪ 3 NGUỒN (MA TRẬN / TÀI LIỆU / ĐỀ MẪU)
+      // 2. NÂNG CẤP AI TẠO ĐỀ TỪ 3 NGUỒN:
+      //    (A) MA TRẬN ĐẶC TẢ  |  (B) TÀI LIỆU GIÁO VIÊN NẠP VÀO  |  (C) ĐỀ MẪU GIÁO VIÊN (ĐẦY ĐỦ ĐỊNH DẠNG)
       // =========================================================================
       openSmartAiExamGeneratorModal(initialMode = 'matrix') {
         this._aiGenContext.mode = initialMode;
@@ -1284,10 +1290,10 @@
                     </div>
                   </div>
                 </div>
-                <textarea id="ai-material-raw-text" rows="6" placeholder="Dán nội dung giáo án, đề cương ôn tập, đoạn tư liệu hoặc tải file Word/PDF tại đây..." class="w-full p-3 rounded-xl border border-slate-300 text-xs">${this.escapeHtml(this._aiGenContext.materialText || '')}</textarea>
+                <textarea id="ai-material-raw-text" rows="6" placeholder="Dán nội dung giáo án, đề cương ôn tập, đoạn tư liệu hoặc tải file Word/PDF tại đây. AI sẽ phân tích từng câu văn, mốc thời gian, nhân vật, sự kiện, số liệu để biên soạn câu hỏi bám sát 100% học liệu..." class="w-full p-3 rounded-xl border border-slate-300 text-xs">${this.escapeHtml(this._aiGenContext.materialText || '')}</textarea>
               </div>
 
-              <!-- PANEL 3: ĐỀ MẪU CỦA GIÁO VIÊN -->
+              <!-- PANEL 3: ĐỀ MẪU CỦA GIÁO VIÊN (ĐẦY ĐỦ CÁC ĐỊNH DẠNG) -->
               <div id="panel-aigen-sample" class="${initialMode === 'sample' ? '' : 'hidden'} space-y-3">
                 <div class="bg-purple-50 border border-purple-200 rounded-2xl p-3 text-xs space-y-2">
                   <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1441,10 +1447,12 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
         this.toast('Đã nạp đề mẫu chuẩn cấu trúc 3 phần!', 'info');
       },
 
+      // Bóc tách đề mẫu đa định dạng (hỗ trợ Word, PDF, TXT, Excel, dấu * hoặc bảng đáp án cuối đề)
       parseTeacherSampleExam(rawText) {
         const text = rawText.replace(/\r\n/g, '\n');
         const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
 
+        // Thu thập bảng đáp án cuối đề nếu có (VD: 1.A 2.C hoặc Câu 1: Đ-S-Đ-Đ)
         const trailingAnswerKey = {};
         const keySectionIdx = lines.findIndex(l => /^(?:đáp\s*án|bảng\s*đáp\s*án|hướng\s*dẫn\s*chấm)\b/i.test(l) && l.length < 45);
         const contentLines = keySectionIdx > 3 ? lines.slice(0, keySectionIdx) : lines;
@@ -1462,6 +1470,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
 
         const flushQuestion = () => {
           if (!curQ || !curQ.text) return;
+          // Tự động phân loại nếu giáo viên không ghi tiêu đề Phần I/II/III
           if (curQ.type === 'AUTO') {
             if (curQ.statements.length >= 2) curQ.type = 'TF';
             else if (curQ.options.length >= 2) curQ.type = 'MCQ';
@@ -1539,6 +1548,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
 
           if (!curQ) return;
 
+          // Kiểm tra dòng Đáp án nội tuyến
           const ansInline = line.match(/^(?:đáp\s*án|lời\s*giải|chọn)\s*[:\.\-]?\s*(.+)$/i);
           if (ansInline) {
             const val = ansInline[1].trim();
@@ -1552,6 +1562,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
             return;
           }
 
+          // Kiểm tra các phương án A. B. C. D. (hỗ trợ nhiều phương án trên cùng 1 dòng)
           if (/^\*?[A-D][\.\)]\s*/.test(line)) {
             const inlineOpts = line.split(/(?=\*?[A-D][\.\)]\s*)/).map(s => s.trim()).filter(Boolean);
             inlineOpts.forEach(optRaw => {
@@ -1566,6 +1577,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
             return;
           }
 
+          // Kiểm tra các ý Đúng/Sai a) b) c) d)
           const tfMatch = line.match(/^(\*?)([a-d])[\)\.]\s*(.+)$/);
           if (tfMatch && (curQ.type === 'TF' || curQ.type === 'AUTO')) {
             const isStar = tfMatch[1] === '*';
@@ -1578,6 +1590,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
             return;
           }
 
+          // Nối tiếp nội dung câu dẫn
           if (curQ.options.length === 0 && curQ.statements.length === 0) {
             curQ.text += ' ' + line;
           }
@@ -1587,6 +1600,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
         return questions;
       },
 
+      // Sinh câu hỏi từ Tài liệu giảng dạy giáo viên nạp vào
       generateQuestionsFromTeachingMaterial(materialText, countMcq, countTf, countSa) {
         const cleanSentences = materialText
           .replace(/\r\n/g, '\n')
@@ -1597,6 +1611,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
         const pool = cleanSentences.length > 0 ? cleanSentences : [materialText.trim()];
         const out = [];
 
+        // 1. Sinh Phần I (MCQ) từ các mệnh đề & sự kiện trong tài liệu
         for (let i = 0; i < countMcq; i++) {
           const sent = pool[i % pool.length];
           const yearMatch = sent.match(/\b(19\d{2}|20\d{2})\b/);
@@ -1636,6 +1651,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
           }
         }
 
+        // 2. Sinh Phần II (Đúng / Sai) kèm đoạn trích tư liệu thật
         for (let t = 0; t < countTf; t++) {
           const excerpt = pool.slice((t * 2) % pool.length, ((t * 2) % pool.length) + 2).join(' ') || pool[0];
           const s1 = pool[(t * 2) % pool.length] || excerpt;
@@ -1656,6 +1672,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
           });
         }
 
+        // 3. Sinh Phần III (Trả lời ngắn) trích xuất mốc năm / con số từ tài liệu
         const numbersFound = [];
         pool.forEach(s => {
           const m = s.match(/\b(19\d{2}|20\d{2}|\d{1,3})\b/);
@@ -1724,6 +1741,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
             generated = parsedSample;
             this._aiGenContext.suggestedTitle = `Đề kiểm tra chuẩn Đề mẫu (${generated.length} câu)`;
           } else {
+            // Tạo đề tương đương giữ nguyên đúng số câu từng phần của đề mẫu
             const c1 = parsedSample.filter(q => q.type === 'MCQ').length;
             const c2 = parsedSample.filter(q => q.type === 'TF').length;
             const c3 = parsedSample.filter(q => q.type === 'SA').length;
@@ -1974,7 +1992,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
       },
 
       // =========================================================================
-      // 3. NÂNG CẤP ĐẢO ĐỀ & XUẤT FILE TẢI VỀ (WORD .DOC, BỘ ĐỀ IN HTML/PDF, EXCEL TNMAKER, ĐÁP ÁN)
+      // 3. NÂNG CẤP TÍNH NĂNG ĐẢO ĐỀ & XUẤT MÃ QR ĐÁP ÁN CHẤM ĐIỆN THOẠI TNMAKER
       // =========================================================================
       openShuffleTNMakerModal(examId) {
         const exam = this.state.exams.find(e => e.id === examId);
@@ -1985,8 +2003,8 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
           <div class="p-4 sm:p-6 max-h-[94vh] flex flex-col">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3 shrink-0">
               <div>
-                <span class="text-[11px] font-bold uppercase text-emerald-700">Đảo Mã Đề Chuẩn Bộ GD&ĐT • Xuất File Tải Về & QR TNMaker</span>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Đảo Mã Đề, Xuất File Tải Về (Word / In PDF / Excel) & Mã QR TNMaker</h3>
+                <span class="text-[11px] font-bold uppercase text-emerald-700">Chấm phiếu trắc nghiệm trên điện thoại • Chuẩn TNMaker 2025/2026</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Đảo Mã Đề & Xuất Mã QR Đáp Án Chấm Bằng TNMaker</h3>
               </div>
               <button onclick="app.closeModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
@@ -2028,39 +2046,28 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
                 <div class="flex flex-wrap gap-2 pt-1">
                   <button type="button" onclick="app.generateTNMakerShuffledVariants('${exam.id}')"
                     class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm hover:bg-emerald-700 shadow-xs cursor-pointer">
-                    <i class="fa-solid fa-shuffle mr-1.5"></i> Trộn Đề & Tạo Bộ File Tải Về
+                    <i class="fa-solid fa-shuffle mr-1.5"></i> Trộn Đề & Sinh Mã QR Đáp Án TNMaker
                   </button>
                 </div>
               </div>
 
               <div id="tnmaker-output-container" class="hidden space-y-4">
-                <div class="bg-slate-900 text-white p-4 rounded-2xl space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span id="tnmaker-summary-label" class="text-xs sm:text-sm font-extrabold text-emerald-300"></span>
-                    <span class="text-[11px] text-slate-300">Chọn định dạng tải trực tiếp về máy tính / điện thoại:</span>
-                  </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white p-3.5 rounded-2xl">
+                  <span id="tnmaker-summary-label" class="text-xs font-bold"></span>
                   <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="app.downloadAllShuffledVariantsWordDoc(true)"
-                      class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-extrabold text-xs hover:bg-blue-500 shadow-xs cursor-pointer">
-                      <i class="fa-solid fa-file-word mr-1.5"></i> Tải Toàn Bộ Đề Trộn + Đáp Án (.doc Word)
-                    </button>
-                    <button type="button" onclick="app.downloadAllShuffledVariantsWordDoc(false)"
-                      class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-extrabold text-xs hover:bg-indigo-500 shadow-xs cursor-pointer">
-                      <i class="fa-solid fa-file-lines mr-1.5"></i> Tải Toàn Bộ Đề Phát Học Sinh (.doc Word)
-                    </button>
-                    <button type="button" onclick="app.downloadShuffledBundleHtml()"
-                      class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs hover:bg-amber-300 shadow-xs cursor-pointer">
-                      <i class="fa-solid fa-file-code mr-1.5"></i> Tải Bộ Đề In Ấn Kèm QR (.html)
-                    </button>
                     <button type="button" onclick="app.exportTNMakerExcelFile()"
-                      class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs hover:bg-emerald-400 shadow-xs cursor-pointer">
-                      <i class="fa-solid fa-file-excel mr-1.5"></i> Tải Excel Đáp Án TNMaker (.xlsx)
+                      class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs hover:bg-emerald-400 cursor-pointer">
+                      <i class="fa-solid fa-file-excel mr-1"></i> Xuất File Excel Đáp Án Chuẩn TNMaker (.xlsx)
                     </button>
                     <button type="button" onclick="app.printAllShuffledExamsAndQr()"
-                      class="px-3.5 py-2 rounded-xl bg-slate-700 text-white font-bold text-xs hover:bg-slate-600 cursor-pointer">
-                      <i class="fa-solid fa-print mr-1.5"></i> In Bảng QR TNMaker
+                      class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs hover:bg-amber-300 cursor-pointer">
+                      <i class="fa-solid fa-print mr-1"></i> In Toàn Bộ Đề Trộn & Bảng QR TNMaker
                     </button>
                   </div>
+                </div>
+
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-950">
+                  <strong>Hướng dẫn quét trên điện thoại bằng TNMaker:</strong> Mở ứng dụng <strong>TNMaker</strong> trên điện thoại → Chọn <em>Đáp án</em> → Chọn biểu tượng <strong>Quét mã QR</strong> và đưa camera vào từng ô QR mã đề bên dưới. Hệ thống đã đóng gói sẵn chuỗi đáp án Phần I (A/B/C/D), Phần II (Đ/S 4 ý) và Phần III (Số trả lời ngắn) theo đúng định dạng nhập QR của TNMaker!
                 </div>
 
                 <div id="tnmaker-variants-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -2070,12 +2077,14 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
         `);
       },
 
+      // Tạo chuỗi đáp án chuẩn định dạng nhập QR của phần mềm chấm thi TNMaker
       buildTNMakerQrString(variant) {
         const letters = ['A', 'B', 'C', 'D'];
         const p1 = variant.questions.filter(q => q.type === 'MCQ').map(q => letters[q.correctIndex ?? 0] || 'A').join('');
         const p2 = variant.questions.filter(q => q.type === 'TF').map(q => (q.tfAnswers || [true, false, true, false]).map(v => v ? 'D' : 'S').join('')).join(';');
         const p3 = variant.questions.filter(q => q.type === 'SA').map(q => String(q.shortAnswer || '').trim()).join(';');
 
+        // Chuỗi chuẩn TNMaker nhận diện trực tiếp khi quét QR đáp án 3 phần 2025
         const parts = [`MD:${variant.code}`];
         if (p1) parts.push(`P1:${p1}`);
         if (p2) parts.push(`P2:${p2}`);
@@ -2151,7 +2160,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
         const grid = document.getElementById('tnmaker-variants-grid');
 
         outWrap.classList.remove('hidden');
-        label.textContent = `Đã tạo ${variants.length} mã đề trộn (${variants.map(v => v.code).join(', ')}) — Sẵn sàng tải file về máy`;
+        label.textContent = `Đã tạo ${variants.length} mã đề trộn (${variants.map(v => v.code).join(', ')}) kèm mã QR đáp án TNMaker`;
 
         const letters = ['A', 'B', 'C', 'D'];
         grid.innerHTML = variants.map((v, idx) => {
@@ -2168,7 +2177,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
                   <code class="block p-2 rounded-lg bg-slate-100 text-[10px] font-mono text-slate-800 break-all">${this.escapeHtml(v.tnQrPayload)}</code>
                 </div>
                 <div class="bg-white p-2 rounded-xl border border-slate-300 shrink-0 flex flex-col items-center">
-                  <div id="tn-qr-box-${idx}" class="w-[120px] h-[120px] flex items-center justify-center"></div>
+                  <div id="tn-qr-box-${idx}" class="w-[128px] h-[128px] flex items-center justify-center"></div>
                   <span class="text-[10px] font-extrabold text-slate-700 mt-1">QR Đề ${this.escapeHtml(v.code)}</span>
                 </div>
               </div>
@@ -2179,18 +2188,14 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
                 ${saAns ? `<div><strong class="text-amber-800">Phần III:</strong> <span class="font-mono">${this.escapeHtml(saAns)}</span></div>` : ''}
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-slate-100">
-                <button type="button" onclick="app.downloadSingleShuffledVariantWordDoc(${idx})"
-                  class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-bold text-xs hover:bg-blue-700 cursor-pointer">
-                  <i class="fa-solid fa-file-word mr-1"></i> Tải Word Đề ${v.code}
-                </button>
+              <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
                 <button type="button" onclick="app.downloadSingleTNMakerQr(${idx})"
-                  class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-bold text-xs hover:bg-slate-200 cursor-pointer">
-                  <i class="fa-solid fa-qrcode mr-1"></i> Tải ảnh QR
+                  class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-bold text-xs hover:bg-slate-200 cursor-pointer">
+                  <i class="fa-solid fa-download mr-1"></i> Tải ảnh QR ${v.code}
                 </button>
                 <button type="button" onclick="app.printSingleShuffledExam(${idx})"
-                  class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs hover:bg-indigo-100 cursor-pointer">
-                  <i class="fa-solid fa-print mr-1"></i> In đề ${v.code}
+                  class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs hover:bg-indigo-100 cursor-pointer">
+                  <i class="fa-solid fa-print mr-1"></i> In đề thi mã ${v.code}
                 </button>
               </div>
             </div>
@@ -2204,8 +2209,8 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
               box.innerHTML = '';
               new QRCode(box, {
                 text: v.tnQrPayload,
-                width: 116,
-                height: 116,
+                width: 124,
+                height: 124,
                 colorDark: '#000000',
                 colorLight: '#ffffff',
                 correctLevel: QRCode.CorrectLevel.M
@@ -2214,224 +2219,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
           });
         });
 
-        this.toast(`Đã trộn ${variants.length} mã đề & kích hoạt tính năng xuất file tải về!`, 'success');
-      },
-
-      // Hàm dựng HTML chuẩn Word/In ấn cho từng mã đề đảo
-      buildVariantPrintableHtml(v) {
-        const letters = ['A', 'B', 'C', 'D'];
-        const tfLetters = ['a', 'b', 'c', 'd'];
-        const p1 = v.questions.filter(q => q.type === 'MCQ');
-        const p2 = v.questions.filter(q => q.type === 'TF');
-        const p3 = v.questions.filter(q => q.type === 'SA');
-
-        return `
-          <div style="font-family: 'Times New Roman', serif; color: #000; font-size: 13pt; line-height: 1.45;">
-            <table style="width:100%; border-collapse:collapse; border-bottom:1.5px solid #000; margin-bottom:10px;">
-              <tr>
-                <td style="width:52%; vertical-align:top; padding-bottom:6px;">
-                  <strong>SỞ GD&ĐT ........................................</strong><br/>
-                  <strong>TRƯỜNG THPT .................................</strong><br/>
-                  <em>(Đề kiểm tra có ${v.questions.length} câu)</em>
-                </td>
-                <td style="width:48%; vertical-align:top; text-align:right; padding-bottom:6px;">
-                  <strong>${this.escapeHtml(v.examTitle)}</strong><br/>
-                  Thời gian làm bài: ${v.durationMinutes} phút<br/>
-                  <span style="border:1.5px solid #000; padding:2px 8px; font-weight:bold;">MÃ ĐỀ: ${this.escapeHtml(v.code)}</span>
-                </td>
-              </tr>
-            </table>
-            <p style="margin:6px 0 10px;">Họ và tên thí sinh: ..................................................................... Số báo danh: .......................</p>
-
-            ${p1.length > 0 ? `<p style="font-weight:bold; margin:10px 0 6px;">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. Thí sinh trả lời từ câu 1 đến câu ${p1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.</p>` +
-              p1.map((q, i) => `
-                <div style="margin-bottom:7px;">
-                  <div><strong>Câu ${i + 1}.</strong> ${this.escapeHtml(q.text)}</div>
-                  <table style="width:100%; border-collapse:collapse; margin-top:2px;">
-                    <tr>
-                      <td style="width:50%; padding:1px 6px 1px 0;"><strong>A.</strong> ${this.escapeHtml(q.options[0] || '')}</td>
-                      <td style="width:50%; padding:1px 0;"><strong>B.</strong> ${this.escapeHtml(q.options[1] || '')}</td>
-                    </tr>
-                    <tr>
-                      <td style="width:50%; padding:1px 6px 1px 0;"><strong>C.</strong> ${this.escapeHtml(q.options[2] || '')}</td>
-                      <td style="width:50%; padding:1px 0;"><strong>D.</strong> ${this.escapeHtml(q.options[3] || '')}</td>
-                    </tr>
-                  </table>
-                </div>
-              `).join('') : ''}
-
-            ${p2.length > 0 ? `<p style="font-weight:bold; margin:12px 0 6px;">PHẦN II. Câu trắc nghiệm đúng sai. Thí sinh trả lời từ câu 1 đến câu ${p2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.</p>` +
-              p2.map((q, i) => `
-                <div style="margin-bottom:8px;">
-                  <div><strong>Câu ${i + 1}.</strong> ${this.escapeHtml(q.text).replace(/\n/g, '<br/>')}</div>
-                  ${(q.statements || []).map((st, si) => `<div style="margin-left:14px;"><strong>${tfLetters[si]})</strong> ${this.escapeHtml(st)}</div>`).join('')}
-                </div>
-              `).join('') : ''}
-
-            ${p3.length > 0 ? `<p style="font-weight:bold; margin:12px 0 6px;">PHẦN III. Câu trắc nghiệm trả lời ngắn. Thí sinh trả lời từ câu 1 đến câu ${p3.length}.</p>` +
-              p3.map((q, i) => `
-                <div style="margin-bottom:7px;">
-                  <strong>Câu ${i + 1}.</strong> ${this.escapeHtml(q.text)}
-                </div>
-              `).join('') : ''}
-
-            <p style="text-align:center; margin-top:14px; font-weight:bold;">--- HẾT ---</p>
-          </div>
-        `;
-      },
-
-      // Dựng bảng đáp án tổng hợp tất cả các mã đề đảo
-      buildAllVariantsAnswerKeyHtml(variants) {
-        const letters = ['A', 'B', 'C', 'D'];
-        const p1Count = variants[0]?.questions.filter(q => q.type === 'MCQ').length || 0;
-        const p2Count = variants[0]?.questions.filter(q => q.type === 'TF').length || 0;
-        const p3Count = variants[0]?.questions.filter(q => q.type === 'SA').length || 0;
-
-        let html = `<div style="font-family: 'Times New Roman', serif; color: #000; font-size: 12pt;">
-          <h3 style="text-align:center; margin-bottom:10px;">BẢNG ĐÁP ÁN CÁC MÃ ĐỀ TRỘN (${variants.map(v => v.code).join(' - ')})</h3>`;
-
-        if (p1Count > 0) {
-          html += `<p style="font-weight:bold; margin:8px 0 4px;">PHẦN I. Trắc nghiệm nhiều phương án lựa chọn</p>
-          <table border="1" style="width:100%; border-collapse:collapse; text-align:center; font-size:11pt;">
-            <tr style="background:#f1f5f9;"><th>Câu \\ Mã đề</th>${variants.map(v => `<th>Mã ${this.escapeHtml(v.code)}</th>`).join('')}</tr>`;
-          for (let i = 0; i < p1Count; i++) {
-            html += `<tr><td><strong>Câu ${i + 1}</strong></td>${variants.map(v => {
-              const q = v.questions.filter(x => x.type === 'MCQ')[i];
-              return `<td>${q ? letters[q.correctIndex ?? 0] : ''}</td>`;
-            }).join('')}</tr>`;
-          }
-          html += `</table>`;
-        }
-
-        if (p2Count > 0) {
-          html += `<p style="font-weight:bold; margin:12px 0 4px;">PHẦN II. Trắc nghiệm Đúng / Sai (Thứ tự ý a - b - c - d)</p>
-          <table border="1" style="width:100%; border-collapse:collapse; text-align:center; font-size:11pt;">
-            <tr style="background:#f1f5f9;"><th>Câu \\ Mã đề</th>${variants.map(v => `<th>Mã ${this.escapeHtml(v.code)}</th>`).join('')}</tr>`;
-          for (let i = 0; i < p2Count; i++) {
-            html += `<tr><td><strong>Câu ${i + 1}</strong></td>${variants.map(v => {
-              const q = v.questions.filter(x => x.type === 'TF')[i];
-              const ans = q ? (q.tfAnswers || []).map(x => x ? 'Đ' : 'S').join(' - ') : '';
-              return `<td>${ans}</td>`;
-            }).join('')}</tr>`;
-          }
-          html += `</table>`;
-        }
-
-        if (p3Count > 0) {
-          html += `<p style="font-weight:bold; margin:12px 0 4px;">PHẦN III. Trắc nghiệm trả lời ngắn</p>
-          <table border="1" style="width:100%; border-collapse:collapse; text-align:center; font-size:11pt;">
-            <tr style="background:#f1f5f9;"><th>Câu \\ Mã đề</th>${variants.map(v => `<th>Mã ${this.escapeHtml(v.code)}</th>`).join('')}</tr>`;
-          for (let i = 0; i < p3Count; i++) {
-            html += `<tr><td><strong>Câu ${i + 1}</strong></td>${variants.map(v => {
-              const q = v.questions.filter(x => x.type === 'SA')[i];
-              return `<td><strong>${q ? this.escapeHtml(q.shortAnswer || '') : ''}</strong></td>`;
-            }).join('')}</tr>`;
-          }
-          html += `</table>`;
-        }
-
-        html += `</div>`;
-        return html;
-      },
-
-      triggerBlobFileDownload(blob, filename) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => {
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        }, 250);
-      },
-
-      // Xuất file Word (.doc) cho 1 mã đề đơn lẻ
-      downloadSingleShuffledVariantWordDoc(variantIdx) {
-        const v = this._lastShuffledVariants[variantIdx];
-        if (!v) return;
-        const wordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-          <head><meta charset='utf-8'><title>Ma_De_${v.code}</title>
-          <style>@page { size: A4; margin: 1.5cm 1.5cm 1.5cm 2cm; } body { font-family: 'Times New Roman', serif; }</style>
-          </head><body>${this.buildVariantPrintableHtml(v)}</body></html>`;
-        const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
-        this.triggerBlobFileDownload(blob, `De_Thi_Tron_Ma_${v.code}.doc`);
-        this.toast(`Đã tải file Word đề thi Mã ${v.code} (.doc)!`, 'success');
-      },
-
-      // Xuất file Word (.doc) gộp toàn bộ các mã đề đảo (có hoặc không có bảng đáp án cuối file)
-      downloadAllShuffledVariantsWordDoc(includeAnswerKey = true) {
-        const variants = this._lastShuffledVariants || [];
-        if (variants.length === 0) {
-          this.toast('Vui lòng bấm trộn đề trước khi tải file!', 'warning');
-          return;
-        }
-        const pages = variants.map((v, idx) =>
-          this.buildVariantPrintableHtml(v) + (idx < variants.length - 1 || includeAnswerKey ? `<br clear="all" style="page-break-before:always;" />` : '')
-        ).join('');
-        const answerSection = includeAnswerKey ? this.buildAllVariantsAnswerKeyHtml(variants) : '';
-
-        const wordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-          <head><meta charset='utf-8'><title>Bo_De_Dao</title>
-          <style>@page { size: A4; margin: 1.5cm 1.5cm 1.5cm 2cm; } body { font-family: 'Times New Roman', serif; }</style>
-          </head><body>${pages}${answerSection}</body></html>`;
-
-        const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
-        const suffix = includeAnswerKey ? 'Kem_Dap_An' : 'Ban_Phat_Hoc_Sinh';
-        this.triggerBlobFileDownload(blob, `Bo_${variants.length}_Ma_De_Dao_${suffix}.doc`);
-        this.toast(`Đã tải file Word gồm ${variants.length} mã đề đảo về máy!`, 'success');
-      },
-
-      // Xuất file HTML trọn gói tất cả mã đề đảo + Bảng đáp án + Ảnh QR TNMaker sắc nét để mở in hoặc lưu PDF
-      downloadShuffledBundleHtml() {
-        const variants = this._lastShuffledVariants || [];
-        if (variants.length === 0) {
-          this.toast('Vui lòng bấm trộn đề trước khi tải file!', 'warning');
-          return;
-        }
-        const qrCards = variants.map((v, idx) => {
-          const canvas = document.querySelector(`#tn-qr-box-${idx} canvas`);
-          const img = document.querySelector(`#tn-qr-box-${idx} img`);
-          const src = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
-          return `
-            <div style="border:1.5px solid #334155; border-radius:10px; padding:10px; text-align:center; background:#fff;">
-              <div style="font-weight:bold; font-size:12pt; margin-bottom:4px;">MÃ ĐỀ ${this.escapeHtml(v.code)}</div>
-              ${src ? `<img src="${src}" style="width:140px; height:140px;" />` : ''}
-              <div style="font-size:8pt; font-family:monospace; word-break:break-all; margin-top:4px;">${this.escapeHtml(v.tnQrPayload)}</div>
-            </div>
-          `;
-        }).join('');
-
-        const fullHtml = `<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <title>Bộ ${variants.length} Mã Đề Đảo & QR TNMaker</title>
-  <style>
-    body { font-family: 'Times New Roman', serif; max-width: 210mm; margin: 0 auto; padding: 12mm; color: #000; }
-    .toolbar { background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; font-family: Arial, sans-serif; font-size: 13px; }
-    .btn-print { background: #10b981; color: #000; border: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-    .page-break { page-break-after: always; }
-    @media print { .toolbar { display: none !important; } body { padding: 0; } }
-  </style>
-</head>
-<body>
-  <div class="toolbar">
-    <span><strong>Bộ ${variants.length} Mã Đề Trộn (${variants.map(v => v.code).join(', ')})</strong> • Kèm Bảng Đáp Án & QR TNMaker</span>
-    <button class="btn-print" onclick="window.print()">In Ngay / Lưu Thành File PDF</button>
-  </div>
-  ${variants.map(v => `<div class="page-break">${this.buildVariantPrintableHtml(v)}</div>`).join('')}
-  <div class="page-break">${this.buildAllVariantsAnswerKeyHtml(variants)}</div>
-  <div>
-    <h3 style="text-align:center;">BẢNG MÃ QR ĐÁP ÁN QUÉT ĐIỆN THOẠI TNMAKER</h3>
-    <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:14px;">${qrCards}</div>
-  </div>
-</body>
-</html>`;
-        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
-        this.triggerBlobFileDownload(blob, `Bo_${variants.length}_Ma_De_Dao_Va_QR_TNMaker.html`);
-        this.toast('Đã tải file HTML bộ đề đảo & QR TNMaker (mở bằng trình duyệt để in hoặc lưu PDF)!', 'success');
+        this.toast(`Đã trộn ${variants.length} mã đề & tạo mã QR chấm điện thoại TNMaker!`, 'success');
       },
 
       downloadSingleTNMakerQr(variantIdx) {
@@ -2479,8 +2267,51 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
       printSingleShuffledExam(variantIdx) {
         const v = this._lastShuffledVariants[variantIdx];
         if (!v) return;
+        const letters = ['A', 'B', 'C', 'D'];
+        const tfLetters = ['a', 'b', 'c', 'd'];
+        const p1 = v.questions.filter(q => q.type === 'MCQ');
+        const p2 = v.questions.filter(q => q.type === 'TF');
+        const p3 = v.questions.filter(q => q.type === 'SA');
+
         const printArea = document.getElementById('print-area');
-        printArea.innerHTML = this.buildVariantPrintableHtml(v);
+        printArea.innerHTML = `
+          <div style="font-family: 'Times New Roman', serif; color: #000; font-size: 13pt; line-height: 1.45;">
+            <div style="display:flex; justify-content:space-between; border-bottom: 1.5px solid #000; padding-bottom: 8px; margin-bottom: 12px;">
+              <div>
+                <strong>TRƯỜNG THPT .................................</strong><br/>
+                <em>ĐỀ KIỂM TRA ĐỊNH KỲ (Chuẩn CT GDPT 2018)</em>
+              </div>
+              <div style="text-align:right;">
+                <strong>${this.escapeHtml(v.examTitle)}</strong><br/>
+                Thời gian làm bài: ${v.durationMinutes} phút • <strong>MÃ ĐỀ: ${this.escapeHtml(v.code)}</strong>
+              </div>
+            </div>
+            <p>Họ và tên thí sinh: ..................................................................... Số báo danh: ......................</p>
+            ${p1.length > 0 ? `<h4 style="margin:10px 0 6px;">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.</h4>` +
+              p1.map((q, i) => `
+                <div style="margin-bottom:8px;">
+                  <strong>Câu ${i + 1}.</strong> ${this.escapeHtml(q.text)}<br/>
+                  <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin-top:2px;">
+                    ${q.options.map((o, oi) => `<div><strong>${letters[oi]}.</strong> ${this.escapeHtml(o)}</div>`).join('')}
+                  </div>
+                </div>
+              `).join('') : ''}
+            ${p2.length > 0 ? `<h4 style="margin:12px 0 6px;">PHẦN II. Câu trắc nghiệm đúng sai.</h4>` +
+              p2.map((q, i) => `
+                <div style="margin-bottom:8px;">
+                  <strong>Câu ${i + 1}.</strong> ${this.escapeHtml(q.text)}<br/>
+                  ${(q.statements || []).map((st, si) => `<div style="margin-left:14px;"><strong>${tfLetters[si]})</strong> ${this.escapeHtml(st)}</div>`).join('')}
+                </div>
+              `).join('') : ''}
+            ${p3.length > 0 ? `<h4 style="margin:12px 0 6px;">PHẦN III. Câu trắc nghiệm trả lời ngắn.</h4>` +
+              p3.map((q, i) => `
+                <div style="margin-bottom:8px;">
+                  <strong>Câu ${i + 1}.</strong> ${this.escapeHtml(q.text)}
+                </div>
+              `).join('') : ''}
+            <div style="text-align:center; margin-top:16px; font-weight:bold;">--- HẾT ---</div>
+          </div>
+        `;
         window.print();
       },
 
@@ -2514,7 +2345,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
       },
 
       // =========================================================================
-      // 4. QUẢN LÝ THƯ VIỆN ĐỀ THI & NHẬP CÂU HỎI THỦ CÔNG THÊM TỪNG PHẦN TUỲ Ý
+      // 4. QUẢN LÝ THƯ VIỆN ĐỀ THI — TÌM KIẾM, LỌC LỚP, XÓA LẺ, XÓA CHỌN, XÓA TẤT CẢ
       // =========================================================================
       getFilteredExams() {
         const q = (this.examSearchQuery || '').trim().toLowerCase();
@@ -2571,7 +2402,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Thư viện Đề thi, AI Biên soạn & Đảo đề TNMaker</h1>
-                <p class="text-sm text-slate-500">Sinh đề từ Ma trận, Tài liệu giảng dạy hoặc Đề mẫu đa định dạng; nhập câu hỏi thủ công thêm nhanh từng phần tuỳ ý; đảo mã đề xuất file Word/HTML/Excel & QR TNMaker.</p>
+                <p class="text-sm text-slate-500">Sinh đề từ Ma trận, Tài liệu giảng dạy hoặc Đề mẫu đa định dạng; đảo mã đề xuất QR chấm TNMaker; xuất QR thi trực tuyến kèm danh sách lớp thật.</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button onclick="app.openSmartAiExamGeneratorModal('matrix')"
@@ -2674,7 +2505,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
                           <i class="fa-solid fa-qrcode mr-1"></i> QR Học sinh thi
                         </button>
                         <button type="button" onclick="app.openShuffleTNMakerModal('${ex.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 cursor-pointer">
-                          <i class="fa-solid fa-shuffle mr-1"></i> Đảo đề, Xuất File & QR TNMaker
+                          <i class="fa-solid fa-shuffle mr-1"></i> Đảo đề & QR TNMaker
                         </button>
                         <button type="button" onclick="app.openCreateExamModal(app.state.exams.find(e => e.id === '${ex.id}'))" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs hover:bg-slate-200 cursor-pointer">
                           <i class="fa-solid fa-sliders mr-1"></i> Sửa đề
@@ -2754,8 +2585,8 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
           <div class="p-4 sm:p-6 max-h-[94vh] flex flex-col">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3 shrink-0">
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${editingExam ? 'Chỉnh sửa Đề thi & Cài đặt Ngày Kiểm Tra' : 'Tạo & Giao Đề thi mới (Nhập thủ công theo từng phần)'}</h3>
-                <p class="text-xs text-slate-500">Hỗ trợ thêm nhanh 1 câu hoặc nhiều câu cùng lúc cho từng Phần I, Phần II, Phần III tuỳ ý.</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${editingExam ? 'Chỉnh sửa Đề thi & Cài đặt Ngày Kiểm Tra' : 'Tạo & Giao Đề thi mới'}</h3>
+                <p class="text-xs text-slate-500">Chọn đúng lớp thật để đóng gói danh sách học sinh của lớp vào mã QR làm bài.</p>
               </div>
               <button onclick="app.closeModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
@@ -2825,36 +2656,17 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
                 </div>
               </div>
 
-              <!-- THANH CÔNG CỤ THÊM NHANH CÂU HỎI THỦ CÔNG THEO TỪNG PHẦN TUỲ Ý -->
-              <div class="bg-slate-900 text-white rounded-2xl p-3.5 space-y-2.5">
+              <div class="space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span id="draft-questions-header-count" class="text-xs sm:text-sm font-extrabold">
-                    Danh sách câu hỏi (${this.draftQuestions.length} câu)
-                  </span>
-                  <div class="flex items-center gap-1.5 text-xs">
-                    <span class="text-slate-300 font-semibold">Số lượng thêm mỗi lần bấm:</span>
-                    <input type="number" id="bulk-add-q-count" value="1" min="1" max="30"
-                      class="w-14 px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 font-extrabold text-center text-xs" />
-                    <span class="text-slate-400">câu</span>
+                  <span class="text-xs font-extrabold uppercase text-slate-700">Danh sách câu hỏi (${this.draftQuestions.length} câu)</span>
+                  <div class="flex gap-1.5">
+                    <button type="button" onclick="app.addDraftQuestion('MCQ')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs cursor-pointer">+ Phần I</button>
+                    <button type="button" onclick="app.addDraftQuestion('TF')" class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-bold text-xs cursor-pointer">+ Phần II</button>
+                    <button type="button" onclick="app.addDraftQuestion('SA')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold text-xs cursor-pointer">+ Phần III</button>
                   </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <button type="button" onclick="app.addDraftQuestionsCustom('MCQ')"
-                    class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-plus-circle"></i> Thêm vào Phần I (A,B,C,D)
-                  </button>
-                  <button type="button" onclick="app.addDraftQuestionsCustom('TF')"
-                    class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-plus-circle"></i> Thêm vào Phần II (Đúng/Sai)
-                  </button>
-                  <button type="button" onclick="app.addDraftQuestionsCustom('SA')"
-                    class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-plus-circle"></i> Thêm vào Phần III (TL Ngắn)
-                  </button>
-                </div>
+                <div id="draft-questions-list" class="space-y-3"></div>
               </div>
-
-              <div id="draft-questions-list" class="space-y-4"></div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-slate-100 mt-3 shrink-0">
@@ -2881,79 +2693,32 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
         this.renderDraftQuestions();
       },
 
-      // Chèn thêm N câu hỏi tuỳ ý vào đúng vị trí cuối của Phần I, Phần II hoặc Phần III
-      addDraftQuestionsCustom(qType = 'MCQ', explicitCount = null) {
-        const inputCount = parseInt(document.getElementById('bulk-add-q-count')?.value || '1', 10);
-        const count = Math.min(30, Math.max(1, explicitCount !== null ? explicitCount : (isNaN(inputCount) ? 1 : inputCount)));
-
-        const newItems = [];
-        for (let i = 0; i < count; i++) {
-          newItems.push({
-            id: 'Q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) + '_' + i,
-            type: qType,
-            text: '',
-            options: ['', '', '', ''],
-            correctIndex: 0,
-            statements: ['', '', '', ''],
-            tfAnswers: [true, false, true, false],
-            shortAnswer: '',
-            points: QUESTION_TYPES[qType]?.defaultPoints || 0.25,
-            explanation: ''
-          });
-        }
-
-        // Tìm vị trí chèn đúng nhóm phần: Phần I (MCQ) -> Phần II (TF) -> Phần III (SA)
-        let insertAt = this.draftQuestions.length;
-        if (qType === 'MCQ') {
-          const firstNonMcq = this.draftQuestions.findIndex(q => (q.type || 'MCQ') !== 'MCQ');
-          if (firstNonMcq !== -1) insertAt = firstNonMcq;
-        } else if (qType === 'TF') {
-          const firstSa = this.draftQuestions.findIndex(q => (q.type || 'MCQ') === 'SA');
-          if (firstSa !== -1) insertAt = firstSa;
-        }
-
-        this.draftQuestions.splice(insertAt, 0, ...newItems);
-        this.renderDraftQuestions();
-        this.toast(`Đã thêm ${count} câu vào ${QUESTION_TYPES[qType]?.shortLabel}!`, 'success');
-
-        requestAnimationFrame(() => {
-          const lastInserted = newItems[newItems.length - 1];
-          const cardEl = document.getElementById(`draft-card-${lastInserted.id}`);
-          if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
-      },
-
       addDraftQuestion(qType = 'MCQ') {
-        this.addDraftQuestionsCustom(qType, 1);
+        this.draftQuestions.push({
+          id: 'Q_' + Date.now() + '_' + this.draftQuestions.length,
+          type: qType, text: '', options: ['', '', '', ''], correctIndex: 0,
+          statements: ['', '', '', ''], tfAnswers: [true, false, true, false],
+          shortAnswer: '', points: QUESTION_TYPES[qType]?.defaultPoints || 0.25, explanation: ''
+        });
+        this.renderDraftQuestions();
       },
 
       renderDraftQuestions() {
         const container = document.getElementById('draft-questions-list');
         if (!container) return;
-
-        const c1 = this.draftQuestions.filter(q => (q.type || 'MCQ') === 'MCQ').length;
-        const c2 = this.draftQuestions.filter(q => q.type === 'TF').length;
-        const c3 = this.draftQuestions.filter(q => q.type === 'SA').length;
-        const totalPts = Math.round(this.draftQuestions.reduce((s, q) => s + (Number(q.points) || 0), 0) * 100) / 100;
-
-        const headerCount = document.getElementById('draft-questions-header-count');
-        if (headerCount) {
-          headerCount.textContent = `Tổng ${this.draftQuestions.length} câu (${totalPts}đ) — Phần I: ${c1} • Phần II: ${c2} • Phần III: ${c3}`;
-        }
-
         const letters = ['A', 'B', 'C', 'D'];
         const tfLetters = ['a', 'b', 'c', 'd'];
 
-        const renderCard = (q, globalIdx, localIdx) => {
+        container.innerHTML = this.draftQuestions.map((q, idx) => {
           const qType = q.type || 'MCQ';
           let bodyHtml = '';
           if (qType === 'MCQ') {
             bodyHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">` +
               q.options.map((opt, oi) => `
-                <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-xl border ${q.correctIndex === oi ? 'border-emerald-500 ring-1 ring-emerald-200' : 'border-slate-200'}">
-                  <input type="radio" name="correct-q-${globalIdx}" ${q.correctIndex === oi ? 'checked' : ''} onchange="app.draftQuestions[${globalIdx}].correctIndex = ${oi}; app.renderDraftQuestions();" />
+                <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-xl border ${q.correctIndex === oi ? 'border-emerald-500' : 'border-slate-200'}">
+                  <input type="radio" name="correct-q-${idx}" ${q.correctIndex === oi ? 'checked' : ''} onchange="app.draftQuestions[${idx}].correctIndex = ${oi}; app.renderDraftQuestions();" />
                   <span class="text-xs font-bold">${letters[oi]}.</span>
-                  <input type="text" placeholder="Phương án ${letters[oi]}..." value="${this.escapeHtml(opt)}" oninput="app.draftQuestions[${globalIdx}].options[${oi}] = this.value" class="flex-1 text-xs focus:outline-none" />
+                  <input type="text" value="${this.escapeHtml(opt)}" oninput="app.draftQuestions[${idx}].options[${oi}] = this.value" class="flex-1 text-xs focus:outline-none" />
                 </div>
               `).join('') + `</div>`;
           } else if (qType === 'TF') {
@@ -2962,56 +2727,27 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
               return `
                 <div class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
                   <span class="text-xs font-bold text-purple-700">${tfLetters[si]})</span>
-                  <input type="text" placeholder="Nội dung mệnh đề ${tfLetters[si]}..." value="${this.escapeHtml((q.statements && q.statements[si]) || '')}" oninput="app.draftQuestions[${globalIdx}].statements[${si}] = this.value" class="flex-1 text-xs focus:outline-none" />
-                  <button type="button" onclick="app.draftQuestions[${globalIdx}].tfAnswers[${si}] = ${!isTrue}; app.renderDraftQuestions();"
+                  <input type="text" value="${this.escapeHtml((q.statements && q.statements[si]) || '')}" oninput="app.draftQuestions[${idx}].statements[${si}] = this.value" class="flex-1 text-xs focus:outline-none" />
+                  <button type="button" onclick="app.draftQuestions[${idx}].tfAnswers[${si}] = ${!isTrue}; app.renderDraftQuestions();"
                     class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${isTrue ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${isTrue ? 'Đúng' : 'Sai'}</button>
                 </div>
               `;
             }).join('') + `</div>`;
           } else {
-            bodyHtml = `<input type="text" value="${this.escapeHtml(q.shortAnswer || '')}" placeholder="Nhập đáp án số / từ khóa chuẩn..." oninput="app.draftQuestions[${globalIdx}].shortAnswer = this.value" class="w-full sm:w-72 px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-bold" />`;
+            bodyHtml = `<input type="text" value="${this.escapeHtml(q.shortAnswer || '')}" placeholder="Đáp án chuẩn..." oninput="app.draftQuestions[${idx}].shortAnswer = this.value" class="w-full sm:w-64 px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-bold" />`;
           }
 
           return `
-            <div id="draft-card-${q.id}" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-blue-700">Câu ${localIdx + 1} <span class="text-slate-400 font-normal">(#${globalIdx + 1} toàn đề)</span></span>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-blue-700">Câu ${idx + 1} (${QUESTION_TYPES[qType]?.shortLabel})</span>
                 <div class="flex items-center gap-2">
-                  <span class="text-[11px] font-semibold text-slate-500">Điểm:</span>
-                  <input type="number" step="0.05" value="${q.points}" oninput="app.draftQuestions[${globalIdx}].points = parseFloat(this.value) || 0" class="w-16 px-2 py-0.5 rounded border border-amber-300 bg-white text-xs font-bold text-center" />
-                  <button type="button" onclick="app.draftQuestions.splice(${globalIdx}, 1); app.renderDraftQuestions();" title="Xóa câu này" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white text-xs cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
+                  <input type="number" step="0.05" value="${q.points}" oninput="app.draftQuestions[${idx}].points = parseFloat(this.value) || 0" class="w-16 px-2 py-0.5 rounded border border-amber-300 text-xs font-bold text-center" />
+                  <button type="button" onclick="app.draftQuestions.splice(${idx}, 1); app.renderDraftQuestions();" class="text-rose-500 text-xs cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
               </div>
-              <textarea rows="2" placeholder="Nhập nội dung câu hỏi..." oninput="app.draftQuestions[${globalIdx}].text = this.value" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs">${this.escapeHtml(q.text)}</textarea>
+              <textarea rows="2" oninput="app.draftQuestions[${idx}].text = this.value" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs">${this.escapeHtml(q.text)}</textarea>
               ${bodyHtml}
-            </div>
-          `;
-        };
-
-        const sections = [
-          { type: 'MCQ', title: 'PHẦN I: Trắc nghiệm nhiều phương án lựa chọn (A, B, C, D)', bg: 'bg-blue-50 border-blue-200 text-blue-900', btnBg: 'bg-blue-600 text-white' },
-          { type: 'TF',  title: 'PHẦN II: Trắc nghiệm Đúng / Sai (a, b, c, d)', bg: 'bg-purple-50 border-purple-200 text-purple-900', btnBg: 'bg-purple-600 text-white' },
-          { type: 'SA',  title: 'PHẦN III: Trắc nghiệm trả lời ngắn', bg: 'bg-amber-50 border-amber-200 text-amber-950', btnBg: 'bg-amber-500 text-slate-950' }
-        ];
-
-        container.innerHTML = sections.map(sec => {
-          const items = this.draftQuestions
-            .map((q, gIdx) => ({ q, gIdx }))
-            .filter(item => (item.q.type || 'MCQ') === sec.type);
-
-          return `
-            <div class="rounded-2xl border ${sec.bg} p-3 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-extrabold">${sec.title} (${items.length} câu)</span>
-                <button type="button" onclick="app.addDraftQuestionsCustom('${sec.type}')"
-                  class="px-3 py-1.5 rounded-xl ${sec.btnBg} font-extrabold text-xs hover:opacity-90 cursor-pointer">
-                  <i class="fa-solid fa-plus mr-1"></i> Nhập thêm câu ${sec.type === 'MCQ' ? 'Phần I' : sec.type === 'TF' ? 'Phần II' : 'Phần III'}
-                </button>
-              </div>
-              ${items.length > 0
-                ? `<div class="space-y-2.5">${items.map((it, lIdx) => renderCard(it.q, it.gIdx, lIdx)).join('')}</div>`
-                : `<div class="text-center py-3 text-xs opacity-70 bg-white/60 rounded-xl">Chưa có câu hỏi ở phần này. Bấm nút "+ Nhập thêm câu" ở góc phải để thêm tuỳ ý.</div>`
-              }
             </div>
           `;
         }).join('');
@@ -3031,7 +2767,6 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
 
         if (!title) { this.toast('Vui lòng nhập tên đề thi!', 'warning'); return; }
         if (selectedClassIds.length === 0) { this.toast('Vui lòng chọn ít nhất 1 lớp!', 'warning'); return; }
-        if (this.draftQuestions.length === 0) { this.toast('Đề thi cần có ít nhất 1 câu hỏi!', 'warning'); return; }
         if (startDateTime && endDateTime && new Date(endDateTime) <= new Date(startDateTime)) {
           this.toast('Thời điểm đóng đề phải sau thời điểm mở đề!', 'warning');
           return;
@@ -3225,6 +2960,7 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
 
       renderStudentDropdownLoginForm(targetId, targetType = 'exam') {
         const allClasses = this.state.classes || [];
+        // Ưu tiên hiển thị các lớp thật (không hiện lớp demo nếu có lớp thật)
         const nonDemo = allClasses.filter(c => !c.isDemo);
         const classes = nonDemo.length > 0 ? nonDemo : allClasses;
 
@@ -3734,46 +3470,43 @@ Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt
 
       toast(message, type = 'info') {
         const container = document.getElementById('toast-container');
-        const colors = { success: 'bg-emerald-600 text-white', warning: 'bg-amber-500 text-slate-950', error: 'bg-rose-600 text-white', info: 'bg-slate-900 text-white' };
+        const colors = { success: 'bg-emerald-600 text-white', warning: 'bg-amber-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-slate-800 text-white' };
         const el = document.createElement('div');
-        el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2.5 fade-in pointer-events-auto`;
+        el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 fade-in pointer-events-auto`;
         el.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${this.escapeHtml(message)}</span>`;
         container.appendChild(el);
-        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3400);
+        setTimeout(() => el.remove(), 3400);
       },
 
       escapeHtml(str) {
-        return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        if (str === null || str === undefined) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
       },
 
-      formatDateVN(isoDate) {
-        if (!isoDate || !isoDate.includes('-')) return isoDate || '';
-        const [y, m, d] = isoDate.split('-');
-        return `${d}/${m}/${y}`;
+      formatDateVN(iso) {
+        if (!iso) return '-';
+        const p = iso.split('-');
+        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
       },
 
-      formatDateTimeVN(dtStr) {
-        if (!dtStr) return '';
-        const d = new Date(dtStr);
-        if (isNaN(d.getTime())) return dtStr;
-        const pad = n => String(n).padStart(2, '0');
-        return `${pad(d.getHours())}:${pad(d.getMinutes())} ngày ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+      formatDateTimeVN(dt) {
+        if (!dt) return '-';
+        const [d, t] = dt.split('T');
+        return `${this.formatDateVN(d)} ${t || ''}`.trim();
       },
 
-      formatDuration(totalSec) {
-        const m = Math.floor(totalSec / 60);
-        const s = totalSec % 60;
-        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      formatDuration(sec) {
+        return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
       },
 
       nowFormatted() {
         const d = new Date();
-        const pad = n => String(n).padStart(2, '0');
-        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        const p = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
       }
     };
 
-    window.addEventListener('DOMContentLoaded', () => app.init());
+    document.addEventListener('DOMContentLoaded', () => app.init());
   </script>
 </body>
 </html>
