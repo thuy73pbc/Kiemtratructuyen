@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VTT EduPro 2026 - Quản lý Lớp học, Giao bài & AI Khảo thí Chuẩn Bộ GD&ĐT (v5)</title>
+  <title>VTT EduPro 2026 - Quản lý Lớp học, Giao bài & AI Khảo thí Chuẩn Bộ GD&ĐT (v6)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -45,7 +45,7 @@
   <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5"></main>
 
   <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
-    <strong>VTT EduPro 2026 (v5)</strong> • Hệ thống Quản lý Lớp học, Giao bài tập theo Khung giờ, AI Sinh đề khớp 100% Ma trận & Chấm Đề thi Chuẩn Bộ GD&ĐT
+    <strong>VTT EduPro 2026 (v6)</strong> • Hệ thống Quản lý Lớp học, Giao bài tập theo Khung giờ, AI Sinh đề khớp 100% Ma trận & Chấm Đề thi Chuẩn Bộ GD&ĐT
   </footer>
 
   <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-2.5 sm:p-5">
@@ -142,8 +142,8 @@
       { type: 'SA', text: 'Tính đến năm 2025, Việt Nam đã gia nhập ASEAN được tròn bao nhiêu năm? (Ghi số nguyên)', shortAnswer: '30', points: 2.0, explanation: '1995 đến 2025 là tròn 30 năm.' }
     ];
 
-    const STORAGE_KEY = 'VTT_EDUPRO_2026_STATE_V5';
-    const EXAM_AUTOSAVE_KEY = 'VTT_EDUPRO_2026_EXAM_DRAFT_V5';
+    const STORAGE_KEY = 'VTT_EDUPRO_2026_STATE_V6';
+    const EXAM_AUTOSAVE_KEY = 'VTT_EDUPRO_2026_EXAM_DRAFT_V6';
 
     const app = {
       state: {
@@ -156,6 +156,9 @@
       },
       currentTab: 'dashboard',
       selectedClassId: 'CLS_12A1',
+      examFilterClassId: 'ALL',
+      examSearchQuery: '',
+      selectedExamIds: [],
       draftQuestions: [],
       activeExamSession: null,
       studentPortalLocked: false,
@@ -164,14 +167,10 @@
       studentSessionVerified: null,
       _decodedQrExam: null,
       _decodedQrRoster: null,
-      _lastDigitizedRows: [],
-      _lastShuffledPack: null,
       _aiGenContext: {
         mode: 'matrix',
         matrixText: '',
         matrixFileName: '',
-        docText: '',
-        docFileName: '',
         generatedQuestions: [],
         matrixAuditSummary: null
       },
@@ -284,11 +283,10 @@
 
       loadState() {
         try {
-          const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('VTT_EDUPRO_2026_STATE_V2');
+          const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('VTT_EDUPRO_2026_STATE_V5');
           if (saved) {
             const parsed = JSON.parse(saved);
             this.state = { ...this.getDefaultState(), ...parsed };
-            // Migrate old homeroomTeacher field to subjectTeacher if needed
             (this.state.classes || []).forEach(c => {
               if (!c.subjectTeacher && c.homeroomTeacher) c.subjectTeacher = c.homeroomTeacher;
             });
@@ -300,7 +298,6 @@
           this.state = this.getDefaultState();
         }
 
-        // Merge class roster embedded in QR / share link so dropdown works on any student device
         if (Array.isArray(this._decodedQrRoster) && this._decodedQrRoster.length > 0) {
           this._decodedQrRoster.forEach(qrCls => {
             const existingCls = this.state.classes.find(c => c.id === qrCls.id || c.name === qrCls.name);
@@ -350,9 +347,6 @@
         }
       },
 
-      // =========================================================================
-      // KIỂM TRA KHUNG THỜI GIAN LÀM BÀI (TỪ NGÀY GIỜ ĐẾN NGÀY GIỜ)
-      // =========================================================================
       checkExamTimeWindow(exam) {
         const now = Date.now();
         const startMs = exam.startDateTime ? new Date(exam.startDateTime).getTime() : null;
@@ -380,12 +374,11 @@
         };
       },
 
-      // =========================================================================
-      // MÃ HÓA GÓI ĐỀ THI + DANH SÁCH LỚP & HỌC SINH VÀO LINK / QR CHO THIẾT BỊ HS
-      // =========================================================================
-      encodeExamPayloadToBase64(exam) {
+      encodeExamPayloadToBase64(exam, compactLevel = 0) {
         try {
-          const compactClasses = (this.state.classes || []).map(cls => ({
+          const targetClass = this.getClassById(exam.classId);
+          const sourceClasses = compactLevel >= 1 && targetClass ? [targetClass] : (this.state.classes || []);
+          const compactClasses = sourceClasses.map(cls => ({
             id: cls.id,
             n: cls.name,
             g: cls.grade,
@@ -429,6 +422,22 @@
         } catch (e) {
           return '';
         }
+      },
+
+      buildSafeQrShareUrl(exam) {
+        const baseUrl = window.location.href.split('?')[0];
+        const shortUrl = `${baseUrl}?mode=student&exam=${encodeURIComponent(exam.id)}`;
+        const fullPayload = this.encodeExamPayloadToBase64(exam, 0);
+        const fullUrl = fullPayload ? `${shortUrl}&data=${fullPayload}` : shortUrl;
+        if (fullUrl.length <= 2400) {
+          return { qrUrl: fullUrl, fullUrl, isCompactFallback: false };
+        }
+        const classOnlyPayload = this.encodeExamPayloadToBase64(exam, 1);
+        const classOnlyUrl = classOnlyPayload ? `${shortUrl}&data=${classOnlyPayload}` : shortUrl;
+        if (classOnlyUrl.length <= 2400) {
+          return { qrUrl: classOnlyUrl, fullUrl, isCompactFallback: false };
+        }
+        return { qrUrl: shortUrl, fullUrl, isCompactFallback: true };
       },
 
       decodeExamPayloadFromBase64(b64Url) {
@@ -514,9 +523,6 @@
         } catch (_) {}
       },
 
-      // =========================================================================
-      // TỰ ĐỘNG LƯU NHÁP BÀI THI TRÊN THIẾT BỊ HỌC SINH (CHỐNG MẤT BÀI KHI RỚT MẠNG)
-      // =========================================================================
       persistExamDraftToDevice() {
         try {
           if (!this.activeExamSession) {
@@ -643,7 +649,7 @@
           { id: 'dashboard', label: 'Tổng quan', icon: 'fa-chart-pie' },
           { id: 'classes', label: 'Quản lý Lớp & HS', icon: 'fa-users-rectangle' },
           { id: 'homework', label: 'Bài tập về nhà', icon: 'fa-book-open-reader' },
-          { id: 'exams', label: 'AI Tạo & Chấm Đề', icon: 'fa-wand-magic-sparkles' },
+          { id: 'exams', label: 'Thư viện Đề & AI', icon: 'fa-wand-magic-sparkles' },
           { id: 'import_logs', label: 'Nhật ký lỗi', icon: 'fa-triangle-exclamation', badge: errCount }
         ];
         const studentNav = [
@@ -655,7 +661,7 @@
         header.innerHTML = `
           <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 cursor-pointer shrink-0" onclick="app.navigate('${isTeacher ? 'dashboard' : 'student_exams'}')">
-              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-extrabold text-sm shadow-xs">VTT</div>
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-extrabold text-sm shadow-2xs">VTT</div>
               <div class="hidden sm:block">
                 <div class="text-sm font-extrabold text-slate-900 leading-tight">VTT EduPro 2026</div>
                 <div class="text-[10px] font-semibold text-blue-600">Quản lý Lớp & AI Khảo thí GDPT 2018</div>
@@ -732,9 +738,6 @@
         }
       },
 
-      // =========================================================================
-      // 1. TEACHER DASHBOARD & CLASS MANAGEMENT (GIÁO VIÊN BỘ MÔN)
-      // =========================================================================
       viewTeacherDashboard() {
         const totalClasses = this.state.classes.length;
         const totalStudents = this.getAllStudents().length;
@@ -748,7 +751,7 @@
                 <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">Năm học 2026 - 2027 • Chuẩn CT GDPT 2018</span>
                 <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">Hệ thống Quản lý Lớp học & AI Khảo thí Thông minh</h1>
                 <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
-                  Sinh đề thi khớp 100% từng câu trong Ma trận đặc tả, cài đặt khung giờ mở/đóng đề thi, quản lý lớp theo Giáo viên bộ môn và xuất mã QR trôi chảy trên mọi thiết bị học sinh.
+                  Sinh đề thi khớp 100% từng câu trong Ma trận đặc tả, cài đặt khung giờ mở/đóng đề thi, quản lý thư viện đề (lọc, xóa lẻ hoặc xóa hàng loạt) và xuất mã QR tự động tối ưu dung lượng cho học sinh quét ngay.
                 </p>
               </div>
               <div class="flex flex-wrap gap-2.5 shrink-0">
@@ -773,7 +776,7 @@
                 <p class="text-2xl font-extrabold text-slate-900 mt-2">${totalHomeworks} bài giao</p>
               </div>
               <div onclick="app.navigate('exams')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs hover:border-indigo-400 cursor-pointer">
-                <span class="text-xs font-bold uppercase text-slate-400">Ngân hàng Đề thi</span>
+                <span class="text-xs font-bold uppercase text-slate-400">Thư viện Đề thi</span>
                 <p class="text-2xl font-extrabold text-slate-900 mt-2">${totalExams} đề thi</p>
               </div>
               <div onclick="app.navigate('exams')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs hover:border-amber-400 cursor-pointer">
@@ -1091,7 +1094,7 @@
                   <span class="font-extrabold text-indigo-900"><i class="fa-solid fa-shield-check mr-1 text-indigo-600"></i> Cam kết đối soát Ma trận: AI sinh đủ 100% từng câu trong bảng ma trận, tuyệt đối không tự ý cắt xén.</span>
                   <div class="flex flex-wrap gap-1.5">
                     <button type="button" onclick="app.fillSampleMatrixText()" class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-bold hover:bg-amber-200 cursor-pointer">
-                      Nạp ma trận mẫu (16 câu)
+                      Nạp ma trận mẫu (20 câu)
                     </button>
                     <label class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold hover:bg-indigo-700 cursor-pointer">
                       <i class="fa-solid fa-upload mr-1"></i> Tải File Ma trận (.docx/.xlsx/.pdf/.csv)
@@ -1173,7 +1176,6 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
         this.toast(`Đã trích xuất toàn bộ nội dung ma trận từ "${file.name}"!`, 'success');
       },
 
-      // BỘ PHÂN TÍCH & ĐỐI SOÁT MA TRẬN NGHIÊM NGẶT — KHÔNG BỎ SÓT BẤT KỲ CÂU NÀO
       generateQuestionsFromMatrixText(matrixText, subject, grade, scale) {
         const subBank = GDPT_2018_CURRICULUM[subject] || GDPT_2018_CURRICULUM['Lịch sử'];
         const topics = subBank[grade] || subBank[Object.keys(subBank)[0]] || [];
@@ -1182,10 +1184,8 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
 
         lines.forEach((rawLine) => {
           const line = rawLine.trim();
-          // Chỉ bỏ qua dòng tiêu đề cột hoặc dòng tổng cộng cuối bảng
           if (/^(?:ma\s*trận|tt|stt|tổng\s*cộng|tổng\s*số|tỉ\s*lệ|tỷ\s*lệ|ghi\s*chú)\b/i.test(line)) return;
 
-          // Dạng 1: Dòng có ghi rõ Phần I / Phần II / Phần III hoặc NB / TH / VD
           const hasExplicitMarkers = /phần\s*i(?![iv])|phần\s*ii(?!i)|phần\s*iii\b|mcq|đúng\s*\/?\s*sai|trả\s*lời\s*ngắn|\d+\s*(?:nb|th|vd)\b/i.test(line);
           if (hasExplicitMarkers) {
             const topicPart = line.split('|')[0].trim() || `Mạch kiến thức ${rowSpecs.length + 1}`;
@@ -1220,7 +1220,6 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
             }
           }
 
-          // Dạng 2: Dòng bảng từ Excel / Word / CSV phân cách bằng | hoặc , hoặc tab
           if (line.includes('|') || line.includes(',') || line.includes('\t')) {
             const cols = line.split(/[|,\t]/).map(c => c.trim()).filter(c => c !== '');
             if (cols.length < 3) return;
@@ -1231,7 +1230,6 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
             const numericCols = cols
               .slice(hasLeadingIndex ? 2 : 1)
               .map(v => {
-                // Bắt số lượng câu (bỏ qua phần trăm % và số thập phân điểm số như 0.25, 2.50)
                 if (/%/.test(v) || /\d+\.\d+/.test(v)) return null;
                 const m = v.match(/^(\d+)(?:\s*câu)?$/i);
                 return m ? parseInt(m[1], 10) : null;
@@ -1239,7 +1237,6 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
               .filter(n => n !== null && n >= 0 && n <= 50);
 
             if (numericCols.length >= 3) {
-              // Hỗ trợ cả bảng 3 cột (MCQ, TF, SA), 4 cột (NB, TH, TF, SA) và 5+ cột (NB, TH, VD, TF, SA)
               let nb = 0, th = 0, vd = 0, tf = 0, sa = 0;
               if (numericCols.length >= 5) {
                 [nb, th, vd, tf, sa] = numericCols;
@@ -1444,15 +1441,64 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
       },
 
       // =========================================================================
-      // 3. QUẢN LÝ ĐỀ THI — CÀI ĐẶT KHUNG THỜI GIAN TỪ NGÀY GIỜ ĐẾN NGÀY GIỜ
+      // 3. QUẢN LÝ THƯ VIỆN ĐỀ THI — TÌM KIẾM, LỌC LỚP, XÓA LẺ, XÓA CHỌN, XÓA TẤT CẢ
       // =========================================================================
+      getFilteredExams() {
+        const q = (this.examSearchQuery || '').trim().toLowerCase();
+        return (this.state.exams || []).filter(ex => {
+          const matchCls = this.examFilterClassId === 'ALL' || ex.classId === this.examFilterClassId;
+          const matchQuery = !q
+            || (ex.title || '').toLowerCase().includes(q)
+            || (ex.examCode || '').toLowerCase().includes(q)
+            || (this.getClassById(ex.classId)?.name || '').toLowerCase().includes(q);
+          return matchCls && matchQuery;
+        });
+      },
+
+      toggleSelectExamForDelete(examId) {
+        const idx = this.selectedExamIds.indexOf(examId);
+        if (idx === -1) this.selectedExamIds.push(examId);
+        else this.selectedExamIds.splice(idx, 1);
+        this.renderMain();
+      },
+
+      toggleSelectAllFilteredExams() {
+        const filtered = this.getFilteredExams();
+        const allSelected = filtered.length > 0 && filtered.every(ex => this.selectedExamIds.includes(ex.id));
+        if (allSelected) {
+          const filteredIds = new Set(filtered.map(e => e.id));
+          this.selectedExamIds = this.selectedExamIds.filter(id => !filteredIds.has(id));
+        } else {
+          const merged = new Set([...this.selectedExamIds, ...filtered.map(e => e.id)]);
+          this.selectedExamIds = Array.from(merged);
+        }
+        this.renderMain();
+      },
+
+      deleteSelectedExams() {
+        const validIds = this.selectedExamIds.filter(id => this.state.exams.some(e => e.id === id));
+        if (validIds.length === 0) return;
+        if (!confirm(`Xác nhận xóa vĩnh viễn ${validIds.length} đề thi đã chọn (bao gồm kết quả chấm liên quan)?`)) return;
+        const idSet = new Set(validIds);
+        this.state.exams = this.state.exams.filter(e => !idSet.has(e.id));
+        if (this.lockedExamId && idSet.has(this.lockedExamId)) this.lockedExamId = null;
+        this.selectedExamIds = [];
+        this.saveState();
+        this.renderMain();
+        this.toast(`Đã xóa ${validIds.length} đề thi khỏi thư viện!`, 'info');
+      },
+
       viewTeacherExams() {
+        this.selectedExamIds = this.selectedExamIds.filter(id => this.state.exams.some(e => e.id === id));
+        const filteredExams = this.getFilteredExams();
+        const allFilteredChecked = filteredExams.length > 0 && filteredExams.every(ex => this.selectedExamIds.includes(ex.id));
+
         return `
-          <div class="fade-in space-y-6">
+          <div class="fade-in space-y-5">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Ngân hàng Đề thi & Cài đặt Lịch thi</h1>
-                <p class="text-sm text-slate-500">Cài đặt khung giờ mở/đóng đề thi từ ngày giờ đến ngày giờ, AI sinh đề đủ 100% ma trận và phát mã QR.</p>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Thư viện Đề thi & Cài đặt Lịch kiểm tra</h1>
+                <p class="text-sm text-slate-500">Quản lý thư viện đề (lọc theo lớp, tìm kiếm, xóa từng đề hoặc chọn xóa nhiều đề), cài ngày giờ thi và xuất mã QR quét làm bài.</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button onclick="app.openSmartAiExamGeneratorModal('matrix')"
@@ -1466,11 +1512,55 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
               </div>
             </div>
 
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2 flex-1">
+                <div class="relative flex-1 min-w-[200px]">
+                  <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" value="${this.escapeHtml(this.examSearchQuery)}"
+                    oninput="app.examSearchQuery = this.value; app.renderMain();"
+                    placeholder="Tìm tên đề thi, mã đề hoặc lớp..."
+                    class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-blue-600" />
+                </div>
+                <select onchange="app.examFilterClassId = this.value; app.renderMain();"
+                  class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-700">
+                  <option value="ALL" ${this.examFilterClassId === 'ALL' ? 'selected' : ''}>Tất cả lớp (${this.state.exams.length} đề)</option>
+                  ${this.state.classes.map(c => {
+                    const cnt = this.state.exams.filter(e => e.classId === c.id).length;
+                    return `<option value="${c.id}" ${this.examFilterClassId === c.id ? 'selected' : ''}>Lớp ${this.escapeHtml(c.name)} (${cnt})</option>`;
+                  }).join('')}
+                </select>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                ${filteredExams.length > 0 ? `
+                  <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer select-none">
+                    <input type="checkbox" ${allFilteredChecked ? 'checked' : ''} onchange="app.toggleSelectAllFilteredExams()" class="w-4 h-4 rounded text-blue-600" />
+                    <span>Chọn tất cả (${filteredExams.length})</span>
+                  </label>
+                ` : ''}
+
+                ${this.selectedExamIds.length > 0 ? `
+                  <button type="button" onclick="app.deleteSelectedExams()"
+                    class="px-3.5 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 shadow-2xs cursor-pointer">
+                    <i class="fa-solid fa-trash-can mr-1"></i> Xóa ${this.selectedExamIds.length} đề đã chọn
+                  </button>
+                ` : ''}
+
+                ${this.state.exams.length > 0 ? `
+                  <button type="button" onclick="app.deleteAllExams()"
+                    class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs hover:bg-rose-100 cursor-pointer">
+                    <i class="fa-solid fa-broom mr-1"></i> Xóa toàn bộ (${this.state.exams.length})
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-              ${this.state.exams.map(ex => {
+              ${filteredExams.map(ex => {
                 const cls = this.getClassById(ex.classId);
                 const totalPts = ex.questions.reduce((acc, q) => acc + Number(q.points || 0), 0);
                 const win = this.checkExamTimeWindow(ex);
+                const isChecked = this.selectedExamIds.includes(ex.id);
                 const statusBadge = win.status === 'open'
                   ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">Đang mở</span>'
                   : win.status === 'upcoming'
@@ -1478,15 +1568,23 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
                     : '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[11px] font-bold">Đã đóng</span>';
 
                 return `
-                  <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between space-y-3">
+                  <div class="bg-white rounded-2xl border ${isChecked ? 'border-rose-400 ring-2 ring-rose-100' : 'border-slate-200'} p-5 shadow-2xs flex flex-col justify-between space-y-3 transition-all">
                     <div>
                       <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                         <div class="flex items-center gap-1.5">
+                          <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="app.toggleSelectExamForDelete('${ex.id}')"
+                            title="Chọn đề để xóa hàng loạt" class="w-4 h-4 rounded text-rose-600 cursor-pointer" />
                           <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs">${cls ? this.escapeHtml(cls.name) : 'Lớp'}</span>
                           <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 font-mono font-bold text-xs">Mã ${this.escapeHtml(ex.examCode || '101')}</span>
                           ${statusBadge}
                         </div>
-                        <span class="text-xs text-slate-500"><strong>${ex.durationMinutes}p</strong> • <strong>${ex.questions.length}</strong> câu (${Math.round(totalPts * 100) / 100}đ)</span>
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs text-slate-500"><strong>${ex.durationMinutes}p</strong> • <strong>${ex.questions.length}</strong> câu (${Math.round(totalPts * 100) / 100}đ)</span>
+                          <button type="button" onclick="app.deleteExam('${ex.id}')" title="Xóa vĩnh viễn đề thi này"
+                            class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                          </button>
+                        </div>
                       </div>
 
                       <h3 class="text-base font-bold text-slate-900 mb-2">${this.escapeHtml(ex.title)}</h3>
@@ -1498,24 +1596,64 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
                     </div>
 
                     <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                      <div class="flex gap-1.5">
-                        <button onclick="app.openExamQRModal('${ex.id}')" class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 cursor-pointer">
-                          <i class="fa-solid fa-qrcode mr-1"></i> Mã QR thi
+                      <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="app.openExamQRModal('${ex.id}')" class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 cursor-pointer">
+                          <i class="fa-solid fa-qrcode mr-1"></i> Tạo mã QR thi
                         </button>
-                        <button onclick="app.openCreateExamModal(app.state.exams.find(e => e.id === '${ex.id}'))" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs hover:bg-slate-200 cursor-pointer">
-                          <i class="fa-solid fa-sliders mr-1"></i> Sửa đề & Giờ thi
+                        <button type="button" onclick="app.openCreateExamModal(app.state.exams.find(e => e.id === '${ex.id}'))" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs hover:bg-slate-200 cursor-pointer">
+                          <i class="fa-solid fa-sliders mr-1"></i> Sửa & Cài ngày thi
+                        </button>
+                        <button type="button" onclick="app.deleteExam('${ex.id}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 font-semibold text-xs hover:bg-rose-100 cursor-pointer">
+                          <i class="fa-solid fa-trash-can mr-1"></i> Xóa đề
                         </button>
                       </div>
-                      <button onclick="app.openExamScoreboard('${ex.id}')" class="text-xs text-blue-700 font-bold hover:underline cursor-pointer">
+                      <button type="button" onclick="app.openExamScoreboard('${ex.id}')" class="text-xs text-blue-700 font-bold hover:underline cursor-pointer">
                         Bảng điểm (${ex.results.length})
                       </button>
                     </div>
                   </div>
                 `;
-              }).join('')}
+              }).join('') || `
+                <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+                  <p class="text-sm font-semibold text-slate-500">${this.state.exams.length === 0 ? 'Thư viện đề thi hiện đang trống.' : 'Không tìm thấy đề thi phù hợp với bộ lọc.'}</p>
+                  <button onclick="app.openCreateExamModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs cursor-pointer">
+                    <i class="fa-solid fa-plus mr-1"></i> Tạo đề thi mới ngay
+                  </button>
+                </div>
+              `}
             </div>
           </div>
         `;
+      },
+
+      deleteExam(examId) {
+        const exam = this.state.exams.find(e => e.id === examId);
+        if (!exam) return;
+        const cls = this.getClassById(exam.classId);
+        const clsLabel = cls ? ` (Lớp ${cls.name})` : '';
+        const resCount = (exam.results || []).length;
+        const warnText = resCount > 0
+          ? `Xác nhận xóa vĩnh viễn đề thi "${exam.title}"${clsLabel}?\nLưu ý: Đề này đã có ${resCount} bài làm đã chấm điểm sẽ bị xóa theo.`
+          : `Xác nhận xóa vĩnh viễn đề thi "${exam.title}"${clsLabel}?`;
+        if (!confirm(warnText)) return;
+
+        this.state.exams = this.state.exams.filter(e => e.id !== examId);
+        this.selectedExamIds = this.selectedExamIds.filter(id => id !== examId);
+        if (this.lockedExamId === examId) this.lockedExamId = null;
+        this.saveState();
+        this.renderMain();
+        this.toast(`Đã xóa đề thi "${exam.title}"!`, 'info');
+      },
+
+      deleteAllExams() {
+        if (this.state.exams.length === 0) return;
+        if (!confirm(`Xác nhận xóa toàn bộ ${this.state.exams.length} đề thi hiện có cùng toàn bộ kết quả chấm liên quan?`)) return;
+        this.state.exams = [];
+        this.selectedExamIds = [];
+        this.lockedExamId = null;
+        this.saveState();
+        this.renderMain();
+        this.toast('Đã xóa toàn bộ đề thi trong thư viện!', 'info');
       },
 
       openCreateExamModal(editingExam = null) {
@@ -1541,7 +1679,7 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
           <div class="p-4 sm:p-6 max-h-[94vh] flex flex-col">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3 shrink-0">
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${editingExam ? 'Chỉnh sửa Đề thi & Khung giờ làm bài' : 'Tạo & Giao Đề thi mới'}</h3>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${editingExam ? 'Chỉnh sửa Đề thi & Cài đặt Ngày Kiểm Tra' : 'Tạo & Giao Đề thi mới'}</h3>
                 <p class="text-xs text-slate-500">Cài đặt hạn thời gian làm bài từ ngày giờ đến ngày giờ và chọn lớp giao đề.</p>
               </div>
               <button onclick="app.closeModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
@@ -1563,9 +1701,8 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
                 </div>
               </div>
 
-              <!-- KHUNG THỜI GIAN LÀM BÀI TỪ NGÀY GIỜ ĐẾN NGÀY GIỜ -->
               <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-3.5 space-y-2.5">
-                <p class="text-xs font-extrabold text-blue-950"><i class="fa-regular fa-calendar-days text-blue-600 mr-1.5"></i> Cài đặt Hạn thời gian làm bài (Từ ngày giờ — Đến ngày giờ):</p>
+                <p class="text-xs font-extrabold text-blue-950"><i class="fa-regular fa-calendar-days text-blue-600 mr-1.5"></i> Cài đặt Ngày & Giờ Kiểm Tra (Từ ngày giờ — Đến ngày giờ):</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Thời điểm mở đề (Từ ngày, giờ) *</label>
@@ -1626,11 +1763,24 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
               </div>
             </div>
 
-            <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-100 mt-3 shrink-0">
-              <button type="button" onclick="app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm cursor-pointer">Hủy</button>
-              <button type="button" onclick="app.saveNewExam()" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 cursor-pointer">
-                <i class="fa-solid fa-check mr-1.5"></i> ${editingExam ? 'Cập nhật đề thi' : 'Xuất bản đề thi'}
-              </button>
+            <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-slate-100 mt-3 shrink-0">
+              <div>
+                ${editingExam ? `
+                  <button type="button" onclick="app.closeModal(); app.deleteExam('${editingExam.id}');"
+                    class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs sm:text-sm hover:bg-rose-100 cursor-pointer">
+                    <i class="fa-solid fa-trash-can mr-1.5"></i> Xóa đề thi này
+                  </button>
+                ` : ''}
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm cursor-pointer">Hủy</button>
+                <button type="button" onclick="app.saveNewExam(false)" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 cursor-pointer">
+                  <i class="fa-solid fa-check mr-1.5"></i> ${editingExam ? 'Lưu cài đặt' : 'Xuất bản đề'}
+                </button>
+                <button type="button" onclick="app.saveNewExam(true)" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 shadow-xs cursor-pointer">
+                  <i class="fa-solid fa-qrcode mr-1.5"></i> Lưu & Tạo Mã QR Ngay
+                </button>
+              </div>
             </div>
           </div>
         `);
@@ -1697,7 +1847,7 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
         }).join('');
       },
 
-      saveNewExam() {
+      saveNewExam(openQrAfterSave = false) {
         const editingId = (document.getElementById('ex-editing-id')?.value || '').trim();
         const title = document.getElementById('ex-title').value.trim();
         const examCode = document.getElementById('ex-code').value.trim() || '101';
@@ -1717,6 +1867,7 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
         }
 
         const finalizedQuestions = this.draftQuestions.map((q, idx) => ({ ...q, id: q.id || ('Q_' + Date.now() + '_' + idx), points: Number(q.points) || 0 }));
+        let targetExamIdForQr = editingId;
 
         if (editingId) {
           const existing = this.state.exams.find(e => e.id === editingId);
@@ -1727,10 +1878,25 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
               antiCheat, questions: finalizedQuestions
             });
           }
+          if (selectedClassIds.length > 1) {
+            selectedClassIds.slice(1).forEach((clsId, idx) => {
+              this.state.exams.unshift({
+                id: 'EX_' + Date.now() + '_EXTRA_' + idx,
+                examCode, title, classId: clsId, startDateTime, endDateTime,
+                durationMinutes, maxAttempts, shuffleQuestions, shuffleOptions: shuffleQuestions,
+                antiCheat, totalScale: 10, tfScoringMode: 'step', customScoreMap: {},
+                createdAt: this.nowFormatted().split(' ')[0],
+                questions: JSON.parse(JSON.stringify(finalizedQuestions)),
+                results: []
+              });
+            });
+          }
         } else {
           selectedClassIds.forEach((clsId, idx) => {
+            const newId = 'EX_' + Date.now() + '_' + idx;
+            if (idx === 0) targetExamIdForQr = newId;
             this.state.exams.unshift({
-              id: 'EX_' + Date.now() + '_' + idx,
+              id: newId,
               examCode, title, classId: clsId, startDateTime, endDateTime,
               durationMinutes, maxAttempts, shuffleQuestions, shuffleOptions: shuffleQuestions,
               antiCheat, totalScale: 10, tfScoringMode: 'step', customScoreMap: {},
@@ -1744,19 +1910,53 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
         this.saveState();
         this.closeModal();
         this.renderMain();
-        this.toast('Đã lưu đề thi & khung thời gian làm bài!', 'success');
+        this.toast('Đã lưu cài đặt ngày kiểm tra & đề thi!', 'success');
+
+        if (openQrAfterSave && targetExamIdForQr) {
+          setTimeout(() => this.openExamQRModal(targetExamIdForQr), 60);
+        }
       },
 
       // =========================================================================
-      // 4. ĐĂNG NHẬP HỌC SINH BẰNG DANH SÁCH TRỔ XUỐNG LỚP & HỌ TÊN DO GIÁO VIÊN LẬP
+      // 4. TẠO MÃ QR CHỐNG TRÀN DỮ LIỆU & ĐĂNG NHẬP HỌC SINH
       // =========================================================================
+      renderQrCodeSafely(containerEl, primaryText, fallbackText) {
+        if (!containerEl) return false;
+        containerEl.innerHTML = '';
+
+        const tryGenerate = (payloadStr) => {
+          try {
+            containerEl.innerHTML = '';
+            new QRCode(containerEl, {
+              text: payloadStr,
+              width: 210,
+              height: 210,
+              colorDark: '#1e3a8a',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.L
+            });
+            return containerEl.querySelector('canvas, img') !== null;
+          } catch (err) {
+            console.warn('QRCode overflow fallback triggered:', err);
+            containerEl.innerHTML = '';
+            return false;
+          }
+        };
+
+        if (tryGenerate(primaryText)) return { usedFallback: false };
+        if (fallbackText && fallbackText !== primaryText && tryGenerate(fallbackText)) {
+          return { usedFallback: true };
+        }
+        return { usedFallback: false, failed: true };
+      },
+
       openExamQRModal(examId) {
         const exam = this.state.exams.find(e => e.id === examId);
         if (!exam) return;
         const cls = this.getClassById(exam.classId);
         const baseUrl = window.location.href.split('?')[0];
-        const encodedPayload = this.encodeExamPayloadToBase64(exam);
-        const qrLink = `${baseUrl}?mode=student&exam=${encodeURIComponent(exam.id)}${encodedPayload ? `&data=${encodedPayload}` : ''}`;
+        const shortLink = `${baseUrl}?mode=student&exam=${encodeURIComponent(exam.id)}`;
+        const { qrUrl, fullUrl, isCompactFallback } = this.buildSafeQrShareUrl(exam);
 
         this.openModal(`
           <div class="p-5 sm:p-6 max-w-xl mx-auto">
@@ -1767,34 +1967,74 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
             <div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-5 text-center space-y-3 mb-4">
               <p class="font-bold text-slate-900">${this.escapeHtml(exam.title)}</p>
               <p class="text-xs text-slate-600">Lớp: <strong>${cls ? this.escapeHtml(cls.name) : ''}</strong> • Mở: <strong>${this.formatDateTimeVN(exam.startDateTime)}</strong> → Đóng: <strong>${this.formatDateTimeVN(exam.endDateTime)}</strong></p>
-              <div class="bg-white p-4 rounded-2xl inline-block shadow-md mx-auto"><div id="exam-qr-canvas"></div></div>
+              <div class="bg-white p-4 rounded-2xl inline-flex items-center justify-center shadow-md mx-auto min-w-[232px] min-h-[232px]">
+                <div id="exam-qr-canvas"></div>
+              </div>
+              <div id="qr-mode-note" class="text-[11px] font-semibold ${isCompactFallback ? 'text-amber-700' : 'text-emerald-700'}">
+                ${isCompactFallback
+                  ? '<i class="fa-solid fa-circle-info mr-1"></i> Đề thi dung lượng lớn: Mã QR tự động tối ưu liên kết ngắn để camera quét cực nhạy.'
+                  : '<i class="fa-solid fa-circle-check mr-1"></i> Mã QR đã nhúng trọn vẹn đề thi, khung giờ thi và danh sách lớp.'}
+              </div>
             </div>
-            <div class="flex gap-2 mb-3">
-              <input type="text" id="qr-share-url" readonly value="${this.escapeHtml(qrLink)}" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono" />
-              <button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('qr-share-url').value); app.toast('Đã sao chép link!', 'success');"
-                class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-semibold text-xs cursor-pointer">Sao chép</button>
+            <div class="space-y-2 mb-3">
+              <label class="block text-[11px] font-bold uppercase text-slate-500">Liên kết làm bài trực tiếp (Gửi Zalo / Nhóm lớp):</label>
+              <div class="flex gap-2">
+                <input type="text" id="qr-share-url" readonly value="${this.escapeHtml(fullUrl)}" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono" />
+                <button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('qr-share-url').value); app.toast('Đã sao chép liên kết đầy đủ!', 'success');"
+                  class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-semibold text-xs hover:bg-blue-700 cursor-pointer shrink-0">Sao chép link</button>
+              </div>
             </div>
-            <div class="flex justify-end">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <button type="button" onclick="app.downloadExamQrPng('${exam.id}')"
+                class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs hover:bg-slate-200 cursor-pointer">
+                <i class="fa-solid fa-download mr-1"></i> Tải ảnh mã QR
+              </button>
               <button type="button" onclick="app.closeModal(); app.studentPortalLocked=true; app.lockedExamId='${exam.id}'; app.studentSessionVerified=null; app.state.role='student'; app.renderHeader(); app.renderMain(); app.openStudentQRLoginModal('${exam.id}', 'exam');"
-                class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs cursor-pointer">
+                class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 cursor-pointer">
                 <i class="fa-solid fa-mobile-screen-button mr-1"></i> Mở thử giao diện trên máy Học sinh
               </button>
             </div>
           </div>
         `);
 
-        setTimeout(() => {
+        requestAnimationFrame(() => {
           const qrBox = document.getElementById('exam-qr-canvas');
-          if (qrBox && window.QRCode) {
-            qrBox.innerHTML = '';
-            new QRCode(qrBox, { text: qrLink, width: 185, height: 185, colorDark: '#1e3a8a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+          if (!qrBox) return;
+          if (!window.QRCode) {
+            qrBox.innerHTML = `<div class="text-xs text-rose-600 font-bold p-4">Không tải được thư viện QR. Vui lòng dùng nút "Sao chép link" bên dưới.</div>`;
+            return;
           }
-        }, 50);
+          const res = this.renderQrCodeSafely(qrBox, qrUrl, shortLink);
+          const noteEl = document.getElementById('qr-mode-note');
+          if (res.usedFallback && noteEl) {
+            noteEl.className = 'text-[11px] font-semibold text-amber-700';
+            noteEl.innerHTML = '<i class="fa-solid fa-circle-info mr-1"></i> Đề thi nhiều câu hỏi: Mã QR đã tự động chuyển sang chế độ mã ngắn siêu nhạy để học sinh quét ngay.';
+          } else if (res.failed) {
+            qrBox.innerHTML = `<div class="text-xs text-amber-700 font-bold p-4">Vui lòng sao chép liên kết bên dưới để gửi cho học sinh.</div>`;
+          }
+        });
+      },
+
+      downloadExamQrPng(examId) {
+        const exam = this.state.exams.find(e => e.id === examId);
+        const canvas = document.querySelector('#exam-qr-canvas canvas');
+        const img = document.querySelector('#exam-qr-canvas img');
+        const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+        if (!dataUrl) {
+          this.toast('Chưa có ảnh QR để tải!', 'warning');
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `Ma_QR_${(exam?.examCode || 'DeThi')}.png`;
+        a.click();
+        this.toast('Đã tải ảnh mã QR về máy!', 'success');
       },
 
       renderStudentDropdownLoginForm(targetId, targetType = 'exam') {
         const classes = this.state.classes || [];
-        const defaultClsId = this.studentSessionVerified?.classId || (classes[0]?.id || '');
+        const targetExam = targetType === 'exam' ? this.state.exams.find(e => e.id === targetId) : null;
+        const defaultClsId = this.studentSessionVerified?.classId || targetExam?.classId || (classes[0]?.id || '');
         const selectedCls = this.getClassById(defaultClsId) || classes[0] || null;
         const studentsOfCls = selectedCls ? (selectedCls.students || []) : [];
 
@@ -1892,7 +2132,7 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
       },
 
       // =========================================================================
-      // 5. PHÒNG THI TRỰC TUYẾN TRÊN THIẾT BỊ HỌC SINH (TRÔI CHẢY & KIỂM TRA HẠN GIỜ)
+      // 5. PHÒNG THI TRỰC TUYẾN TRÊN THIẾT BỊ HỌC SINH
       // =========================================================================
       viewStudentExams() {
         const student = this.getActiveStudent();
@@ -1995,7 +2235,6 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
           ];
         }
 
-        // Giới hạn thời gian làm bài không vượt quá thời điểm đóng đề (endDateTime)
         let maxSecondsAllowed = exam.durationMinutes * 60;
         if (win.endMs) {
           const secondsUntilDeadline = Math.floor((win.endMs - Date.now()) / 1000);
@@ -2209,9 +2448,6 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
         this.toast(`Nộp bài thành công! Điểm của em: ${finalScore}/${roundedMax}`, 'success');
       },
 
-      // =========================================================================
-      // 6. BẢNG ĐIỂM, BÀI TẬP & TIỆN ÍCH CHUNG
-      // =========================================================================
       openExamScoreboard(examId) {
         const exam = this.state.exams.find(e => e.id === examId);
         if (!exam) return;
