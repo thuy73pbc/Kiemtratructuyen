@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VTTKiemTraTrucTuyen.EDU pro - Quản Lý Lớp & AI Khảo Thí GDPT 2018 (v7 Pro)</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -38,7 +39,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div id="teacherRoleControls" class="flex items-center gap-2">
                 <button onclick="switchRole('teacher')" id="btnRoleTeacher" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-blue-800 shadow transition">
                     <i class="fas fa-chalkboard-teacher mr-1"></i> Giáo viên
                 </button>
@@ -48,6 +49,9 @@
                 <button onclick="openSettingsModal()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition" title="Cấu hình API & Máy chủ">
                     <i class="fas fa-cog"></i>
                 </button>
+            </div>
+            <div id="studentLockedBadge" class="hidden items-center gap-2 bg-white/15 px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-200 border border-white/20">
+                <i class="fas fa-lock"></i> Chế độ Thí sinh Trực tuyến
             </div>
         </div>
 
@@ -402,8 +406,8 @@
                     </div>
                 </div>
 
-                <button onclick="exitStudentExamRoom()" class="bg-slate-800 text-white px-6 py-2.5 rounded-xl text-xs font-bold">
-                    Quay về Màn hình chính
+                <button id="btnExitStudentRoom" onclick="exitStudentExamRoom()" class="bg-slate-800 text-white px-6 py-2.5 rounded-xl text-xs font-bold">
+                    Hoàn tất & Thoát phòng thi
                 </button>
             </div>
         </div>
@@ -486,14 +490,28 @@
                 </div>
             </div>
 
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Phạm vi lớp giao bài (Đóng gói danh sách lớp thật vào mã QR)</label>
+                <select id="assignTargetClass" onchange="refreshAssignQrCode()" class="w-full px-3 py-2 border rounded-lg text-sm bg-white">
+                    <option value="ALL">-- Tất cả các lớp giáo viên đã tạo --</option>
+                </select>
+            </div>
+
             <div class="flex flex-col items-center justify-center bg-slate-50 p-4 rounded-xl border">
-                <div id="qrcodeCanvas" class="bg-white p-2 rounded-lg shadow-sm"></div>
-                <p class="text-[11px] text-slate-500 mt-2 text-center">Học sinh quét mã QR bằng Camera điện thoại hoặc Zalo để vào thẳng phòng thi</p>
+                <div id="qrcodeCanvas" class="bg-white p-3 rounded-lg shadow-sm"></div>
+                <p id="qrPayloadInfo" class="text-[11px] text-emerald-700 font-semibold mt-2 text-center"></p>
+                <p class="text-[11px] text-slate-500 mt-0.5 text-center">Học sinh quét mã QR sẽ tự động khóa giao diện Giáo viên, hiển thị đúng danh sách lớp & tên học sinh để làm bài.</p>
+                <div class="w-full mt-3 flex gap-2">
+                    <input type="text" id="assignShareUrlInput" readonly class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-600">
+                    <button type="button" onclick="copyAssignShareUrl()" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
+                        <i class="fas fa-copy mr-1"></i> Chép Link
+                    </button>
+                </div>
             </div>
 
             <div class="flex justify-end gap-2">
                 <button onclick="saveExamAssignment()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-xs font-bold shadow">
-                    Lưu Cấu Hình Giao Bài
+                    Lưu Cấu Hình Giao Bài & Cập Nhật QR
                 </button>
             </div>
         </div>
@@ -545,14 +563,21 @@
         let extractedDocText = '';
         let activeStudentSession = null;
         let examTimerInterval = null;
+        let isStudentLockedMode = false;
+        let qrSharedPayload = null; // Dữ liệu đề thi + danh sách lớp thật giải mã từ QR
+
+        function isQrStudentLaunch() {
+            const h = window.location.hash || '';
+            return h.startsWith('#qr=') || h.startsWith('#exam=');
+        }
 
         function loadState() {
             const saved = localStorage.getItem(STORAGE_KEY);
             if (saved) {
                 try { appState = JSON.parse(saved); } catch (e) { console.error(e); }
             }
-            if (!appState.classes || appState.classes.length === 0) {
-                // Khởi tạo dữ liệu mẫu ban đầu để dùng ngay
+            // Chỉ khởi tạo lớp mẫu 1 lần duy nhất ở máy Giáo viên khi chưa từng lưu dữ liệu, tuyệt đối không nạp demo khi Học sinh quét QR
+            if (!saved && !isQrStudentLaunch() && (!appState.classes || appState.classes.length === 0)) {
                 appState.classes = [
                     {
                         id: 'cls_12_1',
@@ -574,7 +599,35 @@
         }
 
         // ==================== NAVIGATION & ROLES ====================
+        function enableStudentLockedMode() {
+            isStudentLockedMode = true;
+            // Xóa hoàn toàn giao diện và nút thao tác của Giáo viên khỏi DOM để học sinh chỉ được làm bài và nộp bài
+            const tView = document.getElementById('teacherView');
+            const tNav = document.getElementById('teacherNav');
+            const tControls = document.getElementById('teacherRoleControls');
+            if (tView) tView.remove();
+            if (tNav) tNav.remove();
+            if (tControls) tControls.remove();
+
+            ['addClassModal', 'addStudentModal', 'assignQrModal', 'batchSyncModal', 'settingsModal'].forEach(mId => {
+                const mEl = document.getElementById(mId);
+                if (mEl) mEl.remove();
+            });
+
+            const badge = document.getElementById('studentLockedBadge');
+            if (badge) {
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+            }
+            const sView = document.getElementById('studentView');
+            if (sView) sView.classList.remove('hidden');
+            initStudentPortal();
+        }
+
         function switchRole(role) {
+            if (isStudentLockedMode) {
+                return; // Khóa cứng chế độ học sinh, không cho chuyển sang màn hình giáo viên
+            }
             const tView = document.getElementById('teacherView');
             const sView = document.getElementById('studentView');
             const tNav = document.getElementById('teacherNav');
@@ -1038,6 +1091,135 @@
             renderExamBank();
         }
 
+        function buildQrShareUrl(ex, targetClassId) {
+            const classesToPack = (targetClassId && targetClassId !== 'ALL')
+                ? appState.classes.filter(c => c.id === targetClassId)
+                : appState.classes;
+
+            // Đóng gói gọn nhẹ đề thi + danh sách lớp thật + danh sách học sinh thật
+            const compactPayload = {
+                v: 7,
+                e: {
+                    id: ex.id,
+                    t: ex.title,
+                    s: ex.subject,
+                    d: ex.duration,
+                    c: {
+                        m: ex.config?.maxAttempts || 1,
+                        st: ex.config?.status || 'open',
+                        t1: ex.config?.startTime || '',
+                        t2: ex.config?.endTime || ''
+                    },
+                    p1: ex.part1.map(q => ({ q: q.q, o: q.options, a: q.ans })),
+                    p2: ex.part2.map(q => ({ q: q.q, s: q.statements, a: q.ans })),
+                    p3: ex.part3.map(q => ({ q: q.q, a: q.ans }))
+                },
+                cl: classesToPack.map(c => ({
+                    id: c.id,
+                    n: c.name,
+                    st: (c.students || []).map(s => [s.code || '', s.name])
+                })),
+                w: appState.settings?.workerUrl || ''
+            };
+
+            const jsonStr = JSON.stringify(compactPayload);
+            const compressed = (typeof LZString !== 'undefined')
+                ? LZString.compressToEncodedURIComponent(jsonStr)
+                : btoa(unescape(encodeURIComponent(jsonStr)));
+            return window.location.href.split('#')[0] + '#qr=' + compressed;
+        }
+
+        function decodeQrSharePayload(hashStr) {
+            try {
+                const raw = hashStr.replace(/^#qr=/, '');
+                let jsonStr = '';
+                if (typeof LZString !== 'undefined') {
+                    jsonStr = LZString.decompressFromEncodedURIComponent(raw);
+                }
+                if (!jsonStr) {
+                    jsonStr = decodeURIComponent(escape(atob(raw)));
+                }
+                const data = JSON.parse(jsonStr);
+                if (!data || !data.e) return null;
+
+                const examObj = {
+                    id: data.e.id,
+                    title: data.e.t,
+                    subject: data.e.s,
+                    duration: data.e.d,
+                    config: {
+                        maxAttempts: data.e.c?.m || 1,
+                        status: data.e.c?.st || 'open',
+                        startTime: data.e.c?.t1 || '',
+                        endTime: data.e.c?.t2 || ''
+                    },
+                    part1: (data.e.p1 || []).map(q => ({ q: q.q, options: q.o, ans: q.a })),
+                    part2: (data.e.p2 || []).map(q => ({ q: q.q, statements: q.s, ans: q.a })),
+                    part3: (data.e.p3 || []).map(q => ({ q: q.q, ans: q.a }))
+                };
+
+                const classList = (data.cl || []).map((c, idx) => ({
+                    id: c.id || ('qr_cls_' + idx),
+                    name: c.n,
+                    students: (c.st || []).map((s, sIdx) => ({
+                        id: 'qr_st_' + idx + '_' + sIdx,
+                        code: Array.isArray(s) ? s[0] : (s.code || ''),
+                        name: Array.isArray(s) ? s[1] : (s.name || '')
+                    }))
+                }));
+
+                return { exam: examObj, classes: classList, workerUrl: data.w || '' };
+            } catch (err) {
+                console.error('Lỗi giải mã dữ liệu QR:', err);
+                return null;
+            }
+        }
+
+        function refreshAssignQrCode() {
+            const id = document.getElementById('assignExamId').value;
+            const ex = appState.exams.find(e => e.id === id);
+            if (!ex) return;
+
+            // Đồng bộ tạm cấu hình hiện tại trên form vào object để QR phản ánh ngay
+            ex.config = {
+                maxAttempts: parseInt(document.getElementById('assignMaxAttempts').value) || 1,
+                status: document.getElementById('assignStatus').value,
+                startTime: document.getElementById('assignStartTime').value,
+                endTime: document.getElementById('assignEndTime').value,
+                targetClassId: document.getElementById('assignTargetClass').value
+            };
+
+            const targetClassId = ex.config.targetClassId;
+            const shareUrl = buildQrShareUrl(ex, targetClassId);
+            document.getElementById('assignShareUrlInput').value = shareUrl;
+
+            const packedClasses = (targetClassId && targetClassId !== 'ALL')
+                ? appState.classes.filter(c => c.id === targetClassId)
+                : appState.classes;
+            const totalSt = packedClasses.reduce((sum, c) => sum + (c.students ? c.students.length : 0), 0);
+            document.getElementById('qrPayloadInfo').innerText = `✓ Đã nhúng ${packedClasses.length} lớp thật (${totalSt} học sinh) vào mã QR`;
+
+            const qrContainer = document.getElementById('qrcodeCanvas');
+            qrContainer.innerHTML = '';
+            try {
+                new QRCode(qrContainer, {
+                    text: shareUrl,
+                    width: 210,
+                    height: 210,
+                    correctLevel: QRCode.CorrectLevel.L
+                });
+            } catch (e) {
+                qrContainer.innerHTML = `<div class="p-3 text-xs text-amber-700 bg-amber-50 rounded-lg max-w-[220px] text-center">Đề thi quá dài để tạo 1 mã QR đơn. Vui lòng chọn <b>1 lớp cụ thể</b> ở trên hoặc nhấn <b>"Chép Link"</b> gửi vào nhóm Zalo lớp!</div>`;
+            }
+        }
+
+        function copyAssignShareUrl() {
+            const input = document.getElementById('assignShareUrlInput');
+            input.select();
+            navigator.clipboard ? navigator.clipboard.writeText(input.value) : document.execCommand('copy');
+            alert('Đã sao chép đường link làm bài (kèm danh sách lớp thật) để gửi cho học sinh!');
+        }
+
         function openAssignQrModal(examId) {
             const ex = appState.exams.find(e => e.id === examId);
             if (!ex) return;
@@ -1048,11 +1230,16 @@
             document.getElementById('assignStartTime').value = ex.config?.startTime || '';
             document.getElementById('assignEndTime').value = ex.config?.endTime || '';
 
-            const qrContainer = document.getElementById('qrcodeCanvas');
-            qrContainer.innerHTML = '';
-            const shareUrl = window.location.href.split('#')[0] + '#exam=' + ex.id;
-            new QRCode(qrContainer, { text: shareUrl, width: 160, height: 160 });
+            const targetSelect = document.getElementById('assignTargetClass');
+            targetSelect.innerHTML = '<option value="ALL">-- Tất cả các lớp giáo viên đã tạo --</option>';
+            appState.classes.forEach(c => {
+                targetSelect.innerHTML += `<option value="${c.id}">Lớp ${c.name} (${c.students.length} HS)</option>`;
+            });
+            if (ex.config?.targetClassId && appState.classes.some(c => c.id === ex.config.targetClassId)) {
+                targetSelect.value = ex.config.targetClassId;
+            }
 
+            refreshAssignQrCode();
             openModal('assignQrModal');
         }
 
@@ -1064,54 +1251,96 @@
                 maxAttempts: parseInt(document.getElementById('assignMaxAttempts').value) || 1,
                 status: document.getElementById('assignStatus').value,
                 startTime: document.getElementById('assignStartTime').value,
-                endTime: document.getElementById('assignEndTime').value
+                endTime: document.getElementById('assignEndTime').value,
+                targetClassId: document.getElementById('assignTargetClass').value
             };
             saveState();
-            closeModal('assignQrModal');
+            refreshAssignQrCode();
             renderExamBank();
-            alert('Đã cập nhật cấu hình giao đề & mã QR!');
+            alert('Đã lưu cấu hình giao đề & cập nhật mã QR với danh sách lớp thật!');
         }
 
         // ==================== STUDENT PORTAL & SCORING ====================
+        function getAvailableStudentData() {
+            if (qrSharedPayload) {
+                return {
+                    exams: [qrSharedPayload.exam],
+                    classes: qrSharedPayload.classes || []
+                };
+            }
+            return {
+                exams: appState.exams.filter(e => e.config?.status === 'open'),
+                classes: appState.classes || []
+            };
+        }
+
         function initStudentPortal() {
+            const { exams, classes } = getAvailableStudentData();
             const exSelect = document.getElementById('studentExamSelect');
-            exSelect.innerHTML = '<option value="">-- Chọn đề thi đang mở --</option>';
-            appState.exams.filter(e => e.config?.status === 'open').forEach(ex => {
-                exSelect.innerHTML += `<option value="${ex.id}">${ex.title} (${ex.duration} phút)</option>`;
-            });
+            exSelect.innerHTML = '';
+
+            if (qrSharedPayload && qrSharedPayload.exam) {
+                const ex = qrSharedPayload.exam;
+                exSelect.innerHTML = `<option value="${ex.id}">${ex.title} (${ex.duration} phút)</option>`;
+                exSelect.value = ex.id;
+                exSelect.disabled = true;
+                exSelect.classList.add('bg-slate-100', 'font-semibold', 'text-blue-900');
+            } else {
+                exSelect.disabled = false;
+                exSelect.classList.remove('bg-slate-100', 'font-semibold', 'text-blue-900');
+                exSelect.innerHTML = '<option value="">-- Chọn đề thi đang mở --</option>';
+                exams.forEach(ex => {
+                    exSelect.innerHTML += `<option value="${ex.id}">${ex.title} (${ex.duration} phút)</option>`;
+                });
+            }
 
             const clsSelect = document.getElementById('studentClassSelect');
-            clsSelect.innerHTML = '<option value="">-- Chọn lớp --</option>';
-            appState.classes.forEach(c => {
+            clsSelect.innerHTML = '<option value="">-- Chọn lớp của bạn --</option>';
+            classes.forEach(c => {
                 clsSelect.innerHTML += `<option value="${c.id}">Lớp ${c.name}</option>`;
             });
+
+            // Nếu chỉ có đúng 1 lớp được giao trong mã QR, tự động chọn lớp và trổ ngay danh sách học sinh của lớp đó
+            if (classes.length === 1) {
+                clsSelect.value = classes[0].id;
+            }
+            populateStudentDropdown();
         }
 
         function populateStudentDropdown() {
+            const { classes } = getAvailableStudentData();
             const clsId = document.getElementById('studentClassSelect').value;
             const stSelect = document.getElementById('studentNameSelect');
-            stSelect.innerHTML = '<option value="">-- Chọn tên của bạn --</option>';
-            const cls = appState.classes.find(c => c.id === clsId);
-            if (cls) {
+            stSelect.innerHTML = '<option value="">-- Chọn họ tên của bạn trong danh sách lớp --</option>';
+            const cls = classes.find(c => c.id === clsId);
+            if (cls && Array.isArray(cls.students)) {
                 cls.students.forEach(s => {
-                    stSelect.innerHTML += `<option value="${s.name}">${s.name} (${s.code || 'HS'})</option>`;
+                    const label = s.code ? `${s.name} (SBD/Mã: ${s.code})` : s.name;
+                    stSelect.innerHTML += `<option value="${s.name}">${label}</option>`;
                 });
             }
         }
 
         function startStudentExam() {
+            const { exams, classes } = getAvailableStudentData();
             const examId = document.getElementById('studentExamSelect').value;
             const clsId = document.getElementById('studentClassSelect').value;
             const selectedName = document.getElementById('studentNameSelect').value;
             const manualName = document.getElementById('studentManualName').value.trim();
-            const studentName = manualName || selectedName;
+            const studentName = selectedName || manualName;
 
             if (!examId || !clsId || !studentName) {
-                return alert('Vui lòng chọn Đề thi, Lớp và Họ tên trước khi bắt đầu!');
+                return alert('Vui lòng chọn đầy đủ Đề thi, Lớp và Họ tên học sinh trước khi bắt đầu!');
             }
 
-            const exam = appState.exams.find(e => e.id === examId);
-            const cls = appState.classes.find(c => c.id === clsId);
+            const exam = exams.find(e => e.id === examId);
+            const cls = classes.find(c => c.id === clsId);
+            if (!exam || !cls) {
+                return alert('Không tìm thấy dữ liệu đề thi hoặc lớp học hợp lệ!');
+            }
+            if (exam.config?.status === 'closed') {
+                return alert('Đề thi này hiện đang đóng!');
+            }
 
             // Kiểm tra số lượt thi
             const pastAttempts = appState.results.filter(r => r.examId === examId && r.studentName === studentName && r.className === cls.name).length;
@@ -1274,6 +1503,16 @@
             appState.results.unshift(resultRecord);
             saveState();
 
+            // Tự động gửi kết quả về Cloudflare Worker của giáo viên nếu có cấu hình
+            const targetWorker = (qrSharedPayload && qrSharedPayload.workerUrl) || appState.settings?.workerUrl;
+            if (targetWorker) {
+                fetch(targetWorker, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'submit_result', record: resultRecord })
+                }).catch(err => console.warn('Không thể gửi tự động lên Worker, học sinh dùng mã đồng bộ offline:', err));
+            }
+
             // Tạo mã đồng bộ nén Base64
             const syncCode = 'VTT_SYNC_' + btoa(unescape(encodeURIComponent(JSON.stringify(resultRecord))));
 
@@ -1297,6 +1536,7 @@
         function exitStudentExamRoom() {
             document.getElementById('studentResultSummary').classList.add('hidden');
             document.getElementById('studentLoginBox').classList.remove('hidden');
+            document.getElementById('studentManualName').value = '';
             initStudentPortal();
         }
 
@@ -1411,17 +1651,33 @@
         // ==================== INIT ====================
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
+
+            const currentHash = window.location.hash || '';
+            // Trường hợp 1: Học sinh quét QR / mở Link giao bài mới (#qr=...) chứa đề thi + danh sách lớp & học sinh thật
+            if (currentHash.startsWith('#qr=')) {
+                const decoded = decodeQrSharePayload(currentHash);
+                if (decoded) {
+                    qrSharedPayload = decoded;
+                    enableStudentLockedMode();
+                    return;
+                }
+            }
+
+            // Trường hợp 2: Tương thích ngược nếu mở link cũ #exam=...
+            if (currentHash.startsWith('#exam=')) {
+                const targetExamId = currentHash.replace('#exam=', '');
+                enableStudentLockedMode();
+                const exSelect = document.getElementById('studentExamSelect');
+                if (exSelect) {
+                    exSelect.value = targetExamId;
+                    exSelect.disabled = true;
+                }
+                return;
+            }
+
+            // Trường hợp 3: Giáo viên mở hệ thống quản lý
             renderClassList();
             if (appState.classes.length > 0) selectClass(appState.classes[0].id);
-
-            // Tự động mở cổng thi nếu quét QR có #exam=...
-            if (window.location.hash.startsWith('#exam=')) {
-                const targetExamId = window.location.hash.replace('#exam=', '');
-                switchRole('student');
-                setTimeout(() => {
-                    document.getElementById('studentExamSelect').value = targetExamId;
-                }, 100);
-            }
         });
     </script>
 </body>
