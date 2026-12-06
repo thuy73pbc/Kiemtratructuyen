@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VTT EduPro 2026 - Quản lý Lớp học, Giao bài & AI Khảo thí Chuẩn Bộ GD&ĐT (v6)</title>
+  <title>VTT EduPro 2026 - Quản lý Lớp học, AI Khảo thí & Đảo Đề TNMaker (v8)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -35,7 +35,9 @@
         position: absolute;
         left: 0; top: 0; width: 100%;
         background: #ffffff;
+        padding: 12mm;
       }
+      .page-break { page-break-after: always; }
     }
   </style>
 </head>
@@ -45,11 +47,11 @@
   <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5"></main>
 
   <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
-    <strong>VTT EduPro 2026 (v6)</strong> • Hệ thống Quản lý Lớp học, Giao bài tập theo Khung giờ, AI Sinh đề khớp 100% Ma trận & Chấm Đề thi Chuẩn Bộ GD&ĐT
+    <strong>VTT EduPro 2026 (v8)</strong> • Quản lý Lớp thật (Đồng bộ QR), AI Sinh đề từ Tài liệu & Đề mẫu đa định dạng, Trộn mã đề & Xuất file Đề đảo / QR TNMaker
   </footer>
 
   <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-2.5 sm:p-5">
-    <div id="modal-content" class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-4xl overflow-hidden fade-in"></div>
+    <div id="modal-content" class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-5xl overflow-hidden fade-in"></div>
   </div>
 
   <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none sm:max-w-sm"></div>
@@ -94,7 +96,7 @@
           },
           {
             id: 'ls12_cd3',
-            title: 'Chủ đề 3 & 4: Cách mạng tháng Tám (1945), Kháng chiến chống Pháp (1945-1954) & Chống Mĩ (1954-1975)',
+            title: 'Chủ đề 3 & 4: Cách mạng tháng Tám (1945), Kháng chiến chống Pháp & Chống Mĩ (1945-1975)',
             objectives: 'Đánh giá nguyên nhân thắng lợi, ý nghĩa lịch sử của Cách mạng tháng Tám 1945, kháng chiến chống Pháp và kháng chiến chống Mĩ.',
             questions: [
               { type: 'MCQ', level: 'Nhận biết', text: 'Chiến dịch nào đã làm phá sản hoàn toàn kế hoạch Na-va của thực dân Pháp có sự can thiệp của Mĩ năm 1954?', options: ['Chiến dịch Việt Bắc 1947', 'Chiến dịch Biên giới 1950', 'Chiến dịch Điện Biên Phủ 1954', 'Chiến dịch Tây Nguyên 1975'], correctIndex: 2, points: 0.25, explanation: 'Chiến thắng Điện Biên Phủ (7/5/1954) đập tan kế hoạch Na-va.' },
@@ -142,8 +144,8 @@
       { type: 'SA', text: 'Tính đến năm 2025, Việt Nam đã gia nhập ASEAN được tròn bao nhiêu năm? (Ghi số nguyên)', shortAnswer: '30', points: 2.0, explanation: '1995 đến 2025 là tròn 30 năm.' }
     ];
 
-    const STORAGE_KEY = 'VTT_EDUPRO_2026_STATE_V6';
-    const EXAM_AUTOSAVE_KEY = 'VTT_EDUPRO_2026_EXAM_DRAFT_V6';
+    const STORAGE_KEY = 'VTT_EDUPRO_2026_STATE_V8';
+    const EXAM_AUTOSAVE_KEY = 'VTT_EDUPRO_2026_EXAM_DRAFT_V8';
 
     const app = {
       state: {
@@ -167,9 +169,13 @@
       studentSessionVerified: null,
       _decodedQrExam: null,
       _decodedQrRoster: null,
+      _qrRosterLocked: false,
+      _lastShuffledVariants: [],
       _aiGenContext: {
         mode: 'matrix',
         matrixText: '',
+        materialText: '',
+        sampleExamText: '',
         matrixFileName: '',
         generatedQuestions: [],
         matrixAuditSummary: null
@@ -208,10 +214,11 @@
           classes: [
             {
               id: 'CLS_12A1',
-              name: '12A1 - Chuyên Sử',
+              name: '12A1 - Chuyên Sử (Mẫu)',
               grade: 'Khối 12',
               schoolYear: '2026 - 2027',
               subjectTeacher: 'Cô Võ Thị Thúy (GV Bộ môn Lịch sử)',
+              isDemo: true,
               students: [
                 { id: 'HS_12A1_01', code: '261201', fullName: 'Trần Nguyễn Bảo Ngọc', gender: 'Nữ', dob: '2009-03-14' },
                 { id: 'HS_12A1_02', code: '261202', fullName: 'Lê Hoàng Minh Quân', gender: 'Nam', dob: '2009-07-22' },
@@ -221,25 +228,15 @@
             },
             {
               id: 'CLS_12A2',
-              name: '12A2 - Tự nhiên',
+              name: '12A2 - Tự nhiên (Mẫu)',
               grade: 'Khối 12',
               schoolYear: '2026 - 2027',
               subjectTeacher: 'Cô Võ Thị Thúy (GV Bộ môn Lịch sử)',
+              isDemo: true,
               students: [
                 { id: 'HS_12A2_01', code: '261221', fullName: 'Huỳnh Ngọc Phương Thảo', gender: 'Nữ', dob: '2009-05-19' },
                 { id: 'HS_12A2_02', code: '261222', fullName: 'Nguyễn Hữu Đức Anh', gender: 'Nam', dob: '2009-09-12' },
                 { id: 'HS_12A2_03', code: '261223', fullName: 'Bùi Thị Thanh Trúc', gender: 'Nữ', dob: '2009-12-08' }
-              ]
-            },
-            {
-              id: 'CLS_11B1',
-              name: '11B1 - Xã hội',
-              grade: 'Khối 11',
-              schoolYear: '2026 - 2027',
-              subjectTeacher: 'Thầy Nguyễn Minh Khoa (GV Bộ môn)',
-              students: [
-                { id: 'HS_11B1_01', code: '261101', fullName: 'Trương Gia Bảo', gender: 'Nam', dob: '2010-04-11' },
-                { id: 'HS_11B1_02', code: '261102', fullName: 'Võ Nguyễn Quỳnh Như', gender: 'Nữ', dob: '2010-08-25' }
               ]
             }
           ],
@@ -283,7 +280,7 @@
 
       loadState() {
         try {
-          const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('VTT_EDUPRO_2026_STATE_V5');
+          const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('VTT_EDUPRO_2026_STATE_V7') || localStorage.getItem('VTT_EDUPRO_2026_STATE_V6');
           if (saved) {
             const parsed = JSON.parse(saved);
             this.state = { ...this.getDefaultState(), ...parsed };
@@ -299,24 +296,16 @@
         }
 
         if (Array.isArray(this._decodedQrRoster) && this._decodedQrRoster.length > 0) {
-          this._decodedQrRoster.forEach(qrCls => {
-            const existingCls = this.state.classes.find(c => c.id === qrCls.id || c.name === qrCls.name);
-            if (existingCls) {
-              existingCls.name = qrCls.name;
-              if (Array.isArray(qrCls.students) && qrCls.students.length > 0) {
-                existingCls.students = qrCls.students;
-              }
-            } else {
-              this.state.classes.push({
-                id: qrCls.id,
-                name: qrCls.name,
-                grade: qrCls.grade || 'Khối 12',
-                schoolYear: '2026 - 2027',
-                subjectTeacher: qrCls.subjectTeacher || '',
-                students: qrCls.students || []
-              });
-            }
-          });
+          this._qrRosterLocked = true;
+          this.state.classes = this._decodedQrRoster.map(qrCls => ({
+            id: qrCls.id,
+            name: qrCls.name,
+            grade: qrCls.grade || 'Khối 12',
+            schoolYear: '2026 - 2027',
+            subjectTeacher: qrCls.subjectTeacher || '',
+            isDemo: false,
+            students: Array.isArray(qrCls.students) ? qrCls.students : []
+          }));
         }
 
         if (this._decodedQrExam) {
@@ -325,7 +314,11 @@
           if (existingIdx === -1) {
             this.state.exams.unshift(this._decodedQrExam);
           } else {
-            this.state.exams[existingIdx] = { ...this.state.exams[existingIdx], ...this._decodedQrExam, results: this.state.exams[existingIdx].results || [] };
+            this.state.exams[existingIdx] = {
+              ...this.state.exams[existingIdx],
+              ...this._decodedQrExam,
+              results: this.state.exams[existingIdx].results || []
+            };
           }
           if (!this.lockedExamId) this.lockedExamId = this._decodedQrExam.id;
         }
@@ -341,6 +334,7 @@
 
       saveState() {
         try {
+          if (this._qrRosterLocked) return;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
         } catch (e) {
           console.warn('LocalStorage save error:', e);
@@ -374,10 +368,24 @@
         };
       },
 
+      // =========================================================================
+      // 1. MÃ HÓA & GIẢI MÃ QR (LUÔN ƯU TIÊN NHÚNG LỚP THẬT & DANH SÁCH HS THẬT)
+      // =========================================================================
       encodeExamPayloadToBase64(exam, compactLevel = 0) {
         try {
           const targetClass = this.getClassById(exam.classId);
-          const sourceClasses = compactLevel >= 1 && targetClass ? [targetClass] : (this.state.classes || []);
+          const realClasses = (this.state.classes || []).filter(c => !c.isDemo);
+          const pool = realClasses.length > 0 ? realClasses : (this.state.classes || []);
+          let sourceClasses = [];
+
+          if (compactLevel >= 1 && targetClass) {
+            sourceClasses = [targetClass];
+          } else if (targetClass) {
+            sourceClasses = [targetClass, ...pool.filter(c => c.id !== targetClass.id)];
+          } else {
+            sourceClasses = pool;
+          }
+
           const compactClasses = sourceClasses.map(cls => ({
             id: cls.id,
             n: cls.name,
@@ -424,20 +432,76 @@
         }
       },
 
+      encodeRosterOnlyToBase64(exam) {
+        try {
+          const targetClass = this.getClassById(exam.classId);
+          const realClasses = (this.state.classes || []).filter(c => !c.isDemo);
+          const pool = targetClass
+            ? [targetClass, ...realClasses.filter(c => c.id !== targetClass.id)]
+            : (realClasses.length > 0 ? realClasses : (this.state.classes || []));
+          const rosterCompact = pool.map(cls => ({
+            id: cls.id,
+            n: cls.name,
+            g: cls.grade,
+            st: (cls.students || []).map(s => ({ id: s.id, c: s.code, fn: s.fullName }))
+          }));
+          const bytes = new TextEncoder().encode(JSON.stringify(rosterCompact));
+          let bin = '';
+          bytes.forEach(b => { bin += String.fromCharCode(b); });
+          return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        } catch (e) {
+          return '';
+        }
+      },
+
       buildSafeQrShareUrl(exam) {
         const baseUrl = window.location.href.split('?')[0];
-        const shortUrl = `${baseUrl}?mode=student&exam=${encodeURIComponent(exam.id)}`;
+        const rosterB64 = this.encodeRosterOnlyToBase64(exam);
+        const rosterQuery = rosterB64 ? `&roster=${rosterB64}` : '';
+        const shortUrlWithRoster = `${baseUrl}?mode=student&exam=${encodeURIComponent(exam.id)}&cls=${encodeURIComponent(exam.classId || '')}${rosterQuery}`;
+        const bareShortUrl = `${baseUrl}?mode=student&exam=${encodeURIComponent(exam.id)}&cls=${encodeURIComponent(exam.classId || '')}`;
+
         const fullPayload = this.encodeExamPayloadToBase64(exam, 0);
-        const fullUrl = fullPayload ? `${shortUrl}&data=${fullPayload}` : shortUrl;
-        if (fullUrl.length <= 2400) {
-          return { qrUrl: fullUrl, fullUrl, isCompactFallback: false };
+        const fullUrl = fullPayload ? `${bareShortUrl}&data=${fullPayload}` : shortUrlWithRoster;
+
+        if (fullUrl.length <= 2650) {
+          return { qrUrl: fullUrl, fullUrl, isCompactFallback: false, hasRosterInQr: true };
         }
         const classOnlyPayload = this.encodeExamPayloadToBase64(exam, 1);
-        const classOnlyUrl = classOnlyPayload ? `${shortUrl}&data=${classOnlyPayload}` : shortUrl;
-        if (classOnlyUrl.length <= 2400) {
-          return { qrUrl: classOnlyUrl, fullUrl, isCompactFallback: false };
+        const classOnlyUrl = classOnlyPayload ? `${bareShortUrl}&data=${classOnlyPayload}` : shortUrlWithRoster;
+        if (classOnlyUrl.length <= 2650) {
+          return { qrUrl: classOnlyUrl, fullUrl, isCompactFallback: false, hasRosterInQr: true };
         }
-        return { qrUrl: shortUrl, fullUrl, isCompactFallback: true };
+        if (shortUrlWithRoster.length <= 2650) {
+          return { qrUrl: shortUrlWithRoster, fullUrl, isCompactFallback: true, hasRosterInQr: true };
+        }
+        return { qrUrl: bareShortUrl, fullUrl, isCompactFallback: true, hasRosterInQr: false };
+      },
+
+      decodeRosterOnlyFromBase64(b64Url) {
+        try {
+          let b64 = String(b64Url || '').replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const arr = JSON.parse(new TextDecoder().decode(bytes));
+          if (!Array.isArray(arr)) return null;
+          return arr.map(rc => ({
+            id: rc.id,
+            name: rc.n,
+            grade: rc.g || 'Khối 12',
+            students: (rc.st || []).map(s => ({
+              id: s.id,
+              code: s.c || '',
+              fullName: s.fn || '',
+              gender: 'Nam',
+              dob: '2009-01-01'
+            }))
+          }));
+        } catch (e) {
+          return null;
+        }
       },
 
       decodeExamPayloadFromBase64(b64Url) {
@@ -450,7 +514,7 @@
           const compact = JSON.parse(new TextDecoder().decode(bytes));
           if (!compact || !compact.id) return null;
 
-          if (Array.isArray(compact.r)) {
+          if (Array.isArray(compact.r) && compact.r.length > 0) {
             this._decodedQrRoster = compact.r.map(rc => ({
               id: rc.id,
               name: rc.n,
@@ -507,10 +571,20 @@
           const hwId = params.get('hw');
           const modeParam = params.get('mode');
           const dataParam = params.get('data');
+          const rosterParam = params.get('roster');
+          const clsParam = params.get('cls');
+
           if (dataParam) {
             this._decodedQrExam = this.decodeExamPayloadFromBase64(dataParam);
           }
-          if (examId || hwId || modeParam === 'student' || this._decodedQrExam) {
+          if (rosterParam && (!this._decodedQrRoster || this._decodedQrRoster.length === 0)) {
+            this._decodedQrRoster = this.decodeRosterOnlyFromBase64(rosterParam);
+          }
+          if (clsParam) {
+            this.selectedClassId = clsParam;
+          }
+
+          if (examId || hwId || modeParam === 'student' || this._decodedQrExam || this._decodedQrRoster) {
             this.studentPortalLocked = true;
             this.state.role = 'student';
             this.state.activeStudentId = '';
@@ -649,7 +723,7 @@
           { id: 'dashboard', label: 'Tổng quan', icon: 'fa-chart-pie' },
           { id: 'classes', label: 'Quản lý Lớp & HS', icon: 'fa-users-rectangle' },
           { id: 'homework', label: 'Bài tập về nhà', icon: 'fa-book-open-reader' },
-          { id: 'exams', label: 'Thư viện Đề & AI', icon: 'fa-wand-magic-sparkles' },
+          { id: 'exams', label: 'Thư viện Đề, AI & TNMaker', icon: 'fa-wand-magic-sparkles' },
           { id: 'import_logs', label: 'Nhật ký lỗi', icon: 'fa-triangle-exclamation', badge: errCount }
         ];
         const studentNav = [
@@ -664,7 +738,7 @@
               <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-extrabold text-sm shadow-2xs">VTT</div>
               <div class="hidden sm:block">
                 <div class="text-sm font-extrabold text-slate-900 leading-tight">VTT EduPro 2026</div>
-                <div class="text-[10px] font-semibold text-blue-600">Quản lý Lớp & AI Khảo thí GDPT 2018</div>
+                <div class="text-[10px] font-semibold text-blue-600">AI Khảo thí & Đảo đề QR TNMaker</div>
               </div>
             </div>
 
@@ -748,16 +822,16 @@
           <div class="fade-in space-y-6">
             <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 rounded-3xl p-6 sm:p-8 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-5">
               <div class="space-y-2 max-w-2xl">
-                <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">Năm học 2026 - 2027 • Chuẩn CT GDPT 2018</span>
-                <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">Hệ thống Quản lý Lớp học & AI Khảo thí Thông minh</h1>
+                <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">Năm học 2026 - 2027 • Chuẩn CT GDPT 2018 & TNMaker</span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">Hệ thống Quản lý Lớp học, AI Khảo thí & Đảo Đề TNMaker</h1>
                 <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
-                  Sinh đề thi khớp 100% từng câu trong Ma trận đặc tả, cài đặt khung giờ mở/đóng đề thi, quản lý thư viện đề (lọc, xóa lẻ hoặc xóa hàng loạt) và xuất mã QR tự động tối ưu dung lượng cho học sinh quét ngay.
+                  Tạo đề từ Ma trận đặc tả, từ Tài liệu giáo viên nạp vào hoặc từ Đề mẫu chuẩn 3 phần; nhập câu hỏi thủ công thêm nhanh từng phần tuỳ ý; đảo nhiều mã đề và tải trọn bộ đề đảo (Word .doc, HTML/PDF in ấn, Excel đáp án & gói ZIP) kèm mã QR TNMaker.
                 </p>
               </div>
               <div class="flex flex-wrap gap-2.5 shrink-0">
                 <button onclick="app.navigate('exams'); app.openSmartAiExamGeneratorModal('matrix');"
                   class="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-900 font-extrabold text-xs sm:text-sm hover:bg-amber-300 shadow-sm cursor-pointer">
-                  <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> AI Sinh Đề Từ Ma Trận
+                  <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> AI Sinh Đề (Ma trận / Tài liệu / Đề mẫu)
                 </button>
                 <button onclick="app.navigate('exams'); app.openCreateExamModal();"
                   class="px-4 py-2.5 rounded-xl bg-white text-indigo-800 font-extrabold text-xs sm:text-sm hover:bg-blue-50 shadow-sm cursor-pointer">
@@ -786,18 +860,28 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="text-base font-extrabold text-slate-900"><i class="fa-solid fa-layer-group text-blue-600 mr-1.5"></i> Danh sách các lớp giảng dạy</h2>
-                <button onclick="app.openCreateClassModal()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 cursor-pointer">
-                  <i class="fa-solid fa-plus mr-1"></i> Thêm lớp mới
-                </button>
+                <div class="flex gap-2">
+                  ${this.state.classes.some(c => c.isDemo) ? `
+                    <button onclick="app.purgeDemoClasses()" class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-100 cursor-pointer">
+                      <i class="fa-solid fa-broom mr-1"></i> Xóa lớp mẫu
+                    </button>
+                  ` : ''}
+                  <button onclick="app.openCreateClassModal()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 cursor-pointer">
+                    <i class="fa-solid fa-plus mr-1"></i> Thêm lớp thật
+                  </button>
+                </div>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                 ${this.state.classes.map(cls => `
                   <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-blue-400 flex items-center justify-between gap-2">
                     <div onclick="app.selectedClassId='${cls.id}'; app.navigate('classes');" class="cursor-pointer flex-1 min-w-0">
-                      <p class="font-bold text-sm text-slate-900 truncate">${this.escapeHtml(cls.name)}</p>
-                      <p class="text-xs text-slate-500 truncate">${this.escapeHtml(cls.grade)} • GV bộ môn: ${this.escapeHtml(cls.subjectTeacher || 'Chưa cập nhật')}</p>
+                      <div class="flex items-center gap-1.5">
+                        <p class="font-bold text-sm text-slate-900 truncate">${this.escapeHtml(cls.name)}</p>
+                        ${cls.isDemo ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Mẫu</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Lớp thật</span>'}
+                      </div>
+                      <p class="text-xs text-slate-500 truncate">${this.escapeHtml(cls.grade)} • GV: ${this.escapeHtml(cls.subjectTeacher || 'Chưa cập nhật')}</p>
                     </div>
                     <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold text-xs shrink-0">${cls.students.length} HS</span>
                   </div>
@@ -808,18 +892,36 @@
         `;
       },
 
+      purgeDemoClasses() {
+        const demos = this.state.classes.filter(c => c.isDemo);
+        if (demos.length === 0) return;
+        if (!confirm(`Xác nhận xóa ${demos.length} lớp mẫu để chỉ giữ lại các lớp thật của giáo viên?`)) return;
+        this.state.classes = this.state.classes.filter(c => !c.isDemo);
+        if (this.state.classes.length > 0) this.selectedClassId = this.state.classes[0].id;
+        this.saveState();
+        this.renderMain();
+        this.toast('Đã xóa các lớp mẫu!', 'info');
+      },
+
       viewTeacherClasses() {
         const activeCls = this.getClassById(this.selectedClassId) || this.state.classes[0] || null;
         return `
           <div class="fade-in space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Quản lý Lớp học & Danh sách Học sinh</h1>
-                <p class="text-sm text-slate-500">Danh sách lớp và học sinh lập tại đây sẽ tự động hiển thị trên menu trổ xuống khi học sinh đăng nhập làm bài.</p>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Quản lý Lớp học & Danh sách Học sinh Thật</h1>
+                <p class="text-sm text-slate-500">Danh sách lớp thật và học sinh thật tại đây được đóng gói trực tiếp vào mã QR để học sinh quét là hiện đúng lớp và tên của mình.</p>
               </div>
-              <button onclick="app.openCreateClassModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 shadow-sm cursor-pointer self-start">
-                <i class="fa-solid fa-plus mr-1.5"></i> Thêm lớp học mới
-              </button>
+              <div class="flex flex-wrap gap-2">
+                ${this.state.classes.some(c => c.isDemo) ? `
+                  <button onclick="app.purgeDemoClasses()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs sm:text-sm hover:bg-rose-100 cursor-pointer">
+                    <i class="fa-solid fa-broom mr-1"></i> Xóa lớp mẫu
+                  </button>
+                ` : ''}
+                <button onclick="app.openCreateClassModal()" class="px-4 py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 shadow-sm cursor-pointer">
+                  <i class="fa-solid fa-plus mr-1.5"></i> Thêm lớp học mới
+                </button>
+              </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -842,7 +944,11 @@
               <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
                   <div>
-                    <h2 class="text-lg font-extrabold text-slate-900">${this.escapeHtml(activeCls.name)} <span class="ml-2 px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-xs">${this.escapeHtml(activeCls.grade)}</span></h2>
+                    <h2 class="text-lg font-extrabold text-slate-900">
+                      ${this.escapeHtml(activeCls.name)}
+                      <span class="ml-2 px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-xs">${this.escapeHtml(activeCls.grade)}</span>
+                      ${activeCls.isDemo ? '<span class="ml-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-bold">Dữ liệu mẫu</span>' : '<span class="ml-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">Lớp thật</span>'}
+                    </h2>
                     <p class="text-xs text-slate-500 mt-1">Năm học: <strong>${this.escapeHtml(activeCls.schoolYear)}</strong> • Giáo viên bộ môn: <strong>${this.escapeHtml(activeCls.subjectTeacher || 'Chưa phân công')}</strong> • Sĩ số: <strong>${activeCls.students.length}</strong> học sinh</p>
                   </div>
                   <div class="flex flex-wrap gap-2">
@@ -904,13 +1010,13 @@
         this.openModal(`
           <div class="p-6 max-w-lg mx-auto">
             <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
-              <h3 class="text-lg font-extrabold text-slate-900">Tạo lớp học mới</h3>
+              <h3 class="text-lg font-extrabold text-slate-900">Tạo lớp học thật mới</h3>
               <button onclick="app.closeModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <form onsubmit="app.handleCreateClass(event)" class="space-y-4">
               <div>
                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tên lớp *</label>
-                <input type="text" id="cls-name" required placeholder="VD: 12A3 - Chuyên Sử" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <input type="text" id="cls-name" required placeholder="VD: 12/1 hoặc 12A3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -928,7 +1034,7 @@
               </div>
               <div>
                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Giáo viên bộ môn</label>
-                <input type="text" id="cls-subject-teacher" placeholder="VD: Cô Võ Thị Thúy (GV Bộ môn Lịch sử)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <input type="text" id="cls-subject-teacher" placeholder="VD: Cô Võ Thị Thúy" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
               <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
                 <button type="button" onclick="app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm cursor-pointer">Hủy</button>
@@ -946,13 +1052,13 @@
         const schoolYear = document.getElementById('cls-year').value.trim() || '2026 - 2027';
         const subjectTeacher = document.getElementById('cls-subject-teacher').value.trim();
         if (!name) return;
-        const newCls = { id: 'CLS_' + Date.now(), name, grade, schoolYear, subjectTeacher, students: [] };
+        const newCls = { id: 'CLS_' + Date.now(), name, grade, schoolYear, subjectTeacher, isDemo: false, students: [] };
         this.state.classes.push(newCls);
         this.selectedClassId = newCls.id;
         this.saveState();
         this.closeModal();
         this.renderMain();
-        this.toast(`Đã tạo lớp ${name}!`, 'success');
+        this.toast(`Đã tạo lớp thật ${name}!`, 'success');
       },
 
       openAddSingleStudentModal(classId) {
@@ -966,8 +1072,8 @@
             </div>
             <form onsubmit="app.handleAddSingleStudent(event, '${cls.id}')" class="space-y-3.5">
               <div>
-                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mã học sinh *</label>
-                <input type="text" id="st-code" required value="26${1200 + cls.students.length + 1}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold" />
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mã học sinh / SBD *</label>
+                <input type="text" id="st-code" required value="${String(cls.students.length + 1).padStart(2, '0')}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold" />
               </div>
               <div>
                 <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Họ và tên học sinh *</label>
@@ -1001,6 +1107,7 @@
         const gender = document.getElementById('st-gender').value;
         const dob = document.getElementById('st-dob').value || '2009-01-01';
         if (!code || !fullName) return;
+        cls.isDemo = false;
         cls.students.push({ id: 'HS_' + Date.now(), code, fullName, gender, dob });
         this.saveState();
         this.closeModal();
@@ -1017,13 +1124,17 @@
               <h3 class="text-lg font-extrabold text-slate-900">Nhập danh sách lớp ${this.escapeHtml(cls.name)}</h3>
               <button onclick="app.closeModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
-            <div class="mb-3 flex flex-wrap gap-2">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
               <label class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs cursor-pointer">
                 <i class="fa-solid fa-file-arrow-up mr-1"></i> Chọn tệp Excel / Word / PDF / CSV
                 <input type="file" accept=".xlsx,.xls,.csv,.txt,.docx,.pdf" class="hidden" onchange="app.handleStudentFileUpload(event)" />
               </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="bulk-replace-existing" checked class="w-4 h-4 rounded text-blue-600" />
+                <span>Thay thế danh sách cũ trong lớp này</span>
+              </label>
             </div>
-            <textarea id="bulk-students-textarea" rows="8" placeholder="261208, Phan Anh Tuấn, Nam, 18/02/2009&#10;261209, Lê Ngọc Bảo Châu, Nữ, 30/09/2009" class="w-full p-3.5 rounded-xl border border-slate-300 text-xs font-mono"></textarea>
+            <textarea id="bulk-students-textarea" rows="8" placeholder="01, Phan Anh Tuấn, Nam, 18/02/2009&#10;02, Lê Ngọc Bảo Châu, Nữ, 30/09/2009" class="w-full p-3.5 rounded-xl border border-slate-300 text-xs font-mono"></textarea>
             <div class="flex justify-end gap-2 pt-4 border-t border-slate-100 mt-4">
               <button type="button" onclick="app.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm cursor-pointer">Hủy</button>
               <button type="button" onclick="app.processBulkImportStudents('${cls.id}')" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-bold text-sm cursor-pointer">Nhập vào lớp</button>
@@ -1044,12 +1155,15 @@
         const cls = this.getClassById(classId);
         if (!cls) return;
         const raw = document.getElementById('bulk-students-textarea').value.trim();
+        const replaceExisting = document.getElementById('bulk-replace-existing')?.checked;
         if (!raw) return;
+        if (replaceExisting) cls.students = [];
+        cls.isDemo = false;
         let added = 0;
         raw.split(/\r?\n/).forEach((line, idx) => {
           const parts = line.split(/[|,\t;]/).map(s => s.trim()).filter(Boolean);
-          if (parts.length === 0 || (idx === 0 && /^(stt|mã|code)/i.test(parts[0]))) return;
-          const code = parts.length >= 2 ? parts[0] : ('HS' + (cls.students.length + added + 101));
+          if (parts.length === 0 || (idx === 0 && /^(stt|mã|code|họ)/i.test(parts[0]))) return;
+          const code = parts.length >= 2 ? parts[0] : String(cls.students.length + added + 1).padStart(2, '0');
           const fullName = parts.length >= 2 ? parts[1] : parts[0];
           const gender = parts[2] && /nữ/i.test(parts[2]) ? 'Nữ' : 'Nam';
           if (fullName && fullName.length >= 2) {
@@ -1060,7 +1174,7 @@
         this.saveState();
         this.closeModal();
         this.renderMain();
-        this.toast(`Đã nhập ${added} học sinh vào lớp ${cls.name}!`, 'success');
+        this.toast(`Đã nhập ${added} học sinh thật vào lớp ${cls.name}!`, 'success');
       },
 
       removeStudent(classId, studentId) {
@@ -1072,7 +1186,7 @@
       },
 
       // =========================================================================
-      // 2. AI SUY LUẬN SINH ĐỀ TỪ MA TRẬN — BẢO TOÀN 100% SỐ CÂU TỪNG HÀNG MA TRẬN
+      // 2. AI TẠO ĐỀ TỪ 3 NGUỒN (MA TRẬN / TÀI LIỆU / ĐỀ MẪU)
       // =========================================================================
       openSmartAiExamGeneratorModal(initialMode = 'matrix') {
         this._aiGenContext.mode = initialMode;
@@ -1082,34 +1196,35 @@
           <div class="p-4 sm:p-6 max-h-[94vh] flex flex-col">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3 shrink-0">
               <div>
-                <span class="text-[11px] font-bold uppercase text-indigo-600">AI Khảo thí Chuẩn Bộ GD&ĐT • Bảo toàn 100% Ma trận</span>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">AI Suy luận Sinh đề từ File Ma trận đặc tả</h3>
+                <span class="text-[11px] font-bold uppercase text-indigo-600">AI Khảo thí Chuẩn Bộ GD&ĐT • Đa nguồn & Đầy đủ 3 định dạng</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">AI Sinh Đề Từ Ma Trận, Tài Liệu Giảng Dạy & Đề Mẫu</h3>
               </div>
               <button onclick="app.closeModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
-            <div class="overflow-y-auto pr-1 space-y-4 flex-1">
-              <div class="bg-indigo-50/90 border border-indigo-200 rounded-2xl p-3.5 text-xs text-indigo-950 space-y-1.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="font-extrabold text-indigo-900"><i class="fa-solid fa-shield-check mr-1 text-indigo-600"></i> Cam kết đối soát Ma trận: AI sinh đủ 100% từng câu trong bảng ma trận, tuyệt đối không tự ý cắt xén.</span>
-                  <div class="flex flex-wrap gap-1.5">
-                    <button type="button" onclick="app.fillSampleMatrixText()" class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-bold hover:bg-amber-200 cursor-pointer">
-                      Nạp ma trận mẫu (20 câu)
-                    </button>
-                    <label class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold hover:bg-indigo-700 cursor-pointer">
-                      <i class="fa-solid fa-upload mr-1"></i> Tải File Ma trận (.docx/.xlsx/.pdf/.csv)
-                      <input type="file" accept=".docx,.xlsx,.xls,.pdf,.csv,.txt" class="hidden" onchange="app.handleAiMatrixFileUpload(event)" />
-                    </label>
-                  </div>
-                </div>
-              </div>
+            <div class="flex flex-wrap gap-2 mb-3 shrink-0">
+              <button type="button" onclick="app.switchAiGenMode('matrix')" id="tab-aigen-matrix"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${initialMode === 'matrix' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">
+                <i class="fa-solid fa-table-cells mr-1"></i> 1. Từ Ma trận đặc tả
+              </button>
+              <button type="button" onclick="app.switchAiGenMode('material')" id="tab-aigen-material"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${initialMode === 'material' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">
+                <i class="fa-solid fa-book-open mr-1"></i> 2. Từ Tài liệu giáo viên nạp vào
+              </button>
+              <button type="button" onclick="app.switchAiGenMode('sample')" id="tab-aigen-sample"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${initialMode === 'sample' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">
+                <i class="fa-solid fa-file-lines mr-1"></i> 3. Làm đề từ Đề mẫu (Đủ 3 phần & mọi định dạng)
+              </button>
+            </div>
 
+            <div class="overflow-y-auto pr-1 space-y-4 flex-1">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
                   <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Môn học</label>
                   <select id="matrix-subject" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
                     <option value="Lịch sử">Lịch sử (CT GDPT 2018)</option>
                     <option value="Toán học">Toán học (CT GDPT 2018)</option>
+                    <option value="Tổng hợp">Môn học khác (Trích xuất trực tiếp từ tài liệu/đề mẫu)</option>
                   </select>
                 </div>
                 <div>
@@ -1126,24 +1241,95 @@
                 </div>
               </div>
 
-              <textarea id="ai-matrix-raw-text" rows="7"
-                placeholder="Dán nội dung ma trận đặc tả hoặc tải file Word/Excel/PDF ma trận tại đây..."
-                class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">${this.escapeHtml(this._aiGenContext.matrixText || '')}</textarea>
+              <!-- PANEL 1: MA TRẬN -->
+              <div id="panel-aigen-matrix" class="${initialMode === 'matrix' ? '' : 'hidden'} space-y-3">
+                <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-xs flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold text-indigo-950">Nạp file Ma trận đặc tả (.docx/.xlsx/.pdf/.csv) — AI sinh đủ 100% số câu từng hàng ma trận.</span>
+                  <div class="flex gap-1.5">
+                    <button type="button" onclick="app.fillSampleMatrixText()" class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-bold cursor-pointer">Nạp ma trận mẫu</button>
+                    <label class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold cursor-pointer">
+                      <i class="fa-solid fa-upload mr-1"></i> Tải File Ma trận
+                      <input type="file" accept=".docx,.xlsx,.xls,.pdf,.csv,.txt" class="hidden" onchange="app.handleAiSourceFileUpload(event, 'matrix')" />
+                    </label>
+                  </div>
+                </div>
+                <textarea id="ai-matrix-raw-text" rows="6" placeholder="Dán hoặc tải file ma trận đặc tả..." class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono">${this.escapeHtml(this._aiGenContext.matrixText || '')}</textarea>
+              </div>
+
+              <!-- PANEL 2: TÀI LIỆU GIÁO VIÊN NẠP VÀO -->
+              <div id="panel-aigen-material" class="${initialMode === 'material' ? '' : 'hidden'} space-y-3">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-extrabold text-emerald-950"><i class="fa-solid fa-file-word mr-1 text-emerald-600"></i> Nạp bài giảng, đề cương, tư liệu lịch sử/khoa học (.docx/.pdf/.txt/.xlsx)</span>
+                    <div class="flex gap-1.5">
+                      <button type="button" onclick="app.fillSampleTeachingMaterial()" class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-bold cursor-pointer">Nạp tài liệu mẫu</button>
+                      <label class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold cursor-pointer">
+                        <i class="fa-solid fa-upload mr-1"></i> Tải Tài liệu giảng dạy
+                        <input type="file" accept=".docx,.xlsx,.xls,.pdf,.csv,.txt" class="hidden" onchange="app.handleAiSourceFileUpload(event, 'material')" />
+                      </label>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2 pt-1">
+                    <div>
+                      <label class="block text-[10px] font-bold uppercase text-emerald-900">Số câu Phần I (A,B,C,D)</label>
+                      <input type="number" id="mat-count-mcq" value="8" min="0" max="40" class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white font-bold text-xs" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-bold uppercase text-emerald-900">Số câu Phần II (Đúng/Sai)</label>
+                      <input type="number" id="mat-count-tf" value="4" min="0" max="15" class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white font-bold text-xs" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-bold uppercase text-emerald-900">Số câu Phần III (TL ngắn)</label>
+                      <input type="number" id="mat-count-sa" value="4" min="0" max="15" class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white font-bold text-xs" />
+                    </div>
+                  </div>
+                </div>
+                <textarea id="ai-material-raw-text" rows="6" placeholder="Dán nội dung giáo án, đề cương ôn tập, đoạn tư liệu hoặc tải file Word/PDF tại đây..." class="w-full p-3 rounded-xl border border-slate-300 text-xs">${this.escapeHtml(this._aiGenContext.materialText || '')}</textarea>
+              </div>
+
+              <!-- PANEL 3: ĐỀ MẪU CỦA GIÁO VIÊN -->
+              <div id="panel-aigen-sample" class="${initialMode === 'sample' ? '' : 'hidden'} space-y-3">
+                <div class="bg-purple-50 border border-purple-200 rounded-2xl p-3 text-xs space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-extrabold text-purple-950"><i class="fa-solid fa-wand-sparkles mr-1 text-purple-600"></i> Nhận diện & Bóc tách toàn bộ đề mẫu (Phần I A/B/C/D, Phần II a/b/c/d Đúng/Sai, Phần III Trả lời ngắn, gạch chân/dấu * đáp án)</span>
+                    <div class="flex gap-1.5">
+                      <button type="button" onclick="app.fillSampleExamTemplateText()" class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-bold cursor-pointer">Nạp đề mẫu chuẩn 3 phần</button>
+                      <label class="px-3 py-1 rounded-lg bg-purple-600 text-white font-bold cursor-pointer">
+                        <i class="fa-solid fa-upload mr-1"></i> Tải File Đề mẫu (.docx/.pdf/.txt/.xlsx)
+                        <input type="file" accept=".docx,.xlsx,.xls,.pdf,.csv,.txt" class="hidden" onchange="app.handleAiSourceFileUpload(event, 'sample')" />
+                      </label>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-4 pt-1 text-purple-950 font-semibold">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="radio" name="sample-action-mode" value="clone_exact" checked class="text-purple-600" />
+                      <span>Giữ nguyên toàn bộ câu hỏi & đáp án từ đề mẫu để giao thi / đảo đề</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="radio" name="sample-action-mode" value="generate_similar" class="text-purple-600" />
+                      <span>Tạo đề tương đương (giữ nguyên cấu trúc số câu từng phần & mức độ đề mẫu)</span>
+                    </label>
+                  </div>
+                </div>
+                <textarea id="ai-sample-raw-text" rows="7" placeholder="Dán đề thi mẫu (hỗ trợ mọi định dạng: Câu 1... A. B. C. D. Đáp án: A hoặc *A. ; Phần II Câu 1... a) b) c) d) Đáp án: Đ-S-Đ-Đ; Phần III Câu 1... Đáp án: 1945)..." class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono">${this.escapeHtml(this._aiGenContext.sampleExamText || '')}</textarea>
+              </div>
 
               <div class="flex justify-center">
                 <button type="button" onclick="app.executeSmartAiExamGeneration()"
                   class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-extrabold text-sm hover:opacity-95 shadow-md cursor-pointer">
-                  <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> AI Suy luận & Sinh Đủ 100% Câu Hỏi Ma Trận
+                  <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Phân Tích & Tạo Đề Chuẩn Cấu Trúc
                 </button>
               </div>
 
               <div id="aigen-preview-wrapper" class="hidden space-y-3 pt-3 border-t border-slate-200">
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 p-3 rounded-2xl">
                   <span id="aigen-preview-summary" class="text-xs font-extrabold text-emerald-800"></span>
-                  <button type="button" onclick="app.transferAiGeneratedToExamBuilder()"
-                    class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 cursor-pointer">
-                    <i class="fa-solid fa-arrow-right mr-1.5"></i> Đưa vào Cài Khung Giờ, Giao Lớp & Xuất Bản
-                  </button>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="app.transferAiGeneratedToExamBuilder()"
+                      class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 cursor-pointer">
+                      <i class="fa-solid fa-arrow-right mr-1.5"></i> Đưa vào Giao Đề & Xuất QR
+                    </button>
+                  </div>
                 </div>
                 <div id="aigen-audit-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"></div>
                 <div id="aigen-preview-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
@@ -1151,6 +1337,37 @@
             </div>
           </div>
         `);
+      },
+
+      switchAiGenMode(mode) {
+        this._aiGenContext.mode = mode;
+        ['matrix', 'material', 'sample'].forEach(m => {
+          const btn = document.getElementById('tab-aigen-' + m);
+          const pnl = document.getElementById('panel-aigen-' + m);
+          if (btn) btn.className = `px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${m === mode ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}`;
+          if (pnl) pnl.classList.toggle('hidden', m !== mode);
+        });
+      },
+
+      async handleAiSourceFileUpload(event, targetMode) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const txt = await this.extractAnyUploadedFileText(file);
+        this._aiGenContext.matrixFileName = file.name;
+        if (targetMode === 'matrix') {
+          this._aiGenContext.matrixText = txt;
+          const el = document.getElementById('ai-matrix-raw-text');
+          if (el) el.value = txt;
+        } else if (targetMode === 'material') {
+          this._aiGenContext.materialText = txt;
+          const el = document.getElementById('ai-material-raw-text');
+          if (el) el.value = txt;
+        } else {
+          this._aiGenContext.sampleExamText = txt;
+          const el = document.getElementById('ai-sample-raw-text');
+          if (el) el.value = txt;
+        }
+        this.toast(`Đã đọc toàn bộ nội dung từ tệp "${file.name}"!`, 'success');
       },
 
       fillSampleMatrixText() {
@@ -1162,18 +1379,415 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
         const el = document.getElementById('ai-matrix-raw-text');
         if (el) el.value = sampleMatrix;
         this._aiGenContext.matrixText = sampleMatrix;
-        this.toast('Đã nạp ma trận mẫu gồm 20 câu hỏi (12 Phần I + 4 Phần II + 4 Phần III)!', 'info');
+        this.toast('Đã nạp ma trận mẫu gồm 20 câu hỏi!', 'info');
       },
 
-      async handleAiMatrixFileUpload(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const txt = await this.extractAnyUploadedFileText(file);
-        this._aiGenContext.matrixText = txt;
-        this._aiGenContext.matrixFileName = file.name;
-        const el = document.getElementById('ai-matrix-raw-text');
-        if (el) el.value = txt;
-        this.toast(`Đã trích xuất toàn bộ nội dung ma trận từ "${file.name}"!`, 'success');
+      fillSampleTeachingMaterial() {
+        const sampleMat = `CHUYÊN ĐỀ: VIỆT NAM VÀ TỔ CHỨC ASEAN TỪ NĂM 1995 ĐẾN NAY
+Ngày 28/7/1995, Việt Nam chính thức gia nhập Hiệp hội các quốc gia Đông Nam Á (ASEAN) và trở thành thành viên thứ 7 của tổ chức này. Sự kiện này mở ra quá trình hòa giải, hòa nhập và phát triển của khu vực Đông Nam Á.
+Năm 1998, Việt Nam tổ chức thành công Hội nghị cấp cao ASEAN lần thứ 6 tại Hà Nội, thông qua Chương trình hành động Hà Nội.
+Ngày 31/12/2015, Cộng đồng ASEAN chính thức được thành lập với 3 trụ cột chính: Cộng đồng Chính trị - An ninh (APSC), Cộng đồng Kinh tế (AEC) và Cộng đồng Văn hóa - Xã hội (ASCC).
+Năm 2020, trong bối cảnh đại dịch Covid-19 diễn biến phức tạp, Việt Nam đảm nhiệm thành công vai trò Chủ tịch ASEAN với chủ đề "Gắn kết và Chủ động thích ứng".
+Đến nay, ASEAN đã phát triển thành một khu vực năng động với 10 quốc gia thành viên chính thức và đang hoàn tất thủ tục kết nạp Ti-mo Lét-xtê.`;
+        const el = document.getElementById('ai-material-raw-text');
+        if (el) el.value = sampleMat;
+        this._aiGenContext.materialText = sampleMat;
+        this.toast('Đã nạp tài liệu giảng dạy mẫu!', 'info');
+      },
+
+      fillSampleExamTemplateText() {
+        const sampleExam = `PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.
+Câu 1. Hội nghị I-an-ta (tháng 2/1945) được tổ chức tại quốc gia nào sau đây?
+*A. Liên Xô.
+B. Anh.
+C. Mĩ.
+D. Pháp.
+
+Câu 2. Tổ chức ASEAN được thành lập vào năm 1967 tại địa điểm nào?
+A. Gia-các-ta.
+B. Ma-ni-la.
+*C. Băng Cốc.
+D. Xin-ga-po.
+
+Câu 3. Đường lối đổi mới toàn diện đất nước ở Việt Nam được đề ra tại Đại hội đại biểu toàn quốc lần thứ mấy của Đảng?
+A. Đại hội IV.
+B. Đại hội V.
+*C. Đại hội VI.
+D. Đại hội VII.
+
+Câu 4. Chiến dịch nào đã kết thúc thắng lợi cuộc kháng chiến chống thực dân Pháp (1945 - 1954) của nhân dân Việt Nam?
+A. Chiến dịch Việt Bắc thu - đông 1947.
+B. Chiến dịch Biên giới thu - đông 1950.
+*C. Chiến dịch Điện Biên Phủ năm 1954.
+D. Chiến dịch Hồ Chí Minh năm 1975.
+
+PHẦN II. Câu trắc nghiệm đúng sai.
+Câu 1. Đọc đoạn tư liệu sau đây về công cuộc Đổi mới ở Việt Nam: "Đổi mới không phải là thay đổi mục tiêu của chủ nghĩa xã hội, mà làm cho mục tiêu ấy được thực hiện có hiệu quả bằng những quan niệm đúng đắn về chủ nghĩa xã hội, những hình thức, bước đi và biện pháp thích hợp."
+a) Đổi mới ở Việt Nam là quá trình thay đổi hoàn toàn mục tiêu xây dựng chủ nghĩa xã hội.
+b) Trọng tâm của công cuộc Đổi mới từ năm 1986 là đổi mới về kinh tế.
+c) Đổi mới kinh tế phải gắn liền với từng bước đổi mới về chính trị một cách vững chắc.
+d) Thành tựu của công cuộc Đổi mới đã đưa Việt Nam ra khỏi tình trạng kém phát triển.
+Đáp án: S-Đ-Đ-Đ
+
+PHẦN III. Câu trắc nghiệm trả lời ngắn.
+Câu 1. Việt Nam chính thức gia nhập Tổ chức Thương mại Thế giới (WTO) vào năm nào?
+Đáp án: 2007
+
+Câu 2. Cuộc kháng chiến chống Mĩ, cứu nước của nhân dân Việt Nam kết thúc thắng lợi vào năm nào?
+Đáp án: 1975`;
+        const el = document.getElementById('ai-sample-raw-text');
+        if (el) el.value = sampleExam;
+        this._aiGenContext.sampleExamText = sampleExam;
+        this.toast('Đã nạp đề mẫu chuẩn cấu trúc 3 phần!', 'info');
+      },
+
+      parseTeacherSampleExam(rawText) {
+        const text = rawText.replace(/\r\n/g, '\n');
+        const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+
+        const trailingAnswerKey = {};
+        const keySectionIdx = lines.findIndex(l => /^(?:đáp\s*án|bảng\s*đáp\s*án|hướng\s*dẫn\s*chấm)\b/i.test(l) && l.length < 45);
+        const contentLines = keySectionIdx > 3 ? lines.slice(0, keySectionIdx) : lines;
+        if (keySectionIdx > 3) {
+          const keyBlob = lines.slice(keySectionIdx + 1).join(' ');
+          const pairs = keyBlob.matchAll(/(?:câu\s*)?(\d+)\s*[:\.\-\)]\s*([A-D]|[ĐS](?:\s*[\-\/,]\s*[ĐS]){3}|[0-9\.,\-]+)/gi);
+          for (const m of pairs) {
+            trailingAnswerKey[parseInt(m[1], 10)] = m[2].trim();
+          }
+        }
+
+        let currentSection = 'AUTO';
+        const questions = [];
+        let curQ = null;
+
+        const flushQuestion = () => {
+          if (!curQ || !curQ.text) return;
+          if (curQ.type === 'AUTO') {
+            if (curQ.statements.length >= 2) curQ.type = 'TF';
+            else if (curQ.options.length >= 2) curQ.type = 'MCQ';
+            else curQ.type = 'SA';
+          }
+
+          if (curQ.type === 'MCQ') {
+            while (curQ.options.length < 4) curQ.options.push(`Phương án ${String.fromCharCode(65 + curQ.options.length)}`);
+            if (curQ.correctIndex === null) {
+              const tk = trailingAnswerKey[curQ.qNum];
+              if (tk && /^[A-D]$/i.test(tk)) curQ.correctIndex = tk.toUpperCase().charCodeAt(0) - 65;
+              else curQ.correctIndex = 0;
+            }
+            questions.push({
+              type: 'MCQ',
+              level: 'Thông hiểu',
+              text: curQ.text,
+              options: curQ.options.slice(0, 4),
+              correctIndex: curQ.correctIndex,
+              points: 0.25,
+              explanation: 'Trích xuất từ đề mẫu giáo viên.'
+            });
+          } else if (curQ.type === 'TF') {
+            while (curQ.statements.length < 4) curQ.statements.push(`Mệnh đề ${String.fromCharCode(97 + curQ.statements.length)}`);
+            if (!curQ.tfAnswers) {
+              const tk = trailingAnswerKey[curQ.qNum];
+              if (tk) {
+                const chars = tk.toUpperCase().replace(/[^ĐS]/g, '').split('');
+                if (chars.length === 4) curQ.tfAnswers = chars.map(c => c === 'Đ');
+              }
+            }
+            questions.push({
+              type: 'TF',
+              level: 'Thông hiểu',
+              text: curQ.text,
+              statements: curQ.statements.slice(0, 4),
+              tfAnswers: curQ.tfAnswers || [true, false, true, false],
+              points: 1.0,
+              explanation: 'Trích xuất từ đề mẫu giáo viên.'
+            });
+          } else {
+            let saVal = curQ.shortAnswer || trailingAnswerKey[curQ.qNum] || '';
+            questions.push({
+              type: 'SA',
+              level: 'Vận dụng',
+              text: curQ.text,
+              shortAnswer: saVal,
+              points: 0.5,
+              explanation: 'Trích xuất từ đề mẫu giáo viên.'
+            });
+          }
+          curQ = null;
+        };
+
+        contentLines.forEach(line => {
+          if (/^phần\s*i(?![iv])\b/i.test(line)) { flushQuestion(); currentSection = 'MCQ'; return; }
+          if (/^phần\s*ii(?!i)\b/i.test(line)) { flushQuestion(); currentSection = 'TF'; return; }
+          if (/^phần\s*iii\b/i.test(line)) { flushQuestion(); currentSection = 'SA'; return; }
+
+          const qMatch = line.match(/^(?:câu|bài)\s*(\d+)\s*[:\.\-\)]\s*(.+)$/i);
+          if (qMatch) {
+            flushQuestion();
+            curQ = {
+              qNum: parseInt(qMatch[1], 10),
+              type: currentSection,
+              text: qMatch[2].trim(),
+              options: [],
+              correctIndex: null,
+              statements: [],
+              tfAnswers: null,
+              shortAnswer: ''
+            };
+            return;
+          }
+
+          if (!curQ) return;
+
+          const ansInline = line.match(/^(?:đáp\s*án|lời\s*giải|chọn)\s*[:\.\-]?\s*(.+)$/i);
+          if (ansInline) {
+            const val = ansInline[1].trim();
+            if (/^[A-D]$/i.test(val)) {
+              curQ.correctIndex = val.toUpperCase().charCodeAt(0) - 65;
+            } else if (/^[ĐS](?:\s*[\-\/,]\s*[ĐS]){3}$/i.test(val)) {
+              curQ.tfAnswers = val.toUpperCase().replace(/[^ĐS]/g, '').split('').map(c => c === 'Đ');
+            } else {
+              curQ.shortAnswer = val;
+            }
+            return;
+          }
+
+          if (/^\*?[A-D][\.\)]\s*/.test(line)) {
+            const inlineOpts = line.split(/(?=\*?[A-D][\.\)]\s*)/).map(s => s.trim()).filter(Boolean);
+            inlineOpts.forEach(optRaw => {
+              const m = optRaw.match(/^(\*?)([A-D])[\.\)]\s*(.+)$/);
+              if (m) {
+                const isStar = m[1] === '*';
+                const idx = m[2].charCodeAt(0) - 65;
+                curQ.options[idx] = m[3].trim();
+                if (isStar) curQ.correctIndex = idx;
+              }
+            });
+            return;
+          }
+
+          const tfMatch = line.match(/^(\*?)([a-d])[\)\.]\s*(.+)$/);
+          if (tfMatch && (curQ.type === 'TF' || curQ.type === 'AUTO')) {
+            const isStar = tfMatch[1] === '*';
+            const idx = tfMatch[2].charCodeAt(0) - 97;
+            curQ.statements[idx] = tfMatch[3].trim();
+            if (isStar) {
+              if (!curQ.tfAnswers) curQ.tfAnswers = [false, false, false, false];
+              curQ.tfAnswers[idx] = true;
+            }
+            return;
+          }
+
+          if (curQ.options.length === 0 && curQ.statements.length === 0) {
+            curQ.text += ' ' + line;
+          }
+        });
+
+        flushQuestion();
+        return questions;
+      },
+
+      generateQuestionsFromTeachingMaterial(materialText, countMcq, countTf, countSa) {
+        const cleanSentences = materialText
+          .replace(/\r\n/g, '\n')
+          .split(/(?<=[\.\!\?])\s+|\n+/)
+          .map(s => s.trim())
+          .filter(s => s.length >= 25 && s.length <= 360);
+
+        const pool = cleanSentences.length > 0 ? cleanSentences : [materialText.trim()];
+        const out = [];
+
+        for (let i = 0; i < countMcq; i++) {
+          const sent = pool[i % pool.length];
+          const yearMatch = sent.match(/\b(19\d{2}|20\d{2})\b/);
+          if (yearMatch) {
+            const y = parseInt(yearMatch[1], 10);
+            const stem = sent.replace(yearMatch[1], 'năm nào sau đây');
+            out.push({
+              type: 'MCQ',
+              level: i % 3 === 0 ? 'Nhận biết' : (i % 3 === 1 ? 'Thông hiểu' : 'Vận dụng'),
+              text: `Căn cứ vào tài liệu được cung cấp, ${stem.charAt(0).toLowerCase() + stem.slice(1)}`,
+              options: [
+                `Năm ${y}.`,
+                `Năm ${y - 3}.`,
+                `Năm ${y + 2}.`,
+                `Năm ${y - 7}.`
+              ],
+              correctIndex: 0,
+              points: 0.25,
+              explanation: `Thông tin trích từ tài liệu: "${sent}"`
+            });
+          } else {
+            const shortFact = sent.length > 130 ? sent.slice(0, 127) + '...' : sent;
+            out.push({
+              type: 'MCQ',
+              level: i % 3 === 0 ? 'Nhận biết' : 'Thông hiểu',
+              text: `Theo nội dung tài liệu học tập, nhận định nào sau đây là chính xác?`,
+              options: [
+                shortFact,
+                `Nội dung này hoàn toàn không được đề cập trong tiến trình phát triển của chuyên đề.`,
+                `Sự kiện trên diễn ra trước thế kỉ XIX và không để lại tác động thực tiễn nào.`,
+                `Các quốc gia và tổ chức liên quan đều phản đối chủ trương nêu trong tài liệu.`
+              ],
+              correctIndex: 0,
+              points: 0.25,
+              explanation: `Dẫn chứng trực tiếp trong tài liệu: "${sent}"`
+            });
+          }
+        }
+
+        for (let t = 0; t < countTf; t++) {
+          const excerpt = pool.slice((t * 2) % pool.length, ((t * 2) % pool.length) + 2).join(' ') || pool[0];
+          const s1 = pool[(t * 2) % pool.length] || excerpt;
+          const s2 = pool[(t * 2 + 1) % pool.length] || 'Tư liệu phản ánh bước phát triển quan trọng của chuyên đề.';
+          out.push({
+            type: 'TF',
+            level: 'Thông hiểu',
+            text: `Đọc đoạn tư liệu sau đây được trích từ tài liệu giảng dạy:\n"${excerpt}"\nXét tính đúng sai của các mệnh đề sau:`,
+            statements: [
+              s1,
+              s2,
+              `Thông tin trong đoạn tư liệu là cơ sở quan trọng để phân tích bản chất vấn đề nghiên cứu.`,
+              `Đoạn tư liệu khẳng định hoàn toàn không có sự hợp tác hay chuyển biến nào diễn ra.`
+            ],
+            tfAnswers: [true, true, true, false],
+            points: 1.0,
+            explanation: 'Các ý a, b, c phù hợp với nội dung tư liệu; ý d trái ngược với tư liệu.'
+          });
+        }
+
+        const numbersFound = [];
+        pool.forEach(s => {
+          const m = s.match(/\b(19\d{2}|20\d{2}|\d{1,3})\b/);
+          if (m) numbersFound.push({ num: m[1], sentence: s });
+        });
+
+        for (let s = 0; s < countSa; s++) {
+          if (numbersFound.length > 0) {
+            const picked = numbersFound[s % numbersFound.length];
+            const masked = picked.sentence.replace(picked.num, '......');
+            out.push({
+              type: 'SA',
+              level: 'Vận dụng',
+              text: `Điền số thích hợp vào chỗ trống căn cứ theo tài liệu: "${masked}" (Chỉ ghi số)`,
+              shortAnswer: picked.num,
+              points: 0.5,
+              explanation: `Con số chính xác trong tài liệu là ${picked.num}.`
+            });
+          } else {
+            out.push({
+              type: 'SA',
+              level: 'Vận dụng',
+              text: `Theo đoạn tư liệu trên, có bao nhiêu nội dung trọng tâm chính được trình bày? (Ghi số nguyên)`,
+              shortAnswer: '3',
+              points: 0.5,
+              explanation: 'Gồm 3 nội dung trọng tâm.'
+            });
+          }
+        }
+
+        return out;
+      },
+
+      executeSmartAiExamGeneration() {
+        const mode = this._aiGenContext.mode || 'matrix';
+        const subject = document.getElementById('matrix-subject')?.value || 'Lịch sử';
+        const grade = document.getElementById('matrix-grade')?.value || 'Lớp 12';
+        const scale = parseFloat(document.getElementById('matrix-total-scale')?.value || '10') || 10;
+
+        let generated = [];
+        this._aiGenContext.matrixAuditSummary = null;
+
+        if (mode === 'matrix') {
+          const rawMatrix = (document.getElementById('ai-matrix-raw-text')?.value || '').trim();
+          if (!rawMatrix) { this.toast('Vui lòng nạp hoặc dán nội dung ma trận!', 'warning'); return; }
+          generated = this.generateQuestionsFromMatrixText(rawMatrix, subject, grade, scale);
+          this._aiGenContext.suggestedTitle = `Đề kiểm tra ${subject} ${grade} — Khớp 100% Ma trận (${generated.length} câu)`;
+        } else if (mode === 'material') {
+          const rawMat = (document.getElementById('ai-material-raw-text')?.value || '').trim();
+          if (!rawMat) { this.toast('Vui lòng nạp file hoặc dán nội dung tài liệu giảng dạy!', 'warning'); return; }
+          const cMcq = parseInt(document.getElementById('mat-count-mcq')?.value || '8', 10) || 0;
+          const cTf = parseInt(document.getElementById('mat-count-tf')?.value || '4', 10) || 0;
+          const cSa = parseInt(document.getElementById('mat-count-sa')?.value || '4', 10) || 0;
+          generated = this.generateQuestionsFromTeachingMaterial(rawMat, cMcq, cTf, cSa);
+          this._aiGenContext.suggestedTitle = `Đề kiểm tra từ Tài liệu ${subject} ${grade} (${generated.length} câu)`;
+        } else {
+          const rawSample = (document.getElementById('ai-sample-raw-text')?.value || '').trim();
+          if (!rawSample) { this.toast('Vui lòng nạp file hoặc dán đề thi mẫu của giáo viên!', 'warning'); return; }
+          const parsedSample = this.parseTeacherSampleExam(rawSample);
+          if (parsedSample.length === 0) {
+            this.toast('Không nhận diện được câu hỏi trong đề mẫu. Hãy đảm bảo mỗi câu bắt đầu bằng "Câu 1."!', 'warning');
+            return;
+          }
+          const actionMode = document.querySelector('input[name="sample-action-mode"]:checked')?.value || 'clone_exact';
+          if (actionMode === 'clone_exact') {
+            generated = parsedSample;
+            this._aiGenContext.suggestedTitle = `Đề kiểm tra chuẩn Đề mẫu (${generated.length} câu)`;
+          } else {
+            const c1 = parsedSample.filter(q => q.type === 'MCQ').length;
+            const c2 = parsedSample.filter(q => q.type === 'TF').length;
+            const c3 = parsedSample.filter(q => q.type === 'SA').length;
+            const synthMatrix = `Chuyên đề tổng hợp bám sát đề mẫu | Phần I (MCQ): ${c1} câu | Phần II (Đúng/Sai): ${c2} câu | Phần III (Trả lời ngắn): ${c3} câu`;
+            generated = this.generateQuestionsFromMatrixText(synthMatrix, subject, grade, scale);
+            this._aiGenContext.suggestedTitle = `Đề phát triển tương đương Đề mẫu (${generated.length} câu)`;
+          }
+        }
+
+        if (!generated || generated.length === 0) {
+          this.toast('Chưa tạo được câu hỏi. Vui lòng kiểm tra dữ liệu đầu vào!', 'warning');
+          return;
+        }
+
+        const basePt = Math.floor((scale / generated.length) * 100) / 100;
+        let acc = 0;
+        generated.forEach((q, idx) => {
+          q.id = `Q_AI_${Date.now()}_${idx}`;
+          q.points = (idx === generated.length - 1) ? Math.round((scale - acc) * 100) / 100 : basePt;
+          if (idx < generated.length - 1) acc = Math.round((acc + basePt) * 100) / 100;
+        });
+
+        this._aiGenContext.generatedQuestions = generated;
+
+        const wrapper = document.getElementById('aigen-preview-wrapper');
+        const summary = document.getElementById('aigen-preview-summary');
+        const auditBox = document.getElementById('aigen-audit-box');
+        const list = document.getElementById('aigen-preview-list');
+
+        const c1 = generated.filter(q => q.type === 'MCQ').length;
+        const c2 = generated.filter(q => q.type === 'TF').length;
+        const c3 = generated.filter(q => q.type === 'SA').length;
+
+        wrapper.classList.remove('hidden');
+        summary.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Hoàn tất: Tổng ${generated.length} câu (Phần I: ${c1} • Phần II: ${c2} • Phần III: ${c3})`;
+
+        if (auditBox) {
+          if (Array.isArray(this._aiGenContext.matrixAuditSummary)) {
+            auditBox.innerHTML = `<div class="font-extrabold text-slate-700 mb-1">Bảng đối soát từng hàng ma trận:</div>` +
+              this._aiGenContext.matrixAuditSummary.map(r =>
+                `<div class="flex items-center justify-between text-[11px] py-0.5 border-b border-slate-200/60">
+                  <span class="font-semibold text-slate-800">${r.index}. ${this.escapeHtml(r.topic)}</span>
+                  <span class="font-mono font-bold text-indigo-700">PI: ${r.mcq} | PII: ${r.tf} | PIII: ${r.sa} → Đủ ${r.total} câu</span>
+                </div>`
+              ).join('');
+          } else {
+            auditBox.innerHTML = `<div class="font-bold text-slate-700">Cấu trúc đề xuất bản: ${c1} câu Trắc nghiệm 4 lựa chọn + ${c2} câu Đúng/Sai + ${c3} câu Trả lời ngắn (Tổng ${scale} điểm).</div>`;
+          }
+        }
+
+        list.innerHTML = generated.map((q, idx) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white text-xs space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-blue-700">Câu ${idx + 1} (${QUESTION_TYPES[q.type]?.shortLabel})</span>
+              <span class="font-bold text-emerald-700">${q.points}đ</span>
+            </div>
+            <p class="font-semibold text-slate-900 whitespace-pre-line">${this.escapeHtml(q.text)}</p>
+            ${q.type === 'MCQ' ? `<div class="text-[11px] text-slate-500">Đáp án đúng: <strong class="text-emerald-700">${String.fromCharCode(65 + (q.correctIndex || 0))}. ${this.escapeHtml(q.options[q.correctIndex || 0] || '')}</strong></div>` : ''}
+            ${q.type === 'TF' ? `<div class="text-[11px] text-slate-500">Đáp án Đ/S: <strong class="text-purple-700">${(q.tfAnswers || []).map(v => v ? 'Đ' : 'S').join(' - ')}</strong></div>` : ''}
+            ${q.type === 'SA' ? `<div class="text-[11px] text-slate-500">Đáp án ngắn: <strong class="text-amber-700">${this.escapeHtml(q.shortAnswer || '')}</strong></div>` : ''}
+          </div>
+        `).join('');
+
+        this.toast(`Đã tạo thành công ${generated.length} câu hỏi đầy đủ các định dạng!`, 'success');
       },
 
       generateQuestionsFromMatrixText(matrixText, subject, grade, scale) {
@@ -1238,11 +1852,9 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
 
             if (numericCols.length >= 3) {
               let nb = 0, th = 0, vd = 0, tf = 0, sa = 0;
-              if (numericCols.length >= 5) {
-                [nb, th, vd, tf, sa] = numericCols;
-              } else if (numericCols.length === 4) {
-                [nb, th, tf, sa] = numericCols;
-              } else {
+              if (numericCols.length >= 5) [nb, th, vd, tf, sa] = numericCols;
+              else if (numericCols.length === 4) [nb, th, tf, sa] = numericCols;
+              else {
                 const mcqAll = numericCols[0];
                 nb = Math.ceil(mcqAll / 2);
                 th = Math.floor(mcqAll / 2);
@@ -1257,15 +1869,10 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
           }
         });
 
-        const outMCQ = [];
-        const outTF = [];
-        const outSA = [];
-        const auditRows = [];
-
+        const outMCQ = [], outTF = [], outSA = [], auditRows = [];
         rowSpecs.forEach((spec, rIdx) => {
           const matchedTopic = this.matchCurriculumTopicForMatrixRow(spec.topicTitle, topics);
           let builtMcq = 0;
-
           [
             { level: 'Nhận biết', count: spec.mcqNB },
             { level: 'Thông hiểu', count: spec.mcqTH },
@@ -1278,21 +1885,12 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
           while (builtMcq < spec.mcqTotal) {
             outMCQ.push(this.buildStrictMatrixQuestionItem('MCQ', 'Thông hiểu', spec.topicTitle, matchedTopic, builtMcq++));
           }
-
-          for (let t = 0; t < spec.tfCount; t++) {
-            outTF.push(this.buildStrictMatrixQuestionItem('TF', 'Thông hiểu', spec.topicTitle, matchedTopic, t));
-          }
-
-          for (let s = 0; s < spec.saCount; s++) {
-            outSA.push(this.buildStrictMatrixQuestionItem('SA', 'Vận dụng', spec.topicTitle, matchedTopic, s));
-          }
+          for (let t = 0; t < spec.tfCount; t++) outTF.push(this.buildStrictMatrixQuestionItem('TF', 'Thông hiểu', spec.topicTitle, matchedTopic, t));
+          for (let s = 0; s < spec.saCount; s++) outSA.push(this.buildStrictMatrixQuestionItem('SA', 'Vận dụng', spec.topicTitle, matchedTopic, s));
 
           auditRows.push({
-            index: rIdx + 1,
-            topic: spec.topicTitle,
-            mcq: spec.mcqTotal,
-            tf: spec.tfCount,
-            sa: spec.saCount,
+            index: rIdx + 1, topic: spec.topicTitle,
+            mcq: spec.mcqTotal, tf: spec.tfCount, sa: spec.saCount,
             total: spec.mcqTotal + spec.tfCount + spec.saCount
           });
         });
@@ -1323,9 +1921,7 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
           if (candidates.length > 0) {
             const picked = JSON.parse(JSON.stringify(candidates[indexInRow % candidates.length]));
             picked.level = level;
-            if (indexInRow >= candidates.length) {
-              picked.text = `[${cleanTopic} • Mức ${level} - Câu ${indexInRow + 1}] ` + picked.text;
-            }
+            if (indexInRow >= candidates.length) picked.text = `[${cleanTopic} • Mức ${level} - Câu ${indexInRow + 1}] ` + picked.text;
             return picked;
           }
         }
@@ -1340,7 +1936,7 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
               `Không liên quan đến yêu cầu cần đạt của chương trình.`
             ],
             correctIndex: 0, points: 0.25,
-            explanation: `Câu hỏi sinh theo đúng yêu cầu mức độ ${level} của hàng ma trận "${cleanTopic}".`
+            explanation: `Câu hỏi sinh theo đúng yêu cầu mức độ ${level}.`
           };
         }
         if (qType === 'TF') {
@@ -1365,69 +1961,6 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
         };
       },
 
-      executeSmartAiExamGeneration() {
-        const rawMatrix = (document.getElementById('ai-matrix-raw-text')?.value || '').trim();
-        const subject = document.getElementById('matrix-subject')?.value || 'Lịch sử';
-        const grade = document.getElementById('matrix-grade')?.value || 'Lớp 12';
-        const scale = parseFloat(document.getElementById('matrix-total-scale')?.value || '10') || 10;
-
-        if (!rawMatrix) {
-          this.toast('Vui lòng tải file ma trận hoặc bấm "Nạp ma trận mẫu"!', 'warning');
-          return;
-        }
-
-        const generated = this.generateQuestionsFromMatrixText(rawMatrix, subject, grade, scale);
-        if (!generated || generated.length === 0) {
-          this.toast('Không nhận diện được hàng số liệu trong ma trận. Vui lòng kiểm tra định dạng!', 'warning');
-          return;
-        }
-
-        const basePt = Math.floor((scale / generated.length) * 100) / 100;
-        let acc = 0;
-        generated.forEach((q, idx) => {
-          q.id = `Q_AI_${Date.now()}_${idx}`;
-          q.points = (idx === generated.length - 1) ? Math.round((scale - acc) * 100) / 100 : basePt;
-          if (idx < generated.length - 1) acc = Math.round((acc + basePt) * 100) / 100;
-        });
-
-        this._aiGenContext.generatedQuestions = generated;
-        this._aiGenContext.suggestedTitle = `Đề kiểm tra ${subject} ${grade} — Khớp 100% Ma trận (${generated.length} câu)`;
-
-        const wrapper = document.getElementById('aigen-preview-wrapper');
-        const summary = document.getElementById('aigen-preview-summary');
-        const auditBox = document.getElementById('aigen-audit-box');
-        const list = document.getElementById('aigen-preview-list');
-
-        const c1 = generated.filter(q => q.type === 'MCQ').length;
-        const c2 = generated.filter(q => q.type === 'TF').length;
-        const c3 = generated.filter(q => q.type === 'SA').length;
-
-        wrapper.classList.remove('hidden');
-        summary.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Khớp 100% Ma trận: Tổng ${generated.length} câu (Phần I: ${c1} • Phần II: ${c2} • Phần III: ${c3})`;
-
-        if (auditBox && Array.isArray(this._aiGenContext.matrixAuditSummary)) {
-          auditBox.innerHTML = `<div class="font-extrabold text-slate-700 mb-1">Bảng đối soát từng hàng ma trận (không cắt xén):</div>` +
-            this._aiGenContext.matrixAuditSummary.map(r =>
-              `<div class="flex items-center justify-between text-[11px] py-0.5 border-b border-slate-200/60">
-                <span class="font-semibold text-slate-800">${r.index}. ${this.escapeHtml(r.topic)}</span>
-                <span class="font-mono font-bold text-indigo-700">PI: ${r.mcq} | PII: ${r.tf} | PIII: ${r.sa} → Đủ ${r.total} câu</span>
-              </div>`
-            ).join('');
-        }
-
-        list.innerHTML = generated.map((q, idx) => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-white text-xs">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-blue-700">Câu ${idx + 1} (${QUESTION_TYPES[q.type]?.shortLabel}) ${q.level ? `• ${q.level}` : ''}</span>
-              <span class="font-bold text-emerald-700">${q.points}đ</span>
-            </div>
-            <p class="font-semibold text-slate-900 mt-1">${this.escapeHtml(q.text)}</p>
-          </div>
-        `).join('');
-
-        this.toast(`AI đã sinh đủ ${generated.length}/${generated.length} câu hỏi khớp 100% ma trận!`, 'success');
-      },
-
       transferAiGeneratedToExamBuilder() {
         const generated = this._aiGenContext.generatedQuestions || [];
         if (generated.length === 0) return;
@@ -1441,7 +1974,547 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
       },
 
       // =========================================================================
-      // 3. QUẢN LÝ THƯ VIỆN ĐỀ THI — TÌM KIẾM, LỌC LỚP, XÓA LẺ, XÓA CHỌN, XÓA TẤT CẢ
+      // 3. NÂNG CẤP ĐẢO ĐỀ & XUẤT FILE TẢI VỀ (WORD .DOC, BỘ ĐỀ IN HTML/PDF, EXCEL TNMAKER, ĐÁP ÁN)
+      // =========================================================================
+      openShuffleTNMakerModal(examId) {
+        const exam = this.state.exams.find(e => e.id === examId);
+        if (!exam) return;
+        this._lastShuffledVariants = [];
+
+        this.openModal(`
+          <div class="p-4 sm:p-6 max-h-[94vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3 shrink-0">
+              <div>
+                <span class="text-[11px] font-bold uppercase text-emerald-700">Đảo Mã Đề Chuẩn Bộ GD&ĐT • Xuất File Tải Về & QR TNMaker</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Đảo Mã Đề, Xuất File Tải Về (Word / In PDF / Excel) & Mã QR TNMaker</h3>
+              </div>
+              <button onclick="app.closeModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="overflow-y-auto pr-1 space-y-4 flex-1">
+              <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-extrabold text-emerald-950">Đề gốc: ${this.escapeHtml(exam.title)}</p>
+                    <p class="text-[11px] text-emerald-800">Cấu trúc: ${exam.questions.filter(q => q.type === 'MCQ').length} câu Phần I • ${exam.questions.filter(q => q.type === 'TF').length} câu Phần II • ${exam.questions.filter(q => q.type === 'SA').length} câu Phần III</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1">
+                  <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Số lượng mã đề cần tạo</label>
+                    <input type="number" id="tn-variant-count" value="4" min="1" max="24" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Mã đề bắt đầu (3 chữ số)</label>
+                    <input type="text" id="tn-start-code" value="101" maxlength="4" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-mono font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Bước nhảy mã đề</label>
+                    <input type="number" id="tn-code-step" value="1" min="1" max="100" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-bold" />
+                  </div>
+                  <div class="flex flex-col justify-center gap-1.5 text-xs font-semibold text-slate-800">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" id="tn-shuffle-q" checked class="w-4 h-4 rounded text-emerald-600" />
+                      <span>Đảo thứ tự câu trong từng phần</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" id="tn-shuffle-opt" checked class="w-4 h-4 rounded text-emerald-600" />
+                      <span>Đảo đáp án A,B,C,D & ý a,b,c,d</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button type="button" onclick="app.generateTNMakerShuffledVariants('${exam.id}')"
+                    class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm hover:bg-emerald-700 shadow-xs cursor-pointer">
+                    <i class="fa-solid fa-shuffle mr-1.5"></i> Trộn Đề & Tạo Bộ File Tải Về
+                  </button>
+                </div>
+              </div>
+
+              <div id="tnmaker-output-container" class="hidden space-y-4">
+                <div class="bg-slate-900 text-white p-4 rounded-2xl space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="tnmaker-summary-label" class="text-xs sm:text-sm font-extrabold text-emerald-300"></span>
+                    <span class="text-[11px] text-slate-300">Chọn định dạng tải trực tiếp về máy tính / điện thoại:</span>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="app.downloadAllShuffledVariantsWordDoc(true)"
+                      class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-extrabold text-xs hover:bg-blue-500 shadow-xs cursor-pointer">
+                      <i class="fa-solid fa-file-word mr-1.5"></i> Tải Toàn Bộ Đề Trộn + Đáp Án (.doc Word)
+                    </button>
+                    <button type="button" onclick="app.downloadAllShuffledVariantsWordDoc(false)"
+                      class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-extrabold text-xs hover:bg-indigo-500 shadow-xs cursor-pointer">
+                      <i class="fa-solid fa-file-lines mr-1.5"></i> Tải Toàn Bộ Đề Phát Học Sinh (.doc Word)
+                    </button>
+                    <button type="button" onclick="app.downloadShuffledBundleHtml()"
+                      class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs hover:bg-amber-300 shadow-xs cursor-pointer">
+                      <i class="fa-solid fa-file-code mr-1.5"></i> Tải Bộ Đề In Ấn Kèm QR (.html)
+                    </button>
+                    <button type="button" onclick="app.exportTNMakerExcelFile()"
+                      class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs hover:bg-emerald-400 shadow-xs cursor-pointer">
+                      <i class="fa-solid fa-file-excel mr-1.5"></i> Tải Excel Đáp Án TNMaker (.xlsx)
+                    </button>
+                    <button type="button" onclick="app.printAllShuffledExamsAndQr()"
+                      class="px-3.5 py-2 rounded-xl bg-slate-700 text-white font-bold text-xs hover:bg-slate-600 cursor-pointer">
+                      <i class="fa-solid fa-print mr-1.5"></i> In Bảng QR TNMaker
+                    </button>
+                  </div>
+                </div>
+
+                <div id="tnmaker-variants-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+              </div>
+            </div>
+          </div>
+        `);
+      },
+
+      buildTNMakerQrString(variant) {
+        const letters = ['A', 'B', 'C', 'D'];
+        const p1 = variant.questions.filter(q => q.type === 'MCQ').map(q => letters[q.correctIndex ?? 0] || 'A').join('');
+        const p2 = variant.questions.filter(q => q.type === 'TF').map(q => (q.tfAnswers || [true, false, true, false]).map(v => v ? 'D' : 'S').join('')).join(';');
+        const p3 = variant.questions.filter(q => q.type === 'SA').map(q => String(q.shortAnswer || '').trim()).join(';');
+
+        const parts = [`MD:${variant.code}`];
+        if (p1) parts.push(`P1:${p1}`);
+        if (p2) parts.push(`P2:${p2}`);
+        if (p3) parts.push(`P3:${p3}`);
+        return parts.join('|');
+      },
+
+      generateTNMakerShuffledVariants(examId) {
+        const exam = this.state.exams.find(e => e.id === examId);
+        if (!exam) return;
+
+        const count = Math.min(24, Math.max(1, parseInt(document.getElementById('tn-variant-count')?.value || '4', 10)));
+        const startCodeNum = parseInt(document.getElementById('tn-start-code')?.value || '101', 10) || 101;
+        const step = Math.max(1, parseInt(document.getElementById('tn-code-step')?.value || '1', 10));
+        const doShuffleQ = document.getElementById('tn-shuffle-q')?.checked;
+        const doShuffleOpt = document.getElementById('tn-shuffle-opt')?.checked;
+
+        const shuffleArr = (arr) => {
+          const copy = [...arr];
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+          }
+          return copy;
+        };
+
+        const variants = [];
+        for (let v = 0; v < count; v++) {
+          const codeStr = String(startCodeNum + v * step).padStart(3, '0');
+          const cloned = JSON.parse(JSON.stringify(exam.questions)).map(q => ({ ...q, type: q.type || 'MCQ' }));
+
+          const processQ = (q) => {
+            if (!doShuffleOpt) return q;
+            if (q.type === 'MCQ' && Array.isArray(q.options) && q.options.length === 4) {
+              const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+              const mixed = shuffleArr(indexed);
+              q.options = mixed.map(x => x.text);
+              q.correctIndex = Math.max(0, mixed.findIndex(x => x.isCorrect));
+            } else if (q.type === 'TF' && Array.isArray(q.statements) && q.statements.length === 4) {
+              const tfAns = q.tfAnswers || [true, false, true, false];
+              const indexed = q.statements.map((text, idx) => ({ text, ans: !!tfAns[idx] }));
+              const mixed = shuffleArr(indexed);
+              q.statements = mixed.map(x => x.text);
+              q.tfAnswers = mixed.map(x => x.ans);
+            }
+            return q;
+          };
+
+          const mcqList = cloned.filter(q => q.type === 'MCQ').map(processQ);
+          const tfList = cloned.filter(q => q.type === 'TF').map(processQ);
+          const saList = cloned.filter(q => q.type === 'SA');
+
+          const orderedQuestions = [
+            ...(doShuffleQ ? shuffleArr(mcqList) : mcqList),
+            ...(doShuffleQ ? shuffleArr(tfList) : tfList),
+            ...(doShuffleQ ? shuffleArr(saList) : saList)
+          ];
+
+          const variantObj = {
+            code: codeStr,
+            examTitle: exam.title,
+            durationMinutes: exam.durationMinutes,
+            questions: orderedQuestions
+          };
+          variantObj.tnQrPayload = this.buildTNMakerQrString(variantObj);
+          variants.push(variantObj);
+        }
+
+        this._lastShuffledVariants = variants;
+
+        const outWrap = document.getElementById('tnmaker-output-container');
+        const label = document.getElementById('tnmaker-summary-label');
+        const grid = document.getElementById('tnmaker-variants-grid');
+
+        outWrap.classList.remove('hidden');
+        label.textContent = `Đã tạo ${variants.length} mã đề trộn (${variants.map(v => v.code).join(', ')}) — Sẵn sàng tải file về máy`;
+
+        const letters = ['A', 'B', 'C', 'D'];
+        grid.innerHTML = variants.map((v, idx) => {
+          const mcqAns = v.questions.filter(q => q.type === 'MCQ').map((q, i) => `${i + 1}${letters[q.correctIndex ?? 0]}`).join(' ');
+          const tfAns = v.questions.filter(q => q.type === 'TF').map((q, i) => `C${i + 1}:${(q.tfAnswers || []).map(x => x ? 'Đ' : 'S').join('')}`).join(' | ');
+          const saAns = v.questions.filter(q => q.type === 'SA').map((q, i) => `C${i + 1}:${q.shortAnswer}`).join(' | ');
+
+          return `
+            <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 shadow-2xs flex flex-col justify-between space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="space-y-1 flex-1 min-w-0">
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono font-extrabold text-xs">MÃ ĐỀ ${this.escapeHtml(v.code)}</span>
+                  <p class="text-[11px] font-bold text-slate-500 pt-1">Chuỗi QR TNMaker:</p>
+                  <code class="block p-2 rounded-lg bg-slate-100 text-[10px] font-mono text-slate-800 break-all">${this.escapeHtml(v.tnQrPayload)}</code>
+                </div>
+                <div class="bg-white p-2 rounded-xl border border-slate-300 shrink-0 flex flex-col items-center">
+                  <div id="tn-qr-box-${idx}" class="w-[120px] h-[120px] flex items-center justify-center"></div>
+                  <span class="text-[10px] font-extrabold text-slate-700 mt-1">QR Đề ${this.escapeHtml(v.code)}</span>
+                </div>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] space-y-1">
+                ${mcqAns ? `<div><strong class="text-blue-700">Phần I:</strong> <span class="font-mono">${this.escapeHtml(mcqAns)}</span></div>` : ''}
+                ${tfAns ? `<div><strong class="text-purple-700">Phần II:</strong> <span class="font-mono">${this.escapeHtml(tfAns)}</span></div>` : ''}
+                ${saAns ? `<div><strong class="text-amber-800">Phần III:</strong> <span class="font-mono">${this.escapeHtml(saAns)}</span></div>` : ''}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="app.downloadSingleShuffledVariantWordDoc(${idx})"
+                  class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-bold text-xs hover:bg-blue-700 cursor-pointer">
+                  <i class="fa-solid fa-file-word mr-1"></i> Tải Word Đề ${v.code}
+                </button>
+                <button type="button" onclick="app.downloadSingleTNMakerQr(${idx})"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-bold text-xs hover:bg-slate-200 cursor-pointer">
+                  <i class="fa-solid fa-qrcode mr-1"></i> Tải ảnh QR
+                </button>
+                <button type="button" onclick="app.printSingleShuffledExam(${idx})"
+                  class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs hover:bg-indigo-100 cursor-pointer">
+                  <i class="fa-solid fa-print mr-1"></i> In đề ${v.code}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        requestAnimationFrame(() => {
+          variants.forEach((v, idx) => {
+            const box = document.getElementById(`tn-qr-box-${idx}`);
+            if (box && window.QRCode) {
+              box.innerHTML = '';
+              new QRCode(box, {
+                text: v.tnQrPayload,
+                width: 116,
+                height: 116,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+              });
+            }
+          });
+        });
+
+        this.toast(`Đã trộn ${variants.length} mã đề & kích hoạt tính năng xuất file tải về!`, 'success');
+      },
+
+      // Hàm dựng HTML chuẩn Word/In ấn cho từng mã đề đảo
+      buildVariantPrintableHtml(v) {
+        const letters = ['A', 'B', 'C', 'D'];
+        const tfLetters = ['a', 'b', 'c', 'd'];
+        const p1 = v.questions.filter(q => q.type === 'MCQ');
+        const p2 = v.questions.filter(q => q.type === 'TF');
+        const p3 = v.questions.filter(q => q.type === 'SA');
+
+        return `
+          <div style="font-family: 'Times New Roman', serif; color: #000; font-size: 13pt; line-height: 1.45;">
+            <table style="width:100%; border-collapse:collapse; border-bottom:1.5px solid #000; margin-bottom:10px;">
+              <tr>
+                <td style="width:52%; vertical-align:top; padding-bottom:6px;">
+                  <strong>SỞ GD&ĐT ........................................</strong><br/>
+                  <strong>TRƯỜNG THPT .................................</strong><br/>
+                  <em>(Đề kiểm tra có ${v.questions.length} câu)</em>
+                </td>
+                <td style="width:48%; vertical-align:top; text-align:right; padding-bottom:6px;">
+                  <strong>${this.escapeHtml(v.examTitle)}</strong><br/>
+                  Thời gian làm bài: ${v.durationMinutes} phút<br/>
+                  <span style="border:1.5px solid #000; padding:2px 8px; font-weight:bold;">MÃ ĐỀ: ${this.escapeHtml(v.code)}</span>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:6px 0 10px;">Họ và tên thí sinh: ..................................................................... Số báo danh: .......................</p>
+
+            ${p1.length > 0 ? `<p style="font-weight:bold; margin:10px 0 6px;">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. Thí sinh trả lời từ câu 1 đến câu ${p1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.</p>` +
+              p1.map((q, i) => `
+                <div style="margin-bottom:7px;">
+                  <div><strong>Câu ${i + 1}.</strong> ${this.escapeHtml(q.text)}</div>
+                  <table style="width:100%; border-collapse:collapse; margin-top:2px;">
+                    <tr>
+                      <td style="width:50%; padding:1px 6px 1px 0;"><strong>A.</strong> ${this.escapeHtml(q.options[0] || '')}</td>
+                      <td style="width:50%; padding:1px 0;"><strong>B.</strong> ${this.escapeHtml(q.options[1] || '')}</td>
+                    </tr>
+                    <tr>
+                      <td style="width:50%; padding:1px 6px 1px 0;"><strong>C.</strong> ${this.escapeHtml(q.options[2] || '')}</td>
+                      <td style="width:50%; padding:1px 0;"><strong>D.</strong> ${this.escapeHtml(q.options[3] || '')}</td>
+                    </tr>
+                  </table>
+                </div>
+              `).join('') : ''}
+
+            ${p2.length > 0 ? `<p style="font-weight:bold; margin:12px 0 6px;">PHẦN II. Câu trắc nghiệm đúng sai. Thí sinh trả lời từ câu 1 đến câu ${p2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.</p>` +
+              p2.map((q, i) => `
+                <div style="margin-bottom:8px;">
+                  <div><strong>Câu ${i + 1}.</strong> ${this.escapeHtml(q.text).replace(/\n/g, '<br/>')}</div>
+                  ${(q.statements || []).map((st, si) => `<div style="margin-left:14px;"><strong>${tfLetters[si]})</strong> ${this.escapeHtml(st)}</div>`).join('')}
+                </div>
+              `).join('') : ''}
+
+            ${p3.length > 0 ? `<p style="font-weight:bold; margin:12px 0 6px;">PHẦN III. Câu trắc nghiệm trả lời ngắn. Thí sinh trả lời từ câu 1 đến câu ${p3.length}.</p>` +
+              p3.map((q, i) => `
+                <div style="margin-bottom:7px;">
+                  <strong>Câu ${i + 1}.</strong> ${this.escapeHtml(q.text)}
+                </div>
+              `).join('') : ''}
+
+            <p style="text-align:center; margin-top:14px; font-weight:bold;">--- HẾT ---</p>
+          </div>
+        `;
+      },
+
+      // Dựng bảng đáp án tổng hợp tất cả các mã đề đảo
+      buildAllVariantsAnswerKeyHtml(variants) {
+        const letters = ['A', 'B', 'C', 'D'];
+        const p1Count = variants[0]?.questions.filter(q => q.type === 'MCQ').length || 0;
+        const p2Count = variants[0]?.questions.filter(q => q.type === 'TF').length || 0;
+        const p3Count = variants[0]?.questions.filter(q => q.type === 'SA').length || 0;
+
+        let html = `<div style="font-family: 'Times New Roman', serif; color: #000; font-size: 12pt;">
+          <h3 style="text-align:center; margin-bottom:10px;">BẢNG ĐÁP ÁN CÁC MÃ ĐỀ TRỘN (${variants.map(v => v.code).join(' - ')})</h3>`;
+
+        if (p1Count > 0) {
+          html += `<p style="font-weight:bold; margin:8px 0 4px;">PHẦN I. Trắc nghiệm nhiều phương án lựa chọn</p>
+          <table border="1" style="width:100%; border-collapse:collapse; text-align:center; font-size:11pt;">
+            <tr style="background:#f1f5f9;"><th>Câu \\ Mã đề</th>${variants.map(v => `<th>Mã ${this.escapeHtml(v.code)}</th>`).join('')}</tr>`;
+          for (let i = 0; i < p1Count; i++) {
+            html += `<tr><td><strong>Câu ${i + 1}</strong></td>${variants.map(v => {
+              const q = v.questions.filter(x => x.type === 'MCQ')[i];
+              return `<td>${q ? letters[q.correctIndex ?? 0] : ''}</td>`;
+            }).join('')}</tr>`;
+          }
+          html += `</table>`;
+        }
+
+        if (p2Count > 0) {
+          html += `<p style="font-weight:bold; margin:12px 0 4px;">PHẦN II. Trắc nghiệm Đúng / Sai (Thứ tự ý a - b - c - d)</p>
+          <table border="1" style="width:100%; border-collapse:collapse; text-align:center; font-size:11pt;">
+            <tr style="background:#f1f5f9;"><th>Câu \\ Mã đề</th>${variants.map(v => `<th>Mã ${this.escapeHtml(v.code)}</th>`).join('')}</tr>`;
+          for (let i = 0; i < p2Count; i++) {
+            html += `<tr><td><strong>Câu ${i + 1}</strong></td>${variants.map(v => {
+              const q = v.questions.filter(x => x.type === 'TF')[i];
+              const ans = q ? (q.tfAnswers || []).map(x => x ? 'Đ' : 'S').join(' - ') : '';
+              return `<td>${ans}</td>`;
+            }).join('')}</tr>`;
+          }
+          html += `</table>`;
+        }
+
+        if (p3Count > 0) {
+          html += `<p style="font-weight:bold; margin:12px 0 4px;">PHẦN III. Trắc nghiệm trả lời ngắn</p>
+          <table border="1" style="width:100%; border-collapse:collapse; text-align:center; font-size:11pt;">
+            <tr style="background:#f1f5f9;"><th>Câu \\ Mã đề</th>${variants.map(v => `<th>Mã ${this.escapeHtml(v.code)}</th>`).join('')}</tr>`;
+          for (let i = 0; i < p3Count; i++) {
+            html += `<tr><td><strong>Câu ${i + 1}</strong></td>${variants.map(v => {
+              const q = v.questions.filter(x => x.type === 'SA')[i];
+              return `<td><strong>${q ? this.escapeHtml(q.shortAnswer || '') : ''}</strong></td>`;
+            }).join('')}</tr>`;
+          }
+          html += `</table>`;
+        }
+
+        html += `</div>`;
+        return html;
+      },
+
+      triggerBlobFileDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 250);
+      },
+
+      // Xuất file Word (.doc) cho 1 mã đề đơn lẻ
+      downloadSingleShuffledVariantWordDoc(variantIdx) {
+        const v = this._lastShuffledVariants[variantIdx];
+        if (!v) return;
+        const wordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+          <head><meta charset='utf-8'><title>Ma_De_${v.code}</title>
+          <style>@page { size: A4; margin: 1.5cm 1.5cm 1.5cm 2cm; } body { font-family: 'Times New Roman', serif; }</style>
+          </head><body>${this.buildVariantPrintableHtml(v)}</body></html>`;
+        const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+        this.triggerBlobFileDownload(blob, `De_Thi_Tron_Ma_${v.code}.doc`);
+        this.toast(`Đã tải file Word đề thi Mã ${v.code} (.doc)!`, 'success');
+      },
+
+      // Xuất file Word (.doc) gộp toàn bộ các mã đề đảo (có hoặc không có bảng đáp án cuối file)
+      downloadAllShuffledVariantsWordDoc(includeAnswerKey = true) {
+        const variants = this._lastShuffledVariants || [];
+        if (variants.length === 0) {
+          this.toast('Vui lòng bấm trộn đề trước khi tải file!', 'warning');
+          return;
+        }
+        const pages = variants.map((v, idx) =>
+          this.buildVariantPrintableHtml(v) + (idx < variants.length - 1 || includeAnswerKey ? `<br clear="all" style="page-break-before:always;" />` : '')
+        ).join('');
+        const answerSection = includeAnswerKey ? this.buildAllVariantsAnswerKeyHtml(variants) : '';
+
+        const wordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+          <head><meta charset='utf-8'><title>Bo_De_Dao</title>
+          <style>@page { size: A4; margin: 1.5cm 1.5cm 1.5cm 2cm; } body { font-family: 'Times New Roman', serif; }</style>
+          </head><body>${pages}${answerSection}</body></html>`;
+
+        const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+        const suffix = includeAnswerKey ? 'Kem_Dap_An' : 'Ban_Phat_Hoc_Sinh';
+        this.triggerBlobFileDownload(blob, `Bo_${variants.length}_Ma_De_Dao_${suffix}.doc`);
+        this.toast(`Đã tải file Word gồm ${variants.length} mã đề đảo về máy!`, 'success');
+      },
+
+      // Xuất file HTML trọn gói tất cả mã đề đảo + Bảng đáp án + Ảnh QR TNMaker sắc nét để mở in hoặc lưu PDF
+      downloadShuffledBundleHtml() {
+        const variants = this._lastShuffledVariants || [];
+        if (variants.length === 0) {
+          this.toast('Vui lòng bấm trộn đề trước khi tải file!', 'warning');
+          return;
+        }
+        const qrCards = variants.map((v, idx) => {
+          const canvas = document.querySelector(`#tn-qr-box-${idx} canvas`);
+          const img = document.querySelector(`#tn-qr-box-${idx} img`);
+          const src = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+          return `
+            <div style="border:1.5px solid #334155; border-radius:10px; padding:10px; text-align:center; background:#fff;">
+              <div style="font-weight:bold; font-size:12pt; margin-bottom:4px;">MÃ ĐỀ ${this.escapeHtml(v.code)}</div>
+              ${src ? `<img src="${src}" style="width:140px; height:140px;" />` : ''}
+              <div style="font-size:8pt; font-family:monospace; word-break:break-all; margin-top:4px;">${this.escapeHtml(v.tnQrPayload)}</div>
+            </div>
+          `;
+        }).join('');
+
+        const fullHtml = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bộ ${variants.length} Mã Đề Đảo & QR TNMaker</title>
+  <style>
+    body { font-family: 'Times New Roman', serif; max-width: 210mm; margin: 0 auto; padding: 12mm; color: #000; }
+    .toolbar { background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; font-family: Arial, sans-serif; font-size: 13px; }
+    .btn-print { background: #10b981; color: #000; border: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .page-break { page-break-after: always; }
+    @media print { .toolbar { display: none !important; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span><strong>Bộ ${variants.length} Mã Đề Trộn (${variants.map(v => v.code).join(', ')})</strong> • Kèm Bảng Đáp Án & QR TNMaker</span>
+    <button class="btn-print" onclick="window.print()">In Ngay / Lưu Thành File PDF</button>
+  </div>
+  ${variants.map(v => `<div class="page-break">${this.buildVariantPrintableHtml(v)}</div>`).join('')}
+  <div class="page-break">${this.buildAllVariantsAnswerKeyHtml(variants)}</div>
+  <div>
+    <h3 style="text-align:center;">BẢNG MÃ QR ĐÁP ÁN QUÉT ĐIỆN THOẠI TNMAKER</h3>
+    <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:14px;">${qrCards}</div>
+  </div>
+</body>
+</html>`;
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        this.triggerBlobFileDownload(blob, `Bo_${variants.length}_Ma_De_Dao_Va_QR_TNMaker.html`);
+        this.toast('Đã tải file HTML bộ đề đảo & QR TNMaker (mở bằng trình duyệt để in hoặc lưu PDF)!', 'success');
+      },
+
+      downloadSingleTNMakerQr(variantIdx) {
+        const v = this._lastShuffledVariants[variantIdx];
+        const canvas = document.querySelector(`#tn-qr-box-${variantIdx} canvas`);
+        const img = document.querySelector(`#tn-qr-box-${variantIdx} img`);
+        const url = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+        if (!url) return;
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `QR_DapAn_TNMaker_MaDe_${v?.code || variantIdx}.png`;
+        a.click();
+      },
+
+      exportTNMakerExcelFile() {
+        const variants = this._lastShuffledVariants || [];
+        if (variants.length === 0 || !window.XLSX) {
+          this.toast('Vui lòng bấm trộn đề trước khi xuất Excel!', 'warning');
+          return;
+        }
+        const letters = ['A', 'B', 'C', 'D'];
+        const maxQ = Math.max(...variants.map(v => v.questions.length));
+        const header = ['Câu / Mã đề', ...variants.map(v => v.code)];
+        const rows = [header];
+
+        for (let i = 0; i < maxQ; i++) {
+          const row = [`Câu ${i + 1}`];
+          variants.forEach(v => {
+            const q = v.questions[i];
+            if (!q) { row.push(''); return; }
+            if (q.type === 'MCQ') row.push(letters[q.correctIndex ?? 0] || 'A');
+            else if (q.type === 'TF') row.push((q.tfAnswers || []).map(x => x ? 'Đ' : 'S').join(''));
+            else row.push(String(q.shortAnswer || ''));
+          });
+          rows.push(row);
+        }
+
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'DapAn_TNMaker');
+        XLSX.writeFile(wb, `DapAn_Chuan_TNMaker_${Date.now()}.xlsx`);
+        this.toast('Đã xuất file Excel đáp án chuẩn nhập TNMaker (.xlsx)!', 'success');
+      },
+
+      printSingleShuffledExam(variantIdx) {
+        const v = this._lastShuffledVariants[variantIdx];
+        if (!v) return;
+        const printArea = document.getElementById('print-area');
+        printArea.innerHTML = this.buildVariantPrintableHtml(v);
+        window.print();
+      },
+
+      printAllShuffledExamsAndQr() {
+        const variants = this._lastShuffledVariants || [];
+        if (variants.length === 0) return;
+        const printArea = document.getElementById('print-area');
+        const qrCardsHtml = variants.map((v, idx) => {
+          const canvas = document.querySelector(`#tn-qr-box-${idx} canvas`);
+          const img = document.querySelector(`#tn-qr-box-${idx} img`);
+          const src = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+          return `
+            <div style="border:1.5px solid #000; border-radius:10px; padding:10px; text-align:center;">
+              <div style="font-weight:bold; font-size:13pt; margin-bottom:6px;">MÃ ĐỀ ${this.escapeHtml(v.code)}</div>
+              ${src ? `<img src="${src}" style="width:150px; height:150px; margin:0 auto;" />` : ''}
+              <div style="font-size:9pt; font-family:monospace; margin-top:6px; word-break:break-all;">${this.escapeHtml(v.tnQrPayload)}</div>
+            </div>
+          `;
+        }).join('');
+
+        printArea.innerHTML = `
+          <div style="font-family: Arial, sans-serif; color: #000;">
+            <h2 style="text-align:center; margin-bottom:4px;">BẢNG MÃ QR ĐÁP ÁN CHẤM ĐIỆN THOẠI TNMAKER</h2>
+            <p style="text-align:center; margin-bottom:16px;">${this.escapeHtml(variants[0].examTitle)}</p>
+            <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:16px;">
+              ${qrCardsHtml}
+            </div>
+          </div>
+        `;
+        window.print();
+      },
+
+      // =========================================================================
+      // 4. QUẢN LÝ THƯ VIỆN ĐỀ THI & NHẬP CÂU HỎI THỦ CÔNG THÊM TỪNG PHẦN TUỲ Ý
       // =========================================================================
       getFilteredExams() {
         const q = (this.examSearchQuery || '').trim().toLowerCase();
@@ -1497,13 +2570,13 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
           <div class="fade-in space-y-5">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Thư viện Đề thi & Cài đặt Lịch kiểm tra</h1>
-                <p class="text-sm text-slate-500">Quản lý thư viện đề (lọc theo lớp, tìm kiếm, xóa từng đề hoặc chọn xóa nhiều đề), cài ngày giờ thi và xuất mã QR quét làm bài.</p>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Thư viện Đề thi, AI Biên soạn & Đảo đề TNMaker</h1>
+                <p class="text-sm text-slate-500">Sinh đề từ Ma trận, Tài liệu giảng dạy hoặc Đề mẫu đa định dạng; nhập câu hỏi thủ công thêm nhanh từng phần tuỳ ý; đảo mã đề xuất file Word/HTML/Excel & QR TNMaker.</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button onclick="app.openSmartAiExamGeneratorModal('matrix')"
                   class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-extrabold text-xs sm:text-sm shadow-sm cursor-pointer">
-                  <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> AI Sinh Đề Từ Ma Trận
+                  <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> AI Sinh Đề (Ma trận / Tài liệu / Đề mẫu)
                 </button>
                 <button onclick="app.openCreateExamModal()"
                   class="px-4 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer">
@@ -1598,13 +2671,13 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
                     <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                       <div class="flex flex-wrap gap-1.5">
                         <button type="button" onclick="app.openExamQRModal('${ex.id}')" class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 cursor-pointer">
-                          <i class="fa-solid fa-qrcode mr-1"></i> Tạo mã QR thi
+                          <i class="fa-solid fa-qrcode mr-1"></i> QR Học sinh thi
+                        </button>
+                        <button type="button" onclick="app.openShuffleTNMakerModal('${ex.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 cursor-pointer">
+                          <i class="fa-solid fa-shuffle mr-1"></i> Đảo đề, Xuất File & QR TNMaker
                         </button>
                         <button type="button" onclick="app.openCreateExamModal(app.state.exams.find(e => e.id === '${ex.id}'))" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs hover:bg-slate-200 cursor-pointer">
-                          <i class="fa-solid fa-sliders mr-1"></i> Sửa & Cài ngày thi
-                        </button>
-                        <button type="button" onclick="app.deleteExam('${ex.id}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 font-semibold text-xs hover:bg-rose-100 cursor-pointer">
-                          <i class="fa-solid fa-trash-can mr-1"></i> Xóa đề
+                          <i class="fa-solid fa-sliders mr-1"></i> Sửa đề
                         </button>
                       </div>
                       <button type="button" onclick="app.openExamScoreboard('${ex.id}')" class="text-xs text-blue-700 font-bold hover:underline cursor-pointer">
@@ -1673,14 +2746,16 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
         }
 
         const editingId = editingExam ? editingExam.id : '';
-        const selectedClassIds = editingExam ? [editingExam.classId] : (this.state.classes[0] ? [this.state.classes[0].id] : []);
+        const realClasses = this.state.classes.filter(c => !c.isDemo);
+        const defaultTarget = realClasses[0] || this.state.classes[0];
+        const selectedClassIds = editingExam ? [editingExam.classId] : (defaultTarget ? [defaultTarget.id] : []);
 
         this.openModal(`
           <div class="p-4 sm:p-6 max-h-[94vh] flex flex-col">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3 shrink-0">
               <div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${editingExam ? 'Chỉnh sửa Đề thi & Cài đặt Ngày Kiểm Tra' : 'Tạo & Giao Đề thi mới'}</h3>
-                <p class="text-xs text-slate-500">Cài đặt hạn thời gian làm bài từ ngày giờ đến ngày giờ và chọn lớp giao đề.</p>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${editingExam ? 'Chỉnh sửa Đề thi & Cài đặt Ngày Kiểm Tra' : 'Tạo & Giao Đề thi mới (Nhập thủ công theo từng phần)'}</h3>
+                <p class="text-xs text-slate-500">Hỗ trợ thêm nhanh 1 câu hoặc nhiều câu cùng lúc cho từng Phần I, Phần II, Phần III tuỳ ý.</p>
               </div>
               <button onclick="app.closeModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
@@ -1702,15 +2777,15 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
               </div>
 
               <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-3.5 space-y-2.5">
-                <p class="text-xs font-extrabold text-blue-950"><i class="fa-regular fa-calendar-days text-blue-600 mr-1.5"></i> Cài đặt Ngày & Giờ Kiểm Tra (Từ ngày giờ — Đến ngày giờ):</p>
+                <p class="text-xs font-extrabold text-blue-950"><i class="fa-regular fa-calendar-days text-blue-600 mr-1.5"></i> Cài đặt Ngày & Giờ Kiểm Tra:</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Thời điểm mở đề (Từ ngày, giờ) *</label>
+                    <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Thời điểm mở đề *</label>
                     <input type="datetime-local" id="ex-start-datetime" value="${this.escapeHtml(defaultStart)}" required
                       class="w-full px-3 py-2 rounded-xl border border-blue-300 bg-white text-xs sm:text-sm font-bold text-slate-900" />
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Hạn chót đóng đề (Đến ngày, giờ) *</label>
+                    <label class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Hạn chót đóng đề *</label>
                     <input type="datetime-local" id="ex-end-datetime" value="${this.escapeHtml(defaultEnd)}" required
                       class="w-full px-3 py-2 rounded-xl border border-rose-300 bg-white text-xs sm:text-sm font-bold text-slate-900" />
                   </div>
@@ -1750,17 +2825,36 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
                 </div>
               </div>
 
-              <div class="space-y-3">
+              <!-- THANH CÔNG CỤ THÊM NHANH CÂU HỎI THỦ CÔNG THEO TỪNG PHẦN TUỲ Ý -->
+              <div class="bg-slate-900 text-white rounded-2xl p-3.5 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-xs font-extrabold uppercase text-slate-700">Danh sách câu hỏi (${this.draftQuestions.length} câu)</span>
-                  <div class="flex gap-1.5">
-                    <button type="button" onclick="app.addDraftQuestion('MCQ')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs cursor-pointer">+ Phần I</button>
-                    <button type="button" onclick="app.addDraftQuestion('TF')" class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-bold text-xs cursor-pointer">+ Phần II</button>
-                    <button type="button" onclick="app.addDraftQuestion('SA')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold text-xs cursor-pointer">+ Phần III</button>
+                  <span id="draft-questions-header-count" class="text-xs sm:text-sm font-extrabold">
+                    Danh sách câu hỏi (${this.draftQuestions.length} câu)
+                  </span>
+                  <div class="flex items-center gap-1.5 text-xs">
+                    <span class="text-slate-300 font-semibold">Số lượng thêm mỗi lần bấm:</span>
+                    <input type="number" id="bulk-add-q-count" value="1" min="1" max="30"
+                      class="w-14 px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 font-extrabold text-center text-xs" />
+                    <span class="text-slate-400">câu</span>
                   </div>
                 </div>
-                <div id="draft-questions-list" class="space-y-3"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button type="button" onclick="app.addDraftQuestionsCustom('MCQ')"
+                    class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-plus-circle"></i> Thêm vào Phần I (A,B,C,D)
+                  </button>
+                  <button type="button" onclick="app.addDraftQuestionsCustom('TF')"
+                    class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-plus-circle"></i> Thêm vào Phần II (Đúng/Sai)
+                  </button>
+                  <button type="button" onclick="app.addDraftQuestionsCustom('SA')"
+                    class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-plus-circle"></i> Thêm vào Phần III (TL Ngắn)
+                  </button>
+                </div>
               </div>
+
+              <div id="draft-questions-list" class="space-y-4"></div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-slate-100 mt-3 shrink-0">
@@ -1787,32 +2881,79 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
         this.renderDraftQuestions();
       },
 
-      addDraftQuestion(qType = 'MCQ') {
-        this.draftQuestions.push({
-          id: 'Q_' + Date.now() + '_' + this.draftQuestions.length,
-          type: qType, text: '', options: ['', '', '', ''], correctIndex: 0,
-          statements: ['', '', '', ''], tfAnswers: [true, false, true, false],
-          shortAnswer: '', points: QUESTION_TYPES[qType]?.defaultPoints || 0.25, explanation: ''
-        });
+      // Chèn thêm N câu hỏi tuỳ ý vào đúng vị trí cuối của Phần I, Phần II hoặc Phần III
+      addDraftQuestionsCustom(qType = 'MCQ', explicitCount = null) {
+        const inputCount = parseInt(document.getElementById('bulk-add-q-count')?.value || '1', 10);
+        const count = Math.min(30, Math.max(1, explicitCount !== null ? explicitCount : (isNaN(inputCount) ? 1 : inputCount)));
+
+        const newItems = [];
+        for (let i = 0; i < count; i++) {
+          newItems.push({
+            id: 'Q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) + '_' + i,
+            type: qType,
+            text: '',
+            options: ['', '', '', ''],
+            correctIndex: 0,
+            statements: ['', '', '', ''],
+            tfAnswers: [true, false, true, false],
+            shortAnswer: '',
+            points: QUESTION_TYPES[qType]?.defaultPoints || 0.25,
+            explanation: ''
+          });
+        }
+
+        // Tìm vị trí chèn đúng nhóm phần: Phần I (MCQ) -> Phần II (TF) -> Phần III (SA)
+        let insertAt = this.draftQuestions.length;
+        if (qType === 'MCQ') {
+          const firstNonMcq = this.draftQuestions.findIndex(q => (q.type || 'MCQ') !== 'MCQ');
+          if (firstNonMcq !== -1) insertAt = firstNonMcq;
+        } else if (qType === 'TF') {
+          const firstSa = this.draftQuestions.findIndex(q => (q.type || 'MCQ') === 'SA');
+          if (firstSa !== -1) insertAt = firstSa;
+        }
+
+        this.draftQuestions.splice(insertAt, 0, ...newItems);
         this.renderDraftQuestions();
+        this.toast(`Đã thêm ${count} câu vào ${QUESTION_TYPES[qType]?.shortLabel}!`, 'success');
+
+        requestAnimationFrame(() => {
+          const lastInserted = newItems[newItems.length - 1];
+          const cardEl = document.getElementById(`draft-card-${lastInserted.id}`);
+          if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      },
+
+      addDraftQuestion(qType = 'MCQ') {
+        this.addDraftQuestionsCustom(qType, 1);
       },
 
       renderDraftQuestions() {
         const container = document.getElementById('draft-questions-list');
         if (!container) return;
+
+        const c1 = this.draftQuestions.filter(q => (q.type || 'MCQ') === 'MCQ').length;
+        const c2 = this.draftQuestions.filter(q => q.type === 'TF').length;
+        const c3 = this.draftQuestions.filter(q => q.type === 'SA').length;
+        const totalPts = Math.round(this.draftQuestions.reduce((s, q) => s + (Number(q.points) || 0), 0) * 100) / 100;
+
+        const headerCount = document.getElementById('draft-questions-header-count');
+        if (headerCount) {
+          headerCount.textContent = `Tổng ${this.draftQuestions.length} câu (${totalPts}đ) — Phần I: ${c1} • Phần II: ${c2} • Phần III: ${c3}`;
+        }
+
         const letters = ['A', 'B', 'C', 'D'];
         const tfLetters = ['a', 'b', 'c', 'd'];
 
-        container.innerHTML = this.draftQuestions.map((q, idx) => {
+        const renderCard = (q, globalIdx, localIdx) => {
           const qType = q.type || 'MCQ';
           let bodyHtml = '';
           if (qType === 'MCQ') {
             bodyHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">` +
               q.options.map((opt, oi) => `
-                <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-xl border ${q.correctIndex === oi ? 'border-emerald-500' : 'border-slate-200'}">
-                  <input type="radio" name="correct-q-${idx}" ${q.correctIndex === oi ? 'checked' : ''} onchange="app.draftQuestions[${idx}].correctIndex = ${oi}; app.renderDraftQuestions();" />
+                <div class="flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-xl border ${q.correctIndex === oi ? 'border-emerald-500 ring-1 ring-emerald-200' : 'border-slate-200'}">
+                  <input type="radio" name="correct-q-${globalIdx}" ${q.correctIndex === oi ? 'checked' : ''} onchange="app.draftQuestions[${globalIdx}].correctIndex = ${oi}; app.renderDraftQuestions();" />
                   <span class="text-xs font-bold">${letters[oi]}.</span>
-                  <input type="text" value="${this.escapeHtml(opt)}" oninput="app.draftQuestions[${idx}].options[${oi}] = this.value" class="flex-1 text-xs focus:outline-none" />
+                  <input type="text" placeholder="Phương án ${letters[oi]}..." value="${this.escapeHtml(opt)}" oninput="app.draftQuestions[${globalIdx}].options[${oi}] = this.value" class="flex-1 text-xs focus:outline-none" />
                 </div>
               `).join('') + `</div>`;
           } else if (qType === 'TF') {
@@ -1821,27 +2962,56 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
               return `
                 <div class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
                   <span class="text-xs font-bold text-purple-700">${tfLetters[si]})</span>
-                  <input type="text" value="${this.escapeHtml((q.statements && q.statements[si]) || '')}" oninput="app.draftQuestions[${idx}].statements[${si}] = this.value" class="flex-1 text-xs focus:outline-none" />
-                  <button type="button" onclick="app.draftQuestions[${idx}].tfAnswers[${si}] = ${!isTrue}; app.renderDraftQuestions();"
+                  <input type="text" placeholder="Nội dung mệnh đề ${tfLetters[si]}..." value="${this.escapeHtml((q.statements && q.statements[si]) || '')}" oninput="app.draftQuestions[${globalIdx}].statements[${si}] = this.value" class="flex-1 text-xs focus:outline-none" />
+                  <button type="button" onclick="app.draftQuestions[${globalIdx}].tfAnswers[${si}] = ${!isTrue}; app.renderDraftQuestions();"
                     class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${isTrue ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${isTrue ? 'Đúng' : 'Sai'}</button>
                 </div>
               `;
             }).join('') + `</div>`;
           } else {
-            bodyHtml = `<input type="text" value="${this.escapeHtml(q.shortAnswer || '')}" placeholder="Đáp án chuẩn..." oninput="app.draftQuestions[${idx}].shortAnswer = this.value" class="w-full sm:w-64 px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-bold" />`;
+            bodyHtml = `<input type="text" value="${this.escapeHtml(q.shortAnswer || '')}" placeholder="Nhập đáp án số / từ khóa chuẩn..." oninput="app.draftQuestions[${globalIdx}].shortAnswer = this.value" class="w-full sm:w-72 px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-bold" />`;
           }
 
           return `
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-blue-700">Câu ${idx + 1} (${QUESTION_TYPES[qType]?.shortLabel})</span>
+            <div id="draft-card-${q.id}" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-blue-700">Câu ${localIdx + 1} <span class="text-slate-400 font-normal">(#${globalIdx + 1} toàn đề)</span></span>
                 <div class="flex items-center gap-2">
-                  <input type="number" step="0.05" value="${q.points}" oninput="app.draftQuestions[${idx}].points = parseFloat(this.value) || 0" class="w-16 px-2 py-0.5 rounded border border-amber-300 text-xs font-bold text-center" />
-                  <button type="button" onclick="app.draftQuestions.splice(${idx}, 1); app.renderDraftQuestions();" class="text-rose-500 text-xs cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
+                  <span class="text-[11px] font-semibold text-slate-500">Điểm:</span>
+                  <input type="number" step="0.05" value="${q.points}" oninput="app.draftQuestions[${globalIdx}].points = parseFloat(this.value) || 0" class="w-16 px-2 py-0.5 rounded border border-amber-300 bg-white text-xs font-bold text-center" />
+                  <button type="button" onclick="app.draftQuestions.splice(${globalIdx}, 1); app.renderDraftQuestions();" title="Xóa câu này" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white text-xs cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
               </div>
-              <textarea rows="2" oninput="app.draftQuestions[${idx}].text = this.value" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs">${this.escapeHtml(q.text)}</textarea>
+              <textarea rows="2" placeholder="Nhập nội dung câu hỏi..." oninput="app.draftQuestions[${globalIdx}].text = this.value" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-xs">${this.escapeHtml(q.text)}</textarea>
               ${bodyHtml}
+            </div>
+          `;
+        };
+
+        const sections = [
+          { type: 'MCQ', title: 'PHẦN I: Trắc nghiệm nhiều phương án lựa chọn (A, B, C, D)', bg: 'bg-blue-50 border-blue-200 text-blue-900', btnBg: 'bg-blue-600 text-white' },
+          { type: 'TF',  title: 'PHẦN II: Trắc nghiệm Đúng / Sai (a, b, c, d)', bg: 'bg-purple-50 border-purple-200 text-purple-900', btnBg: 'bg-purple-600 text-white' },
+          { type: 'SA',  title: 'PHẦN III: Trắc nghiệm trả lời ngắn', bg: 'bg-amber-50 border-amber-200 text-amber-950', btnBg: 'bg-amber-500 text-slate-950' }
+        ];
+
+        container.innerHTML = sections.map(sec => {
+          const items = this.draftQuestions
+            .map((q, gIdx) => ({ q, gIdx }))
+            .filter(item => (item.q.type || 'MCQ') === sec.type);
+
+          return `
+            <div class="rounded-2xl border ${sec.bg} p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold">${sec.title} (${items.length} câu)</span>
+                <button type="button" onclick="app.addDraftQuestionsCustom('${sec.type}')"
+                  class="px-3 py-1.5 rounded-xl ${sec.btnBg} font-extrabold text-xs hover:opacity-90 cursor-pointer">
+                  <i class="fa-solid fa-plus mr-1"></i> Nhập thêm câu ${sec.type === 'MCQ' ? 'Phần I' : sec.type === 'TF' ? 'Phần II' : 'Phần III'}
+                </button>
+              </div>
+              ${items.length > 0
+                ? `<div class="space-y-2.5">${items.map((it, lIdx) => renderCard(it.q, it.gIdx, lIdx)).join('')}</div>`
+                : `<div class="text-center py-3 text-xs opacity-70 bg-white/60 rounded-xl">Chưa có câu hỏi ở phần này. Bấm nút "+ Nhập thêm câu" ở góc phải để thêm tuỳ ý.</div>`
+              }
             </div>
           `;
         }).join('');
@@ -1861,6 +3031,7 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
 
         if (!title) { this.toast('Vui lòng nhập tên đề thi!', 'warning'); return; }
         if (selectedClassIds.length === 0) { this.toast('Vui lòng chọn ít nhất 1 lớp!', 'warning'); return; }
+        if (this.draftQuestions.length === 0) { this.toast('Đề thi cần có ít nhất 1 câu hỏi!', 'warning'); return; }
         if (startDateTime && endDateTime && new Date(endDateTime) <= new Date(startDateTime)) {
           this.toast('Thời điểm đóng đề phải sau thời điểm mở đề!', 'warning');
           return;
@@ -1918,7 +3089,7 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
       },
 
       // =========================================================================
-      // 4. TẠO MÃ QR CHỐNG TRÀN DỮ LIỆU & ĐĂNG NHẬP HỌC SINH
+      // 5. TẠO MÃ QR PHÒNG THI TRỰC TUYẾN & ĐĂNG NHẬP HỌC SINH LỚP THẬT
       // =========================================================================
       renderQrCodeSafely(containerEl, primaryText, fallbackText) {
         if (!containerEl) return false;
@@ -1937,7 +3108,6 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
             });
             return containerEl.querySelector('canvas, img') !== null;
           } catch (err) {
-            console.warn('QRCode overflow fallback triggered:', err);
             containerEl.innerHTML = '';
             return false;
           }
@@ -1955,7 +3125,8 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
         if (!exam) return;
         const cls = this.getClassById(exam.classId);
         const baseUrl = window.location.href.split('?')[0];
-        const shortLink = `${baseUrl}?mode=student&exam=${encodeURIComponent(exam.id)}`;
+        const rosterB64 = this.encodeRosterOnlyToBase64(exam);
+        const shortLinkWithRoster = `${baseUrl}?mode=student&exam=${encodeURIComponent(exam.id)}&cls=${encodeURIComponent(exam.classId || '')}${rosterB64 ? '&roster=' + rosterB64 : ''}`;
         const { qrUrl, fullUrl, isCompactFallback } = this.buildSafeQrShareUrl(exam);
 
         this.openModal(`
@@ -1966,14 +3137,14 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
             </div>
             <div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-5 text-center space-y-3 mb-4">
               <p class="font-bold text-slate-900">${this.escapeHtml(exam.title)}</p>
-              <p class="text-xs text-slate-600">Lớp: <strong>${cls ? this.escapeHtml(cls.name) : ''}</strong> • Mở: <strong>${this.formatDateTimeVN(exam.startDateTime)}</strong> → Đóng: <strong>${this.formatDateTimeVN(exam.endDateTime)}</strong></p>
+              <p class="text-xs text-slate-600">Lớp giao đề: <strong>${cls ? this.escapeHtml(cls.name) : ''}</strong> (${cls ? cls.students.length : 0} HS thật) • Mở: <strong>${this.formatDateTimeVN(exam.startDateTime)}</strong> → Đóng: <strong>${this.formatDateTimeVN(exam.endDateTime)}</strong></p>
               <div class="bg-white p-4 rounded-2xl inline-flex items-center justify-center shadow-md mx-auto min-w-[232px] min-h-[232px]">
                 <div id="exam-qr-canvas"></div>
               </div>
               <div id="qr-mode-note" class="text-[11px] font-semibold ${isCompactFallback ? 'text-amber-700' : 'text-emerald-700'}">
                 ${isCompactFallback
-                  ? '<i class="fa-solid fa-circle-info mr-1"></i> Đề thi dung lượng lớn: Mã QR tự động tối ưu liên kết ngắn để camera quét cực nhạy.'
-                  : '<i class="fa-solid fa-circle-check mr-1"></i> Mã QR đã nhúng trọn vẹn đề thi, khung giờ thi và danh sách lớp.'}
+                  ? '<i class="fa-solid fa-circle-info mr-1"></i> Mã QR đã ưu tiên nhúng trọn vẹn danh sách lớp thật & học sinh thật của lớp này để học sinh quét là chọn đúng tên ngay.'
+                  : `<i class="fa-solid fa-circle-check mr-1"></i> Mã QR đã đóng gói trọn vẹn đề thi + danh sách ${cls ? cls.students.length : 0} học sinh lớp ${cls ? this.escapeHtml(cls.name) : ''} (loại bỏ lớp demo).`}
               </div>
             </div>
             <div class="space-y-2 mb-3">
@@ -1989,7 +3160,7 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
                 class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs hover:bg-slate-200 cursor-pointer">
                 <i class="fa-solid fa-download mr-1"></i> Tải ảnh mã QR
               </button>
-              <button type="button" onclick="app.closeModal(); app.studentPortalLocked=true; app.lockedExamId='${exam.id}'; app.studentSessionVerified=null; app.state.role='student'; app.renderHeader(); app.renderMain(); app.openStudentQRLoginModal('${exam.id}', 'exam');"
+              <button type="button" onclick="app.simulateScanQrAsStudent('${exam.id}')"
                 class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 cursor-pointer">
                 <i class="fa-solid fa-mobile-screen-button mr-1"></i> Mở thử giao diện trên máy Học sinh
               </button>
@@ -2004,15 +3175,39 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
             qrBox.innerHTML = `<div class="text-xs text-rose-600 font-bold p-4">Không tải được thư viện QR. Vui lòng dùng nút "Sao chép link" bên dưới.</div>`;
             return;
           }
-          const res = this.renderQrCodeSafely(qrBox, qrUrl, shortLink);
+          const res = this.renderQrCodeSafely(qrBox, qrUrl, shortLinkWithRoster);
           const noteEl = document.getElementById('qr-mode-note');
           if (res.usedFallback && noteEl) {
             noteEl.className = 'text-[11px] font-semibold text-amber-700';
-            noteEl.innerHTML = '<i class="fa-solid fa-circle-info mr-1"></i> Đề thi nhiều câu hỏi: Mã QR đã tự động chuyển sang chế độ mã ngắn siêu nhạy để học sinh quét ngay.';
+            noteEl.innerHTML = '<i class="fa-solid fa-circle-info mr-1"></i> Mã QR đã chuyển sang chế độ tối ưu kèm danh sách lớp thật của giáo viên.';
           } else if (res.failed) {
             qrBox.innerHTML = `<div class="text-xs text-amber-700 font-bold p-4">Vui lòng sao chép liên kết bên dưới để gửi cho học sinh.</div>`;
           }
         });
+      },
+
+      simulateScanQrAsStudent(examId) {
+        const exam = this.state.exams.find(e => e.id === examId);
+        if (!exam) return;
+        const { fullUrl } = this.buildSafeQrShareUrl(exam);
+        const parsedParams = new URL(fullUrl).searchParams;
+        const dataParam = parsedParams.get('data');
+        if (dataParam) this._decodedQrExam = this.decodeExamPayloadFromBase64(dataParam);
+        if (Array.isArray(this._decodedQrRoster) && this._decodedQrRoster.length > 0) {
+          this._qrRosterLocked = true;
+          this.state.classes = this._decodedQrRoster.map(qrCls => ({
+            id: qrCls.id, name: qrCls.name, grade: qrCls.grade || 'Khối 12',
+            schoolYear: '2026 - 2027', subjectTeacher: '', isDemo: false, students: qrCls.students || []
+          }));
+        }
+        this.closeModal();
+        this.studentPortalLocked = true;
+        this.lockedExamId = exam.id;
+        this.studentSessionVerified = null;
+        this.state.role = 'student';
+        this.renderHeader();
+        this.renderMain();
+        this.openStudentQRLoginModal(exam.id, 'exam');
       },
 
       downloadExamQrPng(examId) {
@@ -2020,10 +3215,7 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
         const canvas = document.querySelector('#exam-qr-canvas canvas');
         const img = document.querySelector('#exam-qr-canvas img');
         const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
-        if (!dataUrl) {
-          this.toast('Chưa có ảnh QR để tải!', 'warning');
-          return;
-        }
+        if (!dataUrl) { this.toast('Chưa có ảnh QR để tải!', 'warning'); return; }
         const a = document.createElement('a');
         a.href = dataUrl;
         a.download = `Ma_QR_${(exam?.examCode || 'DeThi')}.png`;
@@ -2032,16 +3224,19 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
       },
 
       renderStudentDropdownLoginForm(targetId, targetType = 'exam') {
-        const classes = this.state.classes || [];
+        const allClasses = this.state.classes || [];
+        const nonDemo = allClasses.filter(c => !c.isDemo);
+        const classes = nonDemo.length > 0 ? nonDemo : allClasses;
+
         const targetExam = targetType === 'exam' ? this.state.exams.find(e => e.id === targetId) : null;
         const defaultClsId = this.studentSessionVerified?.classId || targetExam?.classId || (classes[0]?.id || '');
-        const selectedCls = this.getClassById(defaultClsId) || classes[0] || null;
+        const selectedCls = classes.find(c => c.id === defaultClsId) || classes[0] || null;
         const studentsOfCls = selectedCls ? (selectedCls.students || []) : [];
 
         return `
           <form onsubmit="app.handleStudentDropdownLoginSubmit(event, '${this.escapeHtml(targetId)}', '${targetType}')" class="space-y-4">
             <div>
-              <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">1. Chọn Lớp học (Danh sách do giáo viên lập) *</label>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">1. Chọn Lớp học (Danh sách thật từ mã QR của giáo viên) *</label>
               <select id="dropdown-login-class" required onchange="app.onStudentDropdownClassChange(this.value)"
                 class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-indigo-600">
                 <option value="">-- Chọn lớp của em --</option>
@@ -2050,11 +3245,11 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
             </div>
 
             <div>
-              <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">2. Chọn Họ và tên học sinh (Danh sách của lớp) *</label>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">2. Chọn Họ và tên học sinh *</label>
               <select id="dropdown-login-student" required
                 class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-indigo-600">
                 <option value="">-- Chọn đúng Họ và tên của em --</option>
-                ${studentsOfCls.map(st => `<option value="${st.id}" ${this.studentSessionVerified?.studentId === st.id ? 'selected' : ''}>${this.escapeHtml(st.fullName)} (Mã HS: ${this.escapeHtml(st.code)})</option>`).join('')}
+                ${studentsOfCls.map(st => `<option value="${st.id}" ${this.studentSessionVerified?.studentId === st.id ? 'selected' : ''}>${this.escapeHtml(st.fullName)} (${this.escapeHtml(st.code)})</option>`).join('')}
               </select>
             </div>
 
@@ -2072,7 +3267,7 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
         if (!stSelect) return;
         const students = cls ? (cls.students || []) : [];
         stSelect.innerHTML = `<option value="">-- Chọn đúng Họ và tên của em --</option>` +
-          students.map(st => `<option value="${st.id}">${this.escapeHtml(st.fullName)} (Mã HS: ${this.escapeHtml(st.code)})</option>`).join('');
+          students.map(st => `<option value="${st.id}">${this.escapeHtml(st.fullName)} (${this.escapeHtml(st.code)})</option>`).join('');
       },
 
       openStudentQRLoginModal(targetId, targetType = 'exam') {
@@ -2132,7 +3327,7 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
       },
 
       // =========================================================================
-      // 5. PHÒNG THI TRỰC TUYẾN TRÊN THIẾT BỊ HỌC SINH
+      // 6. PHÒNG THI TRỰC TUYẾN TRÊN THIẾT BỊ HỌC SINH
       // =========================================================================
       viewStudentExams() {
         const student = this.getActiveStudent();
@@ -2143,7 +3338,7 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
               <div class="text-center space-y-1.5">
                 <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-user-check"></i></div>
                 <h2 class="text-lg font-extrabold text-slate-900">Đăng nhập Phòng thi Học sinh</h2>
-                <p class="text-xs text-slate-500">Chọn Lớp và đúng Họ tên của em trong danh sách do giáo viên lập.</p>
+                <p class="text-xs text-slate-500">Chọn Lớp và đúng Họ tên của em trong danh sách thật từ mã QR của giáo viên.</p>
               </div>
               ${this.renderStudentDropdownLoginForm(targetExamId, 'exam')}
             </div>
@@ -2353,7 +3548,7 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
                     <span class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs">Câu ${s.currentIndex + 1} / ${s.questions.length} • ${QUESTION_TYPES[qType]?.shortLabel}</span>
                     <span class="text-xs font-extrabold text-amber-700">${q.points} điểm</span>
                   </div>
-                  <p class="text-base font-bold text-slate-900 leading-relaxed mb-4">${this.escapeHtml(q.text)}</p>
+                  <p class="text-base font-bold text-slate-900 leading-relaxed mb-4 whitespace-pre-line">${this.escapeHtml(q.text)}</p>
                   ${widgetHtml}
                 </div>
 
@@ -2539,43 +3734,46 @@ Chủ đề 4: Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến na
 
       toast(message, type = 'info') {
         const container = document.getElementById('toast-container');
-        const colors = { success: 'bg-emerald-600 text-white', warning: 'bg-amber-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-slate-800 text-white' };
+        const colors = { success: 'bg-emerald-600 text-white', warning: 'bg-amber-500 text-slate-950', error: 'bg-rose-600 text-white', info: 'bg-slate-900 text-white' };
         const el = document.createElement('div');
-        el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 fade-in pointer-events-auto`;
+        el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2.5 fade-in pointer-events-auto`;
         el.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${this.escapeHtml(message)}</span>`;
         container.appendChild(el);
-        setTimeout(() => el.remove(), 3400);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3400);
       },
 
       escapeHtml(str) {
-        if (str === null || str === undefined) return '';
-        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
       },
 
-      formatDateVN(iso) {
-        if (!iso) return '-';
-        const p = iso.split('-');
-        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+      formatDateVN(isoDate) {
+        if (!isoDate || !isoDate.includes('-')) return isoDate || '';
+        const [y, m, d] = isoDate.split('-');
+        return `${d}/${m}/${y}`;
       },
 
-      formatDateTimeVN(dt) {
-        if (!dt) return '-';
-        const [d, t] = dt.split('T');
-        return `${this.formatDateVN(d)} ${t || ''}`.trim();
+      formatDateTimeVN(dtStr) {
+        if (!dtStr) return '';
+        const d = new Date(dtStr);
+        if (isNaN(d.getTime())) return dtStr;
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(d.getHours())}:${pad(d.getMinutes())} ngày ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
       },
 
-      formatDuration(sec) {
-        return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      formatDuration(totalSec) {
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       },
 
       nowFormatted() {
         const d = new Date();
-        const p = n => String(n).padStart(2, '0');
-        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
       }
     };
 
-    document.addEventListener('DOMContentLoaded', () => app.init());
+    window.addEventListener('DOMContentLoaded', () => app.init());
   </script>
 </body>
 </html>
