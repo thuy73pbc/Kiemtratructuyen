@@ -499,9 +499,17 @@
             </div>
 
             <div class="flex flex-col items-center justify-center bg-slate-50 p-4 rounded-xl border">
-                <div id="qrcodeCanvas" class="bg-white p-3 rounded-lg shadow-sm"></div>
+                <div id="qrcodeCanvas" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-center"></div>
                 <p id="qrPayloadInfo" class="text-[11px] text-emerald-700 font-semibold mt-2 text-center"></p>
-                <p class="text-[11px] text-slate-500 mt-0.5 text-center">Học sinh quét mã QR sẽ tự động khóa giao diện Giáo viên, hiển thị đúng danh sách lớp & tên học sinh để làm bài.</p>
+                <p class="text-[11px] text-slate-500 mt-0.5 text-center">Học sinh quét mã QR bằng Camera điện thoại hoặc Zalo sẽ tự động khóa giao diện Giáo viên và mở thẳng bài thi.</p>
+                <div class="w-full mt-2 flex justify-center gap-2">
+                    <button type="button" onclick="downloadQrPng()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
+                        <i class="fas fa-download"></i> Tải ảnh QR (.png)
+                    </button>
+                    <button type="button" onclick="openQrFullScreenPopup()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
+                        <i class="fas fa-expand"></i> Phóng to QR chiếu lớp
+                    </button>
+                </div>
                 <div class="w-full mt-3 flex gap-2">
                     <input type="text" id="assignShareUrlInput" readonly class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-600">
                     <button type="button" onclick="copyAssignShareUrl()" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
@@ -1095,19 +1103,37 @@
         function compressPayloadString(obj) {
             const jsonStr = JSON.stringify(obj);
             if (typeof LZString !== 'undefined') {
+                // compressToEncodedURIComponent chỉ dùng ký tự ASCII an toàn URL (A-Za-z0-9+-$), không bị lỗi độ dài byte UTF-8 trong qrcode.js
                 return LZString.compressToEncodedURIComponent(jsonStr);
             }
             return btoa(unescape(encodeURIComponent(jsonStr)));
         }
 
         function decompressPayloadString(raw) {
+            if (!raw) return null;
+            // Làm sạch khoảng trắng/ký tự thừa nếu trình quét QR chèn xuống dòng hoặc mã hóa ký tự
+            let cleaned = raw.trim().replace(/\s+/g, '');
+            try {
+                if (cleaned.includes('%')) {
+                    const dec = decodeURIComponent(cleaned);
+                    if (dec) cleaned = dec;
+                }
+            } catch (e) {}
+
             let jsonStr = '';
             if (typeof LZString !== 'undefined') {
-                jsonStr = LZString.decompressFromEncodedURIComponent(raw);
+                jsonStr = LZString.decompressFromEncodedURIComponent(cleaned);
+                if (!jsonStr) {
+                    // Dự phòng trường hợp '+' bị trình duyệt hoặc app quét đổi thành dấu cách ' '
+                    jsonStr = LZString.decompressFromEncodedURIComponent(cleaned.replace(/ /g, '+'));
+                }
             }
             if (!jsonStr) {
-                jsonStr = decodeURIComponent(escape(atob(raw)));
+                try {
+                    jsonStr = decodeURIComponent(escape(atob(cleaned)));
+                } catch (e) {}
             }
+            if (!jsonStr) return null;
             return JSON.parse(jsonStr);
         }
 
@@ -1140,8 +1166,21 @@
             }));
         }
 
+        function getCleanBaseShareUrl() {
+            const href = window.location.href.split('#')[0];
+            if (href.startsWith('file://')) {
+                return href;
+            }
+            try {
+                const u = new URL(href);
+                return u.origin + u.pathname;
+            } catch (e) {
+                return href.split('?')[0];
+            }
+        }
+
         function buildQrShareUrl(ex, targetClassId, mode = 'full') {
-            const baseUrl = window.location.href.split('#')[0];
+            const baseUrl = getCleanBaseShareUrl();
             // mode = 'full': Đề + Lớp + Danh sách HS | 'no_students': Đề + Tên lớp | 'exam_only': Chỉ đề thi
             const compactPayload = {
                 v: 7,
@@ -1207,35 +1246,92 @@
             }
         }
 
-        function renderQrImageWithFallback(container, urlText, size = 210) {
+        function renderQrImageWithFallback(container, urlText, size = 280) {
             container.innerHTML = '';
-            // Thử render với các mức sửa lỗi từ L và kích thước lớn để chứa tối đa dữ liệu UTF-8
             const canvasTemp = document.createElement('div');
+            // Render ở độ phân giải cao (560px) rồi hiển thị kích thước sắc nét để từng module QR không bị nhòe trên màn hình & máy chiếu
+            const renderResolution = Math.max(520, size * 2);
             new QRCode(canvasTemp, {
                 text: urlText,
-                width: size,
-                height: size,
+                width: renderResolution,
+                height: renderResolution,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
                 correctLevel: QRCode.CorrectLevel.L
             });
-            // Chuyển sang thẻ img chuẩn để điện thoại/Zalo/Camera quét cực nhạy và dễ lưu ảnh
-            const img = canvasTemp.querySelector('img');
+
             const canvas = canvasTemp.querySelector('canvas');
-            if (img && img.src && img.src.length > 30) {
-                img.style.width = size + 'px';
-                img.style.height = size + 'px';
-                img.className = 'mx-auto block';
-                container.appendChild(img);
-            } else if (canvas) {
-                const dataUrl = canvas.toDataURL('image/png');
+            const img = canvasTemp.querySelector('img');
+            let dataUrl = '';
+            if (canvas) {
+                // Thêm viền trắng (Quiet Zone) chuẩn ISO 24px xung quanh mã QR để Camera iPhone / Android / Zalo bắt nét tức thì
+                const pad = 28;
+                const paddedCanvas = document.createElement('canvas');
+                paddedCanvas.width = canvas.width + pad * 2;
+                paddedCanvas.height = canvas.height + pad * 2;
+                const ctx = paddedCanvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, paddedCanvas.width, paddedCanvas.height);
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(canvas, pad, pad);
+                dataUrl = paddedCanvas.toDataURL('image/png');
+            } else if (img && img.src && img.src.length > 30) {
+                dataUrl = img.src;
+            }
+
+            if (dataUrl) {
                 const outImg = document.createElement('img');
                 outImg.src = dataUrl;
+                outImg.alt = 'Mã QR Đề Thi';
                 outImg.style.width = size + 'px';
                 outImg.style.height = size + 'px';
-                outImg.className = 'mx-auto block';
+                outImg.style.imageRendering = 'pixelated';
+                outImg.className = 'mx-auto block bg-white';
                 container.appendChild(outImg);
             } else {
                 container.appendChild(canvasTemp);
             }
+        }
+
+        function downloadQrPng() {
+            const imgs = document.querySelectorAll('#qrcodeCanvas img');
+            if (!imgs || imgs.length === 0) {
+                return alert('Chưa có ảnh QR để tải!');
+            }
+            const title = (document.getElementById('assignExamTitleLabel')?.innerText || 'Ma_QR_De_Thi')
+                .replace(/[^a-zA-Z0-9\u00C0-\u1EF9_-]+/g, '_');
+            imgs.forEach((img, idx) => {
+                const a = document.createElement('a');
+                a.href = img.src;
+                a.download = imgs.length > 1 ? `${title}_QR_${idx + 1}.png` : `${title}_QR.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            });
+        }
+
+        function openQrFullScreenPopup() {
+            const imgs = document.querySelectorAll('#qrcodeCanvas img');
+            if (!imgs || imgs.length === 0) return;
+            const title = document.getElementById('assignExamTitleLabel')?.innerText || 'Quét mã QR để vào phòng thi';
+            const overlay = document.createElement('div');
+            overlay.id = 'qrFullScreenOverlay';
+            overlay.className = 'fixed inset-0 bg-white z-[9999] flex flex-col items-center justify-center p-6 text-center';
+            const imgsHtml = Array.from(imgs).map((img, i) => `
+                <div class="flex flex-col items-center">
+                    <img src="${img.src}" style="width:min(70vh, 460px); height:min(70vh, 460px); image-rendering:pixelated;" class="border-4 border-slate-900 rounded-2xl shadow-lg bg-white">
+                    ${imgs.length > 1 ? `<span class="mt-2 font-bold text-base text-blue-800">Mã QR ${i + 1}/${imgs.length}</span>` : ''}
+                </div>
+            `).join('');
+            overlay.innerHTML = `
+                <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 mb-2">${title}</h2>
+                <p class="text-sm text-slate-600 mb-5">Mở Camera điện thoại hoặc Zalo và đưa vào mã QR bên dưới để làm bài</p>
+                <div class="flex flex-wrap justify-center gap-8">${imgsHtml}</div>
+                <button onclick="document.getElementById('qrFullScreenOverlay').remove()" class="mt-6 bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow">
+                    <i class="fas fa-times mr-1"></i> Đóng chế độ phóng to
+                </button>
+            `;
+            document.body.appendChild(overlay);
         }
 
         function refreshAssignQrCode() {
@@ -1263,61 +1359,75 @@
 
             const qrContainer = document.getElementById('qrcodeCanvas');
             const infoEl = document.getElementById('qrPayloadInfo');
+            const isLocalFile = window.location.protocol === 'file:';
+            const localWarning = isLocalFile
+                ? ' ⚠️ Lưu ý: Bạn đang mở file từ ổ cứng máy tính (file://) nên điện thoại học sinh không thể truy cập đường dẫn này. Hãy tải file lên GitHub Pages / Hosting HTTPS rồi mở lại để tạo QR!'
+                : '';
 
-            // Tự động phân tầng nén QR để LUÔN tạo được mã QR ngay cả khi đề thi rất dài:
-            // Mức 1: Đầy đủ Đề + Lớp + Danh sách HS (<= 2850 ký tự)
-            // Mức 2: Đề + Tên lớp, HS tự nhập tên nếu chưa có trong máy (<= 2850 ký tự)
-            // Mức 3: Chỉ Đề thi (<= 2850 ký tự)
-            // Mức 4: Đề dài hơn 2850 ký tự -> Tách thành 2 mã QR (QR 1: Đề thi, QR 2: Danh sách lớp) hoặc dùng Link trực tiếp
+            // Ngưỡng 1650 ký tự giúp mã QR giữ mật độ ô vuông vừa phải (~Version 25-28), Camera điện thoại iPhone/Android/Zalo quét cực nhanh ở khoảng cách xa!
+            const SAFE_QR_MAX_CHARS = 1650;
+
             try {
-                if (fullShareUrl.length <= 2850) {
-                    renderQrImageWithFallback(qrContainer, fullShareUrl, 210);
-                    infoEl.className = 'text-[11px] text-emerald-700 font-semibold mt-2 text-center';
-                    infoEl.innerText = `✓ Đã tạo mã QR hoàn chỉnh: nhúng ${packedClasses.length} lớp thật (${totalSt} học sinh)`;
+                if (fullShareUrl.length <= SAFE_QR_MAX_CHARS) {
+                    renderQrImageWithFallback(qrContainer, fullShareUrl, 280);
+                    infoEl.className = isLocalFile
+                        ? 'text-[11px] text-rose-700 font-semibold mt-2 text-center'
+                        : 'text-[11px] text-emerald-700 font-semibold mt-2 text-center';
+                    infoEl.innerText = `✓ Đã tạo mã QR hoàn chỉnh: nhúng ${packedClasses.length} lớp thật (${totalSt} học sinh).` + localWarning;
                     return;
                 }
 
                 const noStUrl = buildQrShareUrl(ex, targetClassId, 'no_students');
-                if (noStUrl.length <= 2850) {
-                    renderQrImageWithFallback(qrContainer, noStUrl, 210);
-                    infoEl.className = 'text-[11px] text-blue-700 font-semibold mt-2 text-center';
-                    infoEl.innerText = `✓ Đã tạo mã QR (kèm tên ${packedClasses.length} lớp - Học sinh nhập họ tên khi vào thi). Muốn có sẵn dropdown tên ${totalSt} HS, dùng nút "Chép Link" bên dưới.`;
+                if (noStUrl.length <= SAFE_QR_MAX_CHARS) {
+                    renderQrImageWithFallback(qrContainer, noStUrl, 280);
+                    infoEl.className = isLocalFile
+                        ? 'text-[11px] text-rose-700 font-semibold mt-2 text-center'
+                        : 'text-[11px] text-blue-700 font-semibold mt-2 text-center';
+                    infoEl.innerText = `✓ Đã tối ưu mật độ QR dễ quét (kèm ${packedClasses.length} lớp - Học sinh nhập họ tên khi vào thi).` + localWarning;
                     return;
                 }
 
                 const examOnlyUrl = buildQrShareUrl(ex, targetClassId, 'exam_only');
-                if (examOnlyUrl.length <= 2850) {
-                    renderQrImageWithFallback(qrContainer, examOnlyUrl, 210);
-                    infoEl.className = 'text-[11px] text-blue-700 font-semibold mt-2 text-center';
-                    infoEl.innerText = `✓ Đã tạo mã QR đề thi (tự động rút gọn danh sách lớp để vừa chuẩn QR). Học sinh quét QR sẽ nhập Lớp & Họ tên để thi ngay.`;
+                if (examOnlyUrl.length <= SAFE_QR_MAX_CHARS) {
+                    renderQrImageWithFallback(qrContainer, examOnlyUrl, 280);
+                    infoEl.className = isLocalFile
+                        ? 'text-[11px] text-rose-700 font-semibold mt-2 text-center'
+                        : 'text-[11px] text-blue-700 font-semibold mt-2 text-center';
+                    infoEl.innerText = `✓ Đã tối ưu mật độ QR đề thi (Học sinh quét QR sẽ nhập Lớp & Họ tên để thi ngay).` + localWarning;
                     return;
                 }
 
-                // Nếu bản thân nội dung đề quá dài (>2850 ký tự sau nén), chia thành 2 mã QR (Phần A & Phần B) để học sinh quét lần lượt
+                // Nếu đề quá dài (>1650 ký tự sau nén), tự động chia thành N mã QR ngắn (<1400 ký tự/mã) để camera điện thoại quét mượt 100%
                 const rawHash = examOnlyUrl.split('#qr=')[1];
-                const mid = Math.ceil(rawHash.length / 2);
-                const part1Url = window.location.href.split('#')[0] + '#qrp=1/2:' + rawHash.slice(0, mid);
-                const part2Url = window.location.href.split('#')[0] + '#qrp=2/2:' + rawHash.slice(mid);
+                const baseClean = getCleanBaseShareUrl();
+                const maxChunkLen = Math.max(600, 1450 - (baseClean.length + 15));
+                const totalChunks = Math.ceil(rawHash.length / maxChunkLen);
 
-                qrContainer.innerHTML = `
-                    <div class="grid grid-cols-2 gap-3 items-center">
+                let gridHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">`;
+                for (let i = 0; i < totalChunks; i++) {
+                    gridHtml += `
                         <div class="text-center bg-slate-50 p-2 rounded-lg border">
-                            <div id="qrSplitPart1"></div>
-                            <span class="block text-[10px] font-bold text-blue-700 mt-1">Bước 1: Quét Mã 1/2</span>
+                            <div id="qrSplitPart_${i + 1}"></div>
+                            <span class="block text-[11px] font-bold text-blue-700 mt-1">Bước ${i + 1}: Quét Mã ${i + 1}/${totalChunks}</span>
                         </div>
-                        <div class="text-center bg-slate-50 p-2 rounded-lg border">
-                            <div id="qrSplitPart2"></div>
-                            <span class="block text-[10px] font-bold text-indigo-700 mt-1">Bước 2: Quét Mã 2/2</span>
-                        </div>
-                    </div>
-                `;
-                renderQrImageWithFallback(document.getElementById('qrSplitPart1'), part1Url, 150);
-                renderQrImageWithFallback(document.getElementById('qrSplitPart2'), part2Url, 150);
-                infoEl.className = 'text-[11px] text-amber-700 font-semibold mt-2 text-center';
-                infoEl.innerText = `✓ Đề dài nên hệ thống tự chia thành 2 mã QR (Học sinh quét Mã 1/2 rồi quét tiếp Mã 2/2) hoặc gửi Link trọn gói bên dưới.`;
+                    `;
+                }
+                gridHtml += `</div>`;
+                qrContainer.innerHTML = gridHtml;
+
+                for (let i = 0; i < totalChunks; i++) {
+                    const chunk = rawHash.slice(i * maxChunkLen, (i + 1) * maxChunkLen);
+                    const partUrl = `${baseClean}#qrp=${i + 1}/${totalChunks}:${chunk}`;
+                    renderQrImageWithFallback(document.getElementById(`qrSplitPart_${i + 1}`), partUrl, 200);
+                }
+
+                infoEl.className = isLocalFile
+                    ? 'text-[11px] text-rose-700 font-semibold mt-2 text-center'
+                    : 'text-[11px] text-amber-700 font-semibold mt-2 text-center';
+                infoEl.innerText = `✓ Đề dài nên hệ thống tự chia thành ${totalChunks} mã QR độ nét cao (Học sinh quét lần lượt từ 1 đến ${totalChunks}) hoặc gửi Link trọn gói bên dưới.` + localWarning;
             } catch (e) {
                 console.error('Lỗi render QR:', e);
-                qrContainer.innerHTML = `<div class="p-3 text-xs text-rose-700 bg-rose-50 rounded-lg max-w-[240px] text-center">Không thể hiển thị ảnh QR trên trình duyệt này. Vui lòng nhấn nút <b>"Chép Link"</b> bên dưới để gửi cho học sinh!</div>`;
+                qrContainer.innerHTML = `<div class="p-3 text-xs text-rose-700 bg-rose-50 rounded-lg max-w-[260px] text-center">Không thể hiển thị ảnh QR trên trình duyệt này. Vui lòng nhấn nút <b>"Chép Link"</b> bên dưới để gửi cho học sinh!</div>`;
             }
         }
 
@@ -1769,43 +1879,58 @@
         }
 
         // ==================== INIT ====================
-        window.addEventListener('DOMContentLoaded', () => {
-            loadState();
-
+        function handleIncomingHashLaunch() {
             const currentHash = window.location.hash || '';
-            // Trường hợp 1A: Học sinh quét mã QR chia 2 phần (#qrp=1/2:... hoặc #qrp=2/2:...)
+
+            // Trường hợp 1A: Học sinh quét mã QR chia nhiều phần (#qrp=i/N:...)
             if (currentHash.startsWith('#qrp=')) {
-                const match = currentHash.match(/^#qrp=(\d+)\/(\d+):(.*)$/);
+                let decodedHash = currentHash;
+                try { decodedHash = decodeURIComponent(currentHash); } catch (e) {}
+                const match = decodedHash.match(/^#qrp=(\d+)\/(\d+):(.*)$/);
                 if (match) {
-                    const partIdx = match[1];
-                    const totalParts = match[2];
+                    const partIdx = parseInt(match[1], 10);
+                    const totalParts = parseInt(match[2], 10);
                     const chunk = match[3];
-                    sessionStorage.setItem('VTT_QR_PART_' + partIdx, chunk);
-                    const p1 = sessionStorage.getItem('VTT_QR_PART_1');
-                    const p2 = sessionStorage.getItem('VTT_QR_PART_2');
-                    if (totalParts === '2' && p1 && p2) {
-                        const decoded = decodeQrSharePayload('#qr=' + p1 + p2);
+                    // Dùng localStorage thay vì sessionStorage để khi Camera iPhone/Android/Zalo mở tab mới vẫn ghép đủ các mảnh QR!
+                    if (localStorage.getItem('VTT_QR_TOTAL') !== String(totalParts)) {
+                        for (let k = 1; k <= 10; k++) localStorage.removeItem('VTT_QR_PART_' + k);
+                        localStorage.setItem('VTT_QR_TOTAL', String(totalParts));
+                    }
+                    localStorage.setItem('VTT_QR_PART_' + partIdx, chunk);
+
+                    let combined = '';
+                    let missingParts = [];
+                    for (let k = 1; k <= totalParts; k++) {
+                        const partVal = localStorage.getItem('VTT_QR_PART_' + k);
+                        if (!partVal) missingParts.push(k);
+                        else combined += partVal;
+                    }
+
+                    if (missingParts.length === 0 && combined) {
+                        const decoded = decodeQrSharePayload('#qr=' + combined);
                         if (decoded) {
+                            for (let k = 1; k <= totalParts; k++) localStorage.removeItem('VTT_QR_PART_' + k);
+                            localStorage.removeItem('VTT_QR_TOTAL');
                             qrSharedPayload = decoded;
                             enableStudentLockedMode();
-                            return;
+                            return true;
                         }
-                    } else {
-                        enableStudentLockedMode();
-                        const loginBox = document.getElementById('studentLoginBox');
-                        if (loginBox) {
-                            loginBox.innerHTML = `
-                                <div class="text-center space-y-3 py-6">
-                                    <div class="w-14 h-14 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto text-2xl">
-                                        <i class="fas fa-qrcode"></i>
-                                    </div>
-                                    <h3 class="text-lg font-bold text-slate-800">Đã nhận Mã QR ${partIdx}/${totalParts}</h3>
-                                    <p class="text-xs text-slate-600">Vui lòng mở camera quét tiếp <b>Mã QR ${partIdx === '1' ? '2/2' : '1/2'}</b> trên màn hình của giáo viên để hoàn tất mở đề thi.</p>
-                                </div>
-                            `;
-                        }
-                        return;
                     }
+
+                    enableStudentLockedMode();
+                    const loginBox = document.getElementById('studentLoginBox');
+                    if (loginBox) {
+                        loginBox.innerHTML = `
+                            <div class="text-center space-y-3 py-6">
+                                <div class="w-14 h-14 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto text-2xl">
+                                    <i class="fas fa-qrcode"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-800">Đã nhận Mã QR ${partIdx}/${totalParts}</h3>
+                                <p class="text-xs text-slate-600">Vui lòng mở camera quét tiếp <b>Mã QR số ${missingParts.join(', ')}/${totalParts}</b> trên màn hình của giáo viên để hoàn tất mở đề thi.</p>
+                            </div>
+                        `;
+                    }
+                    return true;
                 }
             }
 
@@ -1815,7 +1940,22 @@
                 if (decoded) {
                     qrSharedPayload = decoded;
                     enableStudentLockedMode();
-                    return;
+                    return true;
+                } else {
+                    enableStudentLockedMode();
+                    const loginBox = document.getElementById('studentLoginBox');
+                    if (loginBox) {
+                        loginBox.innerHTML = `
+                            <div class="text-center space-y-3 py-6">
+                                <div class="w-14 h-14 bg-rose-100 text-rose-700 rounded-full flex items-center justify-center mx-auto text-2xl">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-800">Không thể đọc dữ liệu từ mã QR</h3>
+                                <p class="text-xs text-slate-600">Đường dẫn mã QR bị cắt bớt hoặc thiếu ký tự. Vui lòng quét lại mã QR rõ nét hơn hoặc mở trực tiếp đường link giáo viên gửi.</p>
+                            </div>
+                        `;
+                    }
+                    return true;
                 }
             }
 
@@ -1828,12 +1968,28 @@
                     exSelect.value = targetExamId;
                     exSelect.disabled = true;
                 }
+                return true;
+            }
+
+            return false;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+
+            if (handleIncomingHashLaunch()) {
                 return;
             }
 
             // Trường hợp 3: Giáo viên mở hệ thống quản lý
             renderClassList();
             if (appState.classes.length > 0) selectClass(appState.classes[0].id);
+        });
+
+        window.addEventListener('hashchange', () => {
+            if (isQrStudentLaunch()) {
+                window.location.reload();
+            }
         });
     </script>
 </body>
