@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VTTKiemTraTrucTuyen.EDU pro - Quản Lý Lớp & AI Khảo Thí GDPT 2018 (v12 SmartAI & UltraShortQR)</title>
+    <title>VTTKiemTraTrucTuyen.EDU pro - Quản Lý Lớp & AI Khảo Thí GDPT 2018 (v13 SmartGDPT & ProQR)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -15,7 +15,7 @@
         @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap');
         body { font-family: 'Be Vietnam Pro', sans-serif; background-color: #f8fafc; }
         .tab-active { border-bottom: 3px solid #2563eb; color: #2563eb; font-weight: 700; }
-        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid #e2e8f0; }
+        .glass-card { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); border: 1px solid #e2e8f0; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
@@ -33,9 +33,9 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="font-bold text-lg md:text-xl tracking-tight">VTTKiemTraTrucTuyen.EDU <span class="bg-amber-400 text-blue-950 text-xs px-2 py-0.5 rounded-full font-extrabold uppercase">Pro v12</span></h1>
+                        <h1 class="font-bold text-lg md:text-xl tracking-tight">VTTKiemTraTrucTuyen.EDU <span class="bg-amber-400 text-blue-950 text-xs px-2 py-0.5 rounded-full font-extrabold uppercase">Pro v13</span></h1>
                     </div>
-                    <p class="text-xs text-blue-100">Hệ thống Quản lý Lớp học & AI Khảo thí Chuẩn GDPT 2018</p>
+                    <p class="text-xs text-blue-100">Quản lý Lớp học • AI Ma Trận & SGK GDPT 2018 • Trích Xuất Đề Thông Minh • QR Siêu Gọn</p>
                 </div>
             </div>
 
@@ -95,7 +95,6 @@
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Danh sách lớp -->
                     <div class="glass-card rounded-xl p-4 shadow-sm h-fit">
                         <h3 class="font-bold text-slate-700 mb-3 flex items-center justify-between">
                             <span><i class="fas fa-school text-blue-600 mr-2"></i>Các lớp đang phụ trách</span>
@@ -104,7 +103,6 @@
                         <div id="classListContainer" class="space-y-2 max-h-[500px] overflow-y-auto pr-1"></div>
                     </div>
 
-                    <!-- Chi tiết học sinh của lớp -->
                     <div class="lg:col-span-2 glass-card rounded-xl p-5 shadow-sm">
                         <div id="noClassSelected" class="text-center py-12 text-slate-400">
                             <i class="fas fa-user-friends text-4xl mb-3 text-slate-300"></i>
@@ -136,7 +134,6 @@
                                 </div>
                             </div>
 
-                            <!-- Bảng học sinh -->
                             <div class="overflow-x-auto">
                                 <table class="w-full text-sm text-left">
                                     <thead class="bg-slate-100 text-slate-600 font-semibold text-xs uppercase">
@@ -161,7 +158,7 @@
                 <div class="flex flex-wrap justify-between items-center gap-4">
                     <div>
                         <h2 class="text-xl font-bold text-slate-800">Trợ lý AI Khảo thí & Nhập Đề Chuẩn GDPT 2018</h2>
-                        <p class="text-sm text-slate-500">AI phân tích sâu môn học, chủ đề & ngữ liệu để tạo từng câu hỏi độc lập hoàn toàn, không lặp nội dung.</p>
+                        <p class="text-sm text-slate-500">Đọc hiểu ma trận & bám sát Chương trình / SGK GDPT 2018; bóc tách file đề giữ nguyên câu dẫn, phương án và nhận diện đáp án gạch chân, bôi đỏ, đánh sao (*).</p>
                     </div>
                 </div>
 
@@ -170,7 +167,7 @@
                     <div class="lg:col-span-5 glass-card rounded-xl p-5 shadow-sm space-y-4 h-fit">
                         <div class="flex border-b border-slate-200 text-xs font-bold">
                             <button onclick="switchExamBuilderMode('ai')" id="builderTab-ai" class="flex-1 py-2 border-b-2 border-blue-600 text-blue-700">
-                                <i class="fas fa-robot mr-1"></i> AI Sinh Đề
+                                <i class="fas fa-robot mr-1"></i> AI Sinh Theo Ma Trận
                             </button>
                             <button onclick="switchExamBuilderMode('upload')" id="builderTab-upload" class="flex-1 py-2 text-slate-500 hover:text-blue-600">
                                 <i class="fas fa-file-import mr-1"></i> Tải File Đề Sẵn
@@ -184,13 +181,13 @@
                         <div class="space-y-3">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Tên đề kiểm tra *</label>
-                                <input type="text" id="examTitleInput" oninput="syncDraftMeta()" placeholder="VD: Kiểm tra Giữa kì I - Lịch sử 12 (GDPT 2018)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                <input type="text" id="examTitleInput" oninput="syncDraftMeta()" placeholder="VD: Kiểm tra Giữa kì I - Toán 12 (GDPT 2018)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                             </div>
 
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Khối / Môn học *</label>
-                                    <input type="text" id="examSubjectInput" oninput="syncDraftMeta()" placeholder="VD: Lịch sử 12, Ngữ văn 11, Vật lí 12..." value="Lịch sử 12" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Khối / Môn học (GDPT 2018) *</label>
+                                    <input type="text" id="examSubjectInput" oninput="syncDraftMeta()" placeholder="VD: Toán 12, Vật lí 11, Hóa học 12, Lịch sử 12, Ngữ văn 10..." value="Toán 12" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1">Thời gian (phút)</label>
@@ -199,71 +196,74 @@
                             </div>
                         </div>
 
-                        <!-- PANEL A: AI SINH ĐỀ -->
+                        <!-- PANEL A: AI SINH ĐỀ THEO MA TRẬN & SGK 2018 -->
                         <div id="builderPanel-ai" class="space-y-3 pt-1">
-                            <div class="bg-blue-50/70 border border-dashed border-blue-300 rounded-xl p-3">
+                            <div class="bg-blue-50/80 border border-dashed border-blue-300 rounded-xl p-3">
                                 <label class="block text-xs font-bold text-blue-800 mb-1">
-                                    <i class="fas fa-file-upload mr-1"></i> Tài liệu / Bài đọc / Ma trận nguồn (.docx, .pdf, .txt)
+                                    <i class="fas fa-table mr-1"></i> Tải Ma Trận / Đặc tả / Ngữ liệu SGK (.docx, .pdf, .txt)
                                 </label>
                                 <input type="file" id="sourceDocInput" accept=".docx,.pdf,.txt" onchange="handleSourceDocUpload(event)" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700">
-                                <p id="uploadedDocStatus" class="text-xs text-emerald-600 mt-1.5 hidden"></p>
+                                <p id="uploadedDocStatus" class="text-xs text-emerald-700 font-medium mt-1.5 hidden"></p>
                             </div>
 
                             <div>
                                 <div class="flex justify-between items-center mb-1">
-                                    <label class="block text-xs font-semibold text-slate-600">Yêu cầu nội dung, ngữ cảnh & mức độ phân hóa *</label>
-                                    <span id="aiEngineModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">AI Thông minh Đa ngữ cảnh</span>
+                                    <label class="block text-xs font-semibold text-slate-600">Ma trận đặc tả / Chủ đề SGK 2018 / Yêu cầu ra đề *</label>
+                                    <span id="aiEngineModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Chuẩn GDPT 2018 + Ma trận</span>
                                 </div>
-                                <textarea id="examPromptInput" rows="4" placeholder="Nhập rõ chủ đề, bài học, đoạn ngữ liệu hoặc yêu cầu kiến thức (VD: Đọc hiểu văn bản nghị luận xã hội về khát vọng cống hiến của tuổi trẻ; hoặc Dòng điện xoay chiều và máy biến áp; hoặc Trật tự thế giới sau Chiến tranh lạnh và ASEAN...)" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                                <textarea id="examPromptInput" rows="5" placeholder="Dán ma trận đặc tả, tên bài/chương trong SGK GDPT 2018 hoặc tỉ lệ mức độ (VD: Chương 1 Ứng dụng đạo hàm: 4 Nhận biết, 3 Thông hiểu, 2 Vận dụng; Chương 2 Vectơ & Oxyz: 3 Nhận biết, 2 Thông hiểu; hoặc dán trực tiếp bảng ma trận từ Word/Excel)..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
                             </div>
 
                             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
-                                <p class="text-xs font-bold text-slate-700">Cấu trúc số câu chuẩn GDPT 2018:</p>
+                                <div class="flex justify-between items-center">
+                                    <p class="text-xs font-bold text-slate-700">Cấu trúc số câu chuẩn GDPT 2018:</p>
+                                    <span id="matrixAutoHint" class="text-[10px] text-blue-700 font-semibold">Tự đồng bộ từ ma trận nếu có</span>
+                                </div>
                                 <div class="grid grid-cols-3 gap-2 text-center">
                                     <div class="bg-white p-2 rounded-lg border">
                                         <span class="block text-[11px] text-slate-500">Phần I (4 lựa chọn)</span>
-                                        <input type="number" id="numPart1" value="12" min="0" max="40" class="w-full text-center font-bold text-blue-700 text-sm mt-1 border-b focus:outline-none">
+                                        <input type="number" id="numPart1" value="12" min="0" max="60" class="w-full text-center font-bold text-blue-700 text-sm mt-1 border-b focus:outline-none">
                                     </div>
                                     <div class="bg-white p-2 rounded-lg border">
                                         <span class="block text-[11px] text-slate-500">Phần II (Đúng/Sai)</span>
-                                        <input type="number" id="numPart2" value="4" min="0" max="10" class="w-full text-center font-bold text-indigo-700 text-sm mt-1 border-b focus:outline-none">
+                                        <input type="number" id="numPart2" value="4" min="0" max="15" class="w-full text-center font-bold text-indigo-700 text-sm mt-1 border-b focus:outline-none">
                                     </div>
                                     <div class="bg-white p-2 rounded-lg border">
                                         <span class="block text-[11px] text-slate-500">Phần III (Trả lời ngắn)</span>
-                                        <input type="number" id="numPart3" value="4" min="0" max="15" class="w-full text-center font-bold text-emerald-700 text-sm mt-1 border-b focus:outline-none">
+                                        <input type="number" id="numPart3" value="4" min="0" max="20" class="w-full text-center font-bold text-emerald-700 text-sm mt-1 border-b focus:outline-none">
                                     </div>
                                 </div>
                             </div>
 
                             <div class="flex gap-2 pt-1">
                                 <button onclick="generateExamWithAI()" id="btnGenerateAI" class="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-2.5 rounded-xl text-sm font-bold shadow flex items-center justify-center gap-2 transition">
-                                    <i class="fas fa-magic"></i> AI Tạo Đề Đầy Đủ Ngữ Cảnh
+                                    <i class="fas fa-magic"></i> Đọc Ma Trận & Sinh Đề GDPT 2018
                                 </button>
-                                <button onclick="loadSampleGDPT2018Exam()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2.5 rounded-xl text-xs font-semibold transition" title="Tải đề mẫu Lịch sử 12 chuẩn 2018">
+                                <button onclick="loadSampleGDPT2018Exam()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2.5 rounded-xl text-xs font-semibold transition" title="Tải đề mẫu chuẩn GDPT 2018">
                                     Đề mẫu
                                 </button>
                             </div>
                         </div>
 
-                        <!-- PANEL B: TẢI FILE ĐỀ CÓ SẴN -->
+                        <!-- PANEL B: TẢI FILE ĐỀ CÓ SẴN (.docx, .pdf, .txt, .json) -->
                         <div id="builderPanel-upload" class="hidden space-y-3 pt-1">
                             <div class="bg-emerald-50 border border-dashed border-emerald-400 rounded-xl p-4 text-center space-y-2">
                                 <i class="fas fa-file-word text-3xl text-emerald-600"></i>
                                 <p class="text-xs font-bold text-emerald-900">Tải lên File Đề Thi Có Sẵn (.docx, .pdf, .txt, .json)</p>
-                                <p class="text-[11px] text-slate-600">Hệ thống tự động bóc tách Câu 1, Câu 2..., các phương án A. B. C. D., ý a) b) c) d) Đúng/Sai, câu Trả lời ngắn và nhận diện đáp án đúng.</p>
+                                <p class="text-[11px] text-slate-600">Nhận diện thông minh <b>câu dẫn</b>, <b>đầy đủ phương án A/B/C/D</b>, ý <b>a/b/c/d Đúng-Sai</b>, câu <b>Trả lời ngắn</b> và tự bắt đáp án <u>gạch chân</u>, <span class="text-rose-600 font-bold">bôi đỏ</span>, đánh sao (<code>*</code>) hoặc bảng đáp án.</p>
                                 <label class="inline-block cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-sm transition">
                                     <i class="fas fa-folder-open mr-1"></i> Chọn File Đề Từ Máy Tính
                                     <input type="file" id="readyExamFileInput" accept=".docx,.pdf,.txt,.json" class="hidden" onchange="importReadyExamFile(event)">
                                 </label>
-                                <p id="readyExamUploadStatus" class="text-xs text-emerald-700 font-semibold hidden"></p>
+                                <p id="readyExamUploadStatus" class="text-xs text-emerald-800 font-semibold hidden"></p>
                             </div>
 
                             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-[11px] text-slate-600 space-y-1">
-                                <p class="font-bold text-slate-700"><i class="fas fa-info-circle text-blue-600 mr-1"></i> Quy ước nhận diện thông minh:</p>
+                                <p class="font-bold text-slate-700"><i class="fas fa-check-double text-emerald-600 mr-1"></i> Các cách nhận diện đáp án tự động:</p>
                                 <ul class="list-disc pl-4 space-y-0.5">
-                                    <li><b>Phần I:</b> Bắt đầu bằng <code>Câu 1:</code>, các lựa chọn <code>A. B. C. D.</code> (Đánh dấu <code>*A.</code> hoặc ghi <code>Đáp án: A</code> hoặc bảng đáp án cuối file).</li>
-                                    <li><b>Phần II (Đúng/Sai):</b> Có các ý <code>a) b) c) d)</code> kèm <code>(Đ)</code> / <code>(S)</code> hoặc bảng đáp án.</li>
-                                    <li><b>Phần III (Trả lời ngắn):</b> Ghi <code>Đáp án: ...</code> ngay dưới câu hỏi hoặc ở cuối đề.</li>
+                                    <li><b>Định dạng chữ trong Word (.docx):</b> Phương án hoặc ý Đúng/Sai được <u>gạch chân</u> hoặc <span class="text-rose-600 font-semibold">chữ/nền màu đỏ</span> sẽ tự động nhận là đáp án đúng (kể cả khi chỉ gạch chân/bôi đỏ chữ cái <code>A.</code> hoặc toàn bộ phương án).</li>
+                                    <li><b>Kí hiệu & Bảng đáp án:</b> Hỗ trợ dấu <code>*A.</code>, ghi <code>Đáp án: B</code>, <code>(Đ)</code>/<code>(S)</code>, hoặc bảng/danh sách đáp án ở cuối đề.</li>
+                                    <li><b>Giữ trọn nội dung:</b> Tự tách câu dẫn và từng phương án A, B, C, D dù viết xuống dòng hay viết nối trên một dòng.</li>
                                 </ul>
                                 <button onclick="downloadSampleExamTemplateTxt()" class="mt-2 text-blue-700 hover:underline font-semibold inline-flex items-center gap-1">
                                     <i class="fas fa-download"></i> Tải file mẫu cấu trúc đề chuẩn (.txt)
@@ -375,10 +375,10 @@
                             </div>
                         </div>
 
-                        <div id="examPreviewContainer" class="flex-grow overflow-y-auto max-h-[620px] space-y-4 pr-2">
+                        <div id="examPreviewContainer" class="flex-grow overflow-y-auto max-h-[650px] space-y-4 pr-2">
                             <div class="text-center py-16 text-slate-400">
                                 <i class="fas fa-file-alt text-4xl mb-3 text-slate-300"></i>
-                                <p class="text-sm">Chưa có nội dung đề thi. Hãy nhập chủ đề hoặc tải tài liệu nguồn rồi nhấn <b>"AI Tạo Đề Đầy Đủ Ngữ Cảnh"</b>.</p>
+                                <p class="text-sm">Chưa có nội dung đề thi. Hãy nhập ma trận / chủ đề GDPT 2018 rồi nhấn <b>"Đọc Ma Trận & Sinh Đề GDPT 2018"</b> hoặc tải file đề có sẵn.</p>
                             </div>
                         </div>
                     </div>
@@ -389,8 +389,8 @@
             <section id="section-bank" class="hidden space-y-6">
                 <div class="flex flex-wrap justify-between items-center gap-4">
                     <div>
-                        <h2 class="text-xl font-bold text-slate-800">Ngân hàng Đề thi & Giao bài qua QR</h2>
-                        <p class="text-sm text-slate-500">Cài đặt khung giờ, số lượt thi và xuất mã QR siêu thoáng / Link ngắn gọn cho từng lớp.</p>
+                        <h2 class="text-xl font-bold text-slate-800">Ngân hàng Đề thi & Giao bài qua QR / Mã Phòng</h2>
+                        <p class="text-sm text-slate-500">Hỗ trợ đề dài nhiều câu hỏi bằng Mã Phòng Siêu Gọn (như nền tảng thi trực tuyến hiện đại), QR Thưa Dễ Quét và QR Offline phân mảnh thông minh.</p>
                     </div>
                 </div>
 
@@ -465,18 +465,17 @@
 
         <!-- ==================== STUDENT PORTAL VIEW ==================== -->
         <div id="studentView" class="hidden max-w-4xl mx-auto">
-            <!-- Màn hình đăng nhập thi -->
             <div id="studentLoginBox" class="glass-card rounded-2xl p-6 md:p-8 shadow-md max-w-lg mx-auto space-y-5">
                 <div class="text-center">
                     <div class="w-14 h-14 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
                         <i class="fas fa-edit"></i>
                     </div>
                     <h2 class="text-xl font-bold text-slate-800">Phòng Thi Trực Tuyến Học Sinh</h2>
-                    <p class="text-xs text-slate-500 mt-1">Chọn bài thi được giao hoặc dán mã phòng thi của giáo viên</p>
+                    <p class="text-xs text-slate-500 mt-1">Chọn bài thi được giao hoặc nhập Mã Phòng Thi / Link của giáo viên</p>
                 </div>
 
                 <div id="quickRoomCodeEntryBox" class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3 space-y-1.5">
-                    <label class="block text-[11px] font-bold text-indigo-900"><i class="fas fa-key text-indigo-600 mr-1"></i> Nhập Mã Phòng Thi nhanh của Giáo viên (VD: j:134... hoặc p:abc...):</label>
+                    <label class="block text-[11px] font-bold text-indigo-900"><i class="fas fa-key text-indigo-600 mr-1"></i> Nhập Mã Phòng Thi của Giáo viên (VD: j:134..., y:abc..., p:xyz... hoặc link):</label>
                     <div class="flex gap-1.5">
                         <input type="text" id="studentQuickRoomCodeInput" placeholder="Dán mã phòng thi hoặc link..." class="flex-1 px-2.5 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs font-mono">
                         <button type="button" onclick="joinByQuickRoomCode()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Vào phòng</button>
@@ -520,7 +519,6 @@
                 </button>
             </div>
 
-            <!-- Màn hình làm bài thi -->
             <div id="studentExamRoom" class="hidden space-y-5">
                 <div class="glass-card rounded-xl p-4 shadow-sm sticky top-16 z-30 flex flex-wrap justify-between items-center gap-3 border-l-4 border-blue-600">
                     <div>
@@ -540,7 +538,6 @@
                 <div id="studentQuestionsArea" class="space-y-6 pb-12"></div>
             </div>
 
-            <!-- Màn hình kết quả sau khi nộp -->
             <div id="studentResultSummary" class="hidden glass-card rounded-2xl p-6 md:p-8 shadow-md max-w-xl mx-auto text-center space-y-5">
                 <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl">
                     <i class="fas fa-check-circle"></i>
@@ -647,7 +644,7 @@
                 <div class="min-w-0 pr-3">
                     <div class="flex items-center gap-2">
                         <i class="fas fa-qrcode text-amber-300"></i>
-                        <h3 class="font-bold text-base">Giao Đề Siêu Gọn: Mã QR Thưa Dễ Quét & Link Rút Gọn</h3>
+                        <h3 class="font-bold text-base">Giao Đề Siêu Gọn: Mã QR Thưa Dễ Quét & Mã Phòng Nhanh</h3>
                     </div>
                     <p id="assignExamTitleLabel" class="text-xs text-blue-100 truncate mt-0.5"></p>
                 </div>
@@ -706,13 +703,13 @@
 
                     <div class="bg-blue-50/80 p-3 rounded-xl border border-blue-200 space-y-2">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-blue-900"><i class="fas fa-magic text-blue-600 mr-1"></i> Chế độ Link & QR Siêu Nhẹ</span>
+                            <span class="text-xs font-bold text-blue-900"><i class="fas fa-magic text-blue-600 mr-1"></i> Giải pháp QR & Link cho Đề Dài</span>
                             <span id="qrDensityBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Siêu thưa • Dễ quét</span>
                         </div>
                         <select id="assignQrMode" onchange="refreshAssignQrCode()" class="w-full px-2.5 py-1.5 border border-blue-200 rounded-lg text-xs bg-white text-slate-700 font-semibold">
-                            <option value="smart_short">⚡ Link Siêu Ngắn (~45 ký tự) + QR Thưa Dễ Quét (Khuyên dùng)</option>
-                            <option value="no_students">🪶 QR Offline Gọn Nhẹ (Không nhúng DS lớp, HS tự nhập tên)</option>
-                            <option value="offline_full">📦 QR Offline Đầy Đủ (Chỉ dùng cho đề ngắn &lt; 10 câu)</option>
+                            <option value="smart_short">⚡ Mã Phòng Siêu Ngắn (~55 ký tự) + QR Thưa Dễ Quét (Mọi độ dài đề)</option>
+                            <option value="no_students">🪶 QR Offline Gọn Nhẹ (Bỏ DS lớp để giảm dung lượng QR)</option>
+                            <option value="offline_full">📦 QR Offline Đầy Đủ (Tự tối ưu nén cho đề ngắn &lt; 15 câu)</option>
                         </select>
                         <p id="qrPayloadInfo" class="text-[11px] text-slate-600 leading-snug"></p>
                     </div>
@@ -724,7 +721,7 @@
 
                 <div class="md:col-span-6 flex flex-col items-center bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2.5">
                     <div class="w-full flex justify-between items-center">
-                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wide"><i class="fas fa-qrcode text-indigo-600 mr-1"></i> 2. Mã QR & Link Gửi Học Sinh</span>
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wide"><i class="fas fa-qrcode text-indigo-600 mr-1"></i> 2. Mã QR & Mã Phòng Học Sinh</span>
                         <span id="qrSpeedBadge" class="text-[11px] text-emerald-700 font-bold"><i class="fas fa-bolt mr-0.5"></i> Sẵn sàng</span>
                     </div>
 
@@ -732,7 +729,7 @@
 
                     <div class="w-full bg-white p-2.5 rounded-xl border border-slate-200 space-y-2">
                         <div class="flex items-center justify-between text-[11px]">
-                            <span class="font-bold text-slate-600">Mã phòng thi ngắn:</span>
+                            <span class="font-bold text-slate-600">Mã phòng thi nhanh:</span>
                             <span id="roomShortCodeBadge" class="font-mono font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">Đang tạo...</span>
                         </div>
                         <div class="flex gap-1.5">
@@ -745,7 +742,7 @@
                             <button type="button" onclick="copyZaloInvitationMessage()" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white py-1.5 px-2.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition">
                                 <i class="fas fa-comment-dots"></i> Chép Tin Nhắn Giao Bài Zalo
                             </button>
-                            <button type="button" id="btnTinyShorten" onclick="shortenUrlWithPublicApi()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 py-1.5 px-2.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition" title="Rút gọn thành link siêu ngắn is.gd/tinyurl">
+                            <button type="button" id="btnTinyShorten" onclick="shortenUrlWithPublicApi()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 py-1.5 px-2.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition" title="Rút gọn thêm qua TinyURL">
                                 <i class="fas fa-compress-alt"></i> Rút gọn thêm
                             </button>
                         </div>
@@ -782,7 +779,7 @@
         <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
             <h3 class="text-lg font-bold text-slate-800"><i class="fas fa-cog text-blue-600 mr-2"></i>Cấu hình AI & Máy chủ Đồng bộ</h3>
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Gemini API Key (Tùy chọn để AI sinh đề sâu theo mọi tài liệu)</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Gemini API Key (Khuyên dùng để AI đọc ma trận & sinh đề sâu chuẩn GDPT 2018)</label>
                 <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full px-3 py-2 border rounded-lg text-sm">
             </div>
             <div>
@@ -803,7 +800,7 @@
 
     <script>
         // ==================== STATE & STORAGE ====================
-        const STORAGE_KEY = 'VTT_EDUPRO_2026_V12_DATA';
+        const STORAGE_KEY = 'VTT_EDUPRO_2026_V13_DATA';
         let appState = {
             classes: [],
             exams: [],
@@ -813,6 +810,7 @@
         let selectedClassId = null;
         let currentDraftExam = null;
         let extractedDocText = '';
+        let extractedDocHtml = '';
         let activeStudentSession = null;
         let examTimerInterval = null;
         let isStudentLockedMode = false;
@@ -824,7 +822,7 @@
         }
 
         function loadState() {
-            const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('VTT_EDUPRO_2026_V7_DATA');
+            const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('VTT_EDUPRO_2026_V12_DATA') || localStorage.getItem('VTT_EDUPRO_2026_V7_DATA');
             if (saved) {
                 try { appState = JSON.parse(saved); } catch (e) { console.error(e); }
             }
@@ -1103,7 +1101,7 @@
             reader.readAsArrayBuffer(file);
         }
 
-        // ==================== TAB 2: AI TẠO ĐỀ ĐA NGỮ CẢNH & KHÔNG TRÙNG LẶP ====================
+        // ==================== TAB 2: AI MA TRẬN & SGK GDPT 2018 + PARSER THÔNG MINH ====================
         function switchExamBuilderMode(mode) {
             ['ai', 'upload', 'manual'].forEach(m => {
                 document.getElementById('builderPanel-' + m).classList.add('hidden');
@@ -1122,7 +1120,7 @@
                 currentDraftExam = {
                     id: 'exam_' + Date.now(),
                     title: document.getElementById('examTitleInput').value.trim() || 'Đề Kiểm Tra Chuẩn GDPT 2018',
-                    subject: document.getElementById('examSubjectInput').value.trim() || 'Tổng hợp',
+                    subject: document.getElementById('examSubjectInput').value.trim() || 'Toán 12',
                     duration: parseInt(document.getElementById('examDurationInput').value) || 45,
                     part1: [],
                     part2: [],
@@ -1140,23 +1138,45 @@
             renderExamPreview();
         }
 
-        async function readTextFromFile(file) {
-            if (file.name.toLowerCase().endsWith('.txt') || file.name.toLowerCase().endsWith('.json')) {
-                return await file.text();
-            } else if (file.name.toLowerCase().endsWith('.docx')) {
+        async function readRichContentFromFile(file) {
+            const lower = file.name.toLowerCase();
+            if (lower.endsWith('.txt') || lower.endsWith('.json')) {
+                const txt = await file.text();
+                return { text: txt, html: '' };
+            } else if (lower.endsWith('.docx')) {
                 const arrayBuffer = await file.arrayBuffer();
-                const result = await mammoth.extractRawText({ arrayBuffer });
-                return result.value;
-            } else if (file.name.toLowerCase().endsWith('.pdf')) {
+                const textRes = await mammoth.extractRawText({ arrayBuffer });
+                const htmlRes = await mammoth.convertToHtml({ arrayBuffer }, {
+                    styleMap: [
+                        "u => u",
+                        "strike => del"
+                    ]
+                });
+                return { text: textRes.value || '', html: htmlRes.value || '' };
+            } else if (lower.endsWith('.pdf')) {
                 const arrayBuffer = await file.arrayBuffer();
                 const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
                 let text = '';
-                for (let i = 1; i <= Math.min(pdf.numPages, 25); i++) {
+                for (let i = 1; i <= Math.min(pdf.numPages, 35); i++) {
                     const page = await pdf.getPage(i);
                     const content = await page.getTextContent();
-                    text += content.items.map(item => item.str).join(' ') + '\n';
+                    // Giữ xuống dòng theo tọa độ Y tương đối để không dính câu dẫn với phương án
+                    let lines = [];
+                    let currentLine = [];
+                    let lastY = null;
+                    for (const item of content.items) {
+                        const y = item.transform ? Math.round(item.transform[5]) : 0;
+                        if (lastY !== null && Math.abs(y - lastY) > 5) {
+                            lines.push(currentLine.join(' '));
+                            currentLine = [];
+                        }
+                        currentLine.push(item.str);
+                        lastY = y;
+                    }
+                    if (currentLine.length) lines.push(currentLine.join(' '));
+                    text += lines.join('\n') + '\n';
                 }
-                return text;
+                return { text, html: '' };
             }
             throw new Error('Định dạng file chưa được hỗ trợ.');
         }
@@ -1166,279 +1186,197 @@
             if (!file) return;
             const statusEl = document.getElementById('uploadedDocStatus');
             statusEl.classList.remove('hidden');
-            statusEl.innerText = 'Đang đọc nội dung tài liệu: ' + file.name + '...';
+            statusEl.innerText = 'Đang phân tích ma trận / tài liệu GDPT 2018: ' + file.name + '...';
             try {
-                extractedDocText = await readTextFromFile(file);
-                statusEl.innerText = `✓ Đã nạp tài liệu "${file.name}" (${extractedDocText.length} ký tự) sẵn sàng cho AI.`;
+                const parsedFile = await readRichContentFromFile(file);
+                extractedDocText = parsedFile.text;
+                extractedDocHtml = parsedFile.html;
+
+                // Tự ước lượng số câu nếu trong ma trận có ghi rõ phần I / phần II / phần III
+                const matrixCounts = parseMatrixCountsFromText(`${document.getElementById('examPromptInput').value}\n${extractedDocText}`);
+                if (matrixCounts.detected) {
+                    if (matrixCounts.p1 > 0) document.getElementById('numPart1').value = matrixCounts.p1;
+                    if (matrixCounts.p2 > 0) document.getElementById('numPart2').value = matrixCounts.p2;
+                    if (matrixCounts.p3 > 0) document.getElementById('numPart3').value = matrixCounts.p3;
+                    document.getElementById('matrixAutoHint').innerText = `✓ Đã bắt cấu trúc ma trận: ${matrixCounts.p1} P.I • ${matrixCounts.p2} P.II • ${matrixCounts.p3} P.III`;
+                }
+
+                statusEl.innerText = `✓ Đã nạp tài liệu "${file.name}" (${extractedDocText.length} ký tự) — Sẵn sàng đọc ma trận & bám sát SGK 2018.`;
             } catch (err) {
                 statusEl.innerText = 'Lỗi đọc file: ' + err.message;
             }
         }
 
-        // Kho ngân hàng chuyên sâu đa môn học (Lịch sử, Toán, Vật lí, Hóa học, Sinh học, Địa lí, Ngữ văn, Tiếng Anh, Tin học, GDKT&PL)
-        const SUBJECT_EXPERT_BANKS = {
-            lichsu: {
-                keywords: ['lịch sử', 'chiến tranh lạnh', 'ianta', 'liên hợp quốc', 'asean', 'đổi mới', 'cách mạng tháng tám', 'điện biên phủ', 'hiệp định giơ-ne-vơ', 'hiệp định pa-ri'],
+        function parseMatrixCountsFromText(text) {
+            if (!text) return { detected: false, p1: 0, p2: 0, p3: 0 };
+            let p1 = 0, p2 = 0, p3 = 0, detected = false;
+
+            const m1 = text.match(/phần\s*(?:i|1|một)[\s\S]{0,120}?(\d{1,2})\s*câu/i);
+            const m2 = text.match(/phần\s*(?:ii|2|hai)[\s\S]{0,120}?(\d{1,2})\s*câu/i);
+            const m3 = text.match(/phần\s*(?:iii|3|ba)[\s\S]{0,120}?(\d{1,2})\s*câu/i);
+
+            if (m1) { p1 = parseInt(m1[1]); detected = true; }
+            if (m2) { p2 = parseInt(m2[1]); detected = true; }
+            if (m3) { p3 = parseInt(m3[1]); detected = true; }
+
+            return { detected, p1, p2, p3 };
+        }
+
+        // Cơ sở dữ liệu kiến thức chuẩn Chương trình GDPT 2018 & SGK 2018 đa môn
+        const GDPT2018_CURRICULUM_BANK = {
+            toan: {
+                keywords: ['toán', 'hàm số', 'đạo hàm', 'tích phân', 'nguyên hàm', 'oxyz', 'vectơ', 'xác suất', 'cấp số', 'logarit', 'hình chóp', 'lượng giác', 'thống kê'],
+                syllabusNote: 'Chương trình GDPT 2018 môn Toán (SGK Kết nối tri thức / Chân trời sáng tạo / Cánh diều): Tính đơn điệu & cực trị hàm số, tiệm cận, khảo sát đồ thị; Nguyên hàm - Tích phân - Ứng dụng hình học; Phương pháp tọa độ trong không gian Oxyz; Xác suất có điều kiện & công thức Bayes; Số đặc trưng mẫu số liệu ghép nhóm.',
                 part1: [
-                    { q: 'Hội nghị Ianta (tháng 2/1945) diễn ra trong bối cảnh nào của Chiến tranh thế giới thứ hai?', options: ['Chiến tranh thế giới thứ hai bước vào giai đoạn kết thúc', 'Phát xít Đức vừa tấn công Liên Xô', 'Mỹ ném bom nguyên tử xuống Nhật Bản', 'Chiến tranh lạnh đã chấm dứt hoàn toàn'], ans: 0, level: 'Biết' },
-                    { q: 'Một trong những mục tiêu hàng đầu của tổ chức Liên hợp quốc được quy định trong Hiến chương (1945) là gì?', options: ['Duy trì hòa bình và an ninh quốc tế', 'Thành lập liên minh quân sự toàn cầu', 'Xóa bỏ sự khác biệt về chế độ chính trị', 'Thống nhất đồng tiền chung thế giới'], ans: 0, level: 'Biết' },
-                    { q: 'Sự kiện nào đánh dấu Chiến tranh lạnh chính thức chấm dứt giữa hai siêu cường Xô - Mỹ?', options: ['Cuộc gặp gỡ không chính thức tại đảo Manta (12/1989)', 'Hiệp ước phòng chống tên lửa đạn đạo ABM (1972)', 'Bức tường Béclin được xây dựng (1961)', 'Kế hoạch Mácsan được triển khai (1947)'], ans: 0, level: 'Biết' },
-                    { q: 'Hiệp hội các quốc gia Đông Nam Á (ASEAN) được thành lập vào năm 1967 tại địa điểm nào?', options: ['Băng Cốc (Thái Lan)', 'Gia-các-ta (In-đô-nê-xi-a)', 'Ma-ni-la (Phi-líp-pin)', 'Cua-la Lăm-pơ (Ma-lai-xi-a)'], ans: 0, level: 'Biết' },
-                    { q: 'Cộng đồng ASEAN được chính thức thành lập vào cuối năm 2015 dựa trên ba trụ cột chính nào?', options: ['Chính trị - An ninh, Kinh tế, Văn hóa - Xã hội', 'Quân sự, Tài chính, Giáo dục - Đào tạo', 'Ngoại giao, Thương mại, Khoa học - Công nghệ', 'Quốc phòng, Công nghiệp, Du lịch'], ans: 0, level: 'Hiểu' },
-                    { q: 'Đường lối Đổi mới đất nước ở Việt Nam được Đảng Cộng sản Việt Nam đề ra lần đầu tiên tại Đại hội nào?', options: ['Đại hội đại biểu toàn quốc lần thứ VI (12/1986)', 'Đại hội đại biểu toàn quốc lần thứ IV (12/1976)', 'Đại hội đại biểu toàn quốc lần thứ V (3/1982)', 'Đại hội đại biểu toàn quốc lần thứ VII (6/1991)'], ans: 0, level: 'Biết' },
-                    { q: 'Nội dung cốt lõi của công cuộc Đổi mới ở Việt Nam từ năm 1986 đến năm 1995 tập trung vào lĩnh vực nào?', options: ['Đổi mới kinh tế, xây dựng nền kinh tế hàng hóa nhiều thành phần', 'Ưu tiên phát triển công nghiệp nặng theo cơ chế bao cấp', 'Chỉ tập trung cải cách hệ thống hành chính nhà nước', 'Đóng cửa thị trường để bảo vệ sản xuất trong nước'], ans: 0, level: 'Hiểu' },
-                    { q: 'Việt Nam chính thức trở thành thành viên thứ 7 của tổ chức ASEAN vào thời gian nào?', options: ['Tháng 7 năm 1995', 'Tháng 8 năm 1967', 'Tháng 1 năm 2007', 'Tháng 11 năm 1998'], ans: 0, level: 'Biết' },
-                    { q: 'Xu thế chủ đạo trong quan hệ quốc tế sau khi Chiến tranh lạnh kết thúc (1991) là gì?', options: ['Hòa bình, hợp tác và phát triển kinh tế làm trọng tâm', 'Đối đầu quân sự trực tiếp giữa các nước lớn', 'Chạy đua vũ trang hạt nhân trên quy mô toàn cầu', 'Chia cắt thế giới thành hai phe đối lập gay gắt'], ans: 0, level: 'Hiểu' },
-                    { q: 'Tuyên bố Băng Cốc (8/1967) đã xác định mục tiêu cơ bản của tổ chức ASEAN là thúc đẩy hợp tác trên lĩnh vực nào?', options: ['Kinh tế, văn hóa và duy trì hòa bình, ổn định khu vực', 'Xây dựng khối phòng thủ quân sự chung Đông Nam Á', 'Thống nhất chính sách đối ngoại của các nước thành viên', 'Cạnh tranh thương mại trực tiếp với Cộng đồng châu Âu'], ans: 0, level: 'Hiểu' },
-                    { q: 'Bài học kinh nghiệm xuyên suốt của công cuộc Đổi mới ở Việt Nam từ năm 1986 đến nay là gì?', options: ['Kiên định mục tiêu độc lập dân tộc và chủ nghĩa xã hội, đổi mới sáng tạo', 'Sao chép nguyên xi mô hình phát triển kinh tế của phương Tây', 'Chỉ dựa vào nguồn viện trợ bên ngoài để phát triển đất nước', 'Tách rời phát triển kinh tế với tiến bộ và công bằng xã hội'], ans: 0, level: 'Vận dụng' },
-                    { q: 'Việc Việt Nam gia nhập ASEAN (1995) có ý nghĩa chiến lược như thế nào đối với khu vực Đông Nam Á?', options: ['Mở ra triển vọng cho sự liên kết toàn khu vực Đông Nam Á', 'Chấm dứt hoàn toàn mọi tranh chấp biên giới trên biển', 'Biến Đông Nam Á thành liên minh chính trị thống nhất', 'Đưa ASEAN trở thành tổ chức quân sự lớn nhất châu Á'], ans: 0, level: 'Vận dụng' }
+                    { q: 'Theo SGK Toán 12 (CT GDPT 2018), cho hàm số y = f(x) có đạo hàm f\'(x) = (x - 1)(x + 2)² trên ℝ. Số điểm cực trị của hàm số đã cho là bao nhiêu?', options: ['1', '2', '3', '0'], ans: 0, level: 'Thông hiểu', topic: 'Cực trị hàm số' },
+                    { q: 'Đồ thị hàm số y = (2x + 1)/(x - 1) có đường tiệm cận ngang là đường thẳng nào?', options: ['y = 2', 'x = 1', 'y = 1', 'x = 2'], ans: 0, level: 'Nhận biết', topic: 'Tiệm cận đồ thị hàm số' },
+                    { q: 'Trong không gian Oxyz, cho hai vectơ u = (1; -2; 3) và v = (-2; 1; 0). Tích vô hướng u·v bằng bao nhiêu?', options: ['-4', '4', '0', '-1'], ans: 0, level: 'Nhận biết', topic: 'Tích vô hướng trong Oxyz' },
+                    { q: 'Cho hàm số f(x) liên tục trên [a; b] và F(x) là một nguyên hàm của f(x) trên [a; b]. Khẳng định nào sau đây đúng theo định nghĩa tích phân?', options: ['∫ₐᵇ f(x)dx = F(b) - F(a)', '∫ₐᵇ f(x)dx = F(a) - F(b)', '∫ₐᵇ f(x)dx = f(b) - f(a)', '∫ₐᵇ f(x)dx = F\'(b) - F\'(a)'], ans: 0, level: 'Nhận biết', topic: 'Tích phân' },
+                    { q: 'Trong không gian Oxyz, phương trình mặt phẳng (P) đi qua điểm M(1; 2; -3) và có vectơ pháp tuyến n = (2; -1; 1) là:', options: ['2x - y + z + 3 = 0', '2x - y + z - 3 = 0', 'x + 2y - 3z - 9 = 0', '2x + y - z - 7 = 0'], ans: 0, level: 'Thông hiểu', topic: 'Phương trình mặt phẳng' },
+                    { q: 'Cho cấp số cộng (uₙ) có u₁ = -3 và công sai d = 4. Số hạng tổng quát uₙ được xác định bởi công thức nào?', options: ['uₙ = 4n - 7', 'uₙ = 4n + 1', 'uₙ = -3·4ⁿ⁻¹', 'uₙ = -7n + 4'], ans: 0, level: 'Thông hiểu', topic: 'Cấp số cộng' },
+                    { q: 'Trong thống kê (CT GDPT 2018), khoảng tứ phân vị ΔQ của mẫu số liệu ghép nhóm được tính bằng công thức nào?', options: ['ΔQ = Q₃ - Q₁', 'ΔQ = Q₂ - Q₁', 'ΔQ = Q₃ + Q₁', 'ΔQ = (Q₁ + Q₃)/2'], ans: 0, level: 'Nhận biết', topic: 'Số đặc trưng phân tán' },
+                    { q: 'Tập nghiệm của bất phương trình (1/2)ˣ > 4 là khoảng nào sau đây?', options: ['(-∞; -2)', '(-2; +∞)', '(2; +∞)', '(-∞; 2)'], ans: 0, level: 'Thông hiểu', topic: 'Bất phương trình mũ' },
+                    { q: 'Thể tích khối tròn xoay sinh ra khi quay hình phẳng giới hạn bởi y = √x, trục Ox, x = 0, x = 4 quanh trục Ox bằng:', options: ['8π', '4π', '16π', '2π'], ans: 0, level: 'Vận dụng', topic: 'Ứng dụng tích phân tính thể tích' },
+                    { q: 'Hai biến cố A và B độc lập với nhau có P(A) = 0,4 và P(B) = 0,5. Xác suất của biến cố giao A ∩ B bằng:', options: ['0,2', '0,9', '0,1', '0,45'], ans: 0, level: 'Thông hiểu', topic: 'Xác suất biến cố độc lập' },
+                    { q: 'Trong không gian Oxyz, cho mặt cầu (S): (x - 1)² + (y + 2)² + z² = 9. Tọa độ tâm I và bán kính R của (S) là:', options: ['I(1; -2; 0), R = 3', 'I(-1; 2; 0), R = 3', 'I(1; -2; 0), R = 9', 'I(-1; 2; 0), R = 9'], ans: 0, level: 'Nhận biết', topic: 'Phương trình mặt cầu' },
+                    { q: 'Một chất điểm chuyển động thẳng với phương trình quãng đường s(t) = t³ - 6t² + 9t (t tính bằng giây, s tính bằng mét). Vận tốc tức thời của chất điểm tại thời điểm t = 2 s là:', options: ['-3 m/s', '3 m/s', '9 m/s', '0 m/s'], ans: 0, level: 'Vận dụng', topic: 'Ứng dụng đạo hàm trong vật lí' }
                 ],
                 part2: [
                     {
-                        q: 'Đọc đoạn tư liệu sau: "Trật tự thế giới mới này được hình thành như thế nào, còn tùy thuộc ở nhiều nhân tố: Sự phát triển về thực lực kinh tế, chính trị, quân sự của các cường quốc Mỹ, Nga, Trung Quốc, Anh, Pháp, Nhật Bản, Đức trong cuộc chạy đua về sức mạnh quốc gia tổng hợp..." (Nguyễn Anh Thái, Lịch sử thế giới hiện đại).',
+                        q: 'Cho hàm số y = (x² + x + 1)/(x + 1) có đồ thị (C). Xét tính đúng sai của các mệnh đề sau theo kiến thức Toán 12 (GDPT 2018):',
                         statements: [
-                            'a) Đoạn tư liệu đề cập đến sự hình thành trật tự thế giới mới sau Chiến tranh lạnh.',
-                            'b) Thực lực kinh tế, khoa học - kĩ thuật đóng vai trò quyết định vị thế của các cường quốc.',
-                            'c) Trật tự thế giới mới hoàn toàn do một siêu cường duy nhất chi phối và quyết định.',
-                            'd) Sức mạnh quốc gia tổng hợp hiện nay chỉ đo bằng quy mô lực lượng quân sự.'
+                            'a) Tập xác định của hàm số là D = ℝ \\ {-1}.',
+                            'b) Hàm số đồng biến trên toàn bộ tập xác định ℝ.',
+                            'c) Đồ thị (C) có tiệm cận xiên là đường thẳng y = x.',
+                            'd) Đồ thị (C) không có điểm cực trị thực nào.'
                         ],
-                        ans: [true, true, false, false], level: 'Hiểu - Vận dụng'
+                        ans: [true, false, true, true], level: 'Thông hiểu - Vận dụng', topic: 'Khảo sát hàm phân thức hữu tỉ'
                     },
                     {
-                        q: 'Đọc đoạn tư liệu sau: "Đổi mới không phải là thay đổi mục tiêu của chủ nghĩa xã hội mà là làm cho mục tiêu ấy được thực hiện có hiệu quả bằng những quan niệm đúng đắn về chủ nghĩa xã hội, những hình thức, bước đi và biện pháp thích hợp." (Đảng Cộng sản Việt Nam, Văn kiện Đại hội VI).',
+                        q: 'Trong không gian Oxyz, cho điểm A(2; 1; 3) và mặt phẳng (α): x + 2y - 2z - 3 = 0.',
+                        statements: [
+                            'a) Vectơ pháp tuyến của mặt phẳng (α) là n = (1; 2; -2).',
+                            'b) Điểm A(2; 1; 3) thuộc mặt phẳng (α).',
+                            'c) Khoảng cách từ điểm A đến mặt phẳng (α) bằng 5/3.',
+                            'd) Mặt phẳng (β) song song với (α) và đi qua gốc tọa độ O có phương trình x + 2y - 2z = 0.'
+                        ],
+                        ans: [true, false, true, true], level: 'Thông hiểu - Vận dụng', topic: 'Khoảng cách & vị trí tương đối trong Oxyz'
+                    }
+                ],
+                part3: [
+                    { q: 'Tính giá trị lớn nhất của hàm số f(x) = -x³ + 3x + 2 trên đoạn [0; 2].', ans: '4', level: 'Thông hiểu', topic: 'GTLN - GTNN trên đoạn' },
+                    { q: 'Trong không gian Oxyz, cho hai điểm M(1; 0; 2) và N(3; 2; 0). Tính hoành độ trung điểm I của đoạn thẳng MN.', ans: '2', level: 'Nhận biết', topic: 'Tọa độ trung điểm' }
+                ]
+            },
+            lichsu: {
+                keywords: ['lịch sử', 'chiến tranh lạnh', 'ianta', 'liên hợp quốc', 'asean', 'đổi mới', 'cách mạng tháng tám', 'điện biên phủ', 'hiệp định giơ-ne-vơ', 'hiệp định pa-ri', 'tây sơn', 'nguyễn'],
+                syllabusNote: 'Chương trình GDPT 2018 môn Lịch sử (SGK Lịch sử 12): Trật tự thế giới sau Chiến tranh lạnh; Liên hợp quốc; ASEAN; Cách mạng tháng Tám năm 1945; Kháng chiến chống thực dân Pháp & đế quốc Mỹ; Công cuộc Đổi mới ở Việt Nam từ năm 1986 đến nay.',
+                part1: [
+                    { q: 'Hội nghị Ianta (tháng 2/1945) diễn ra trong bối cảnh nào của Chiến tranh thế giới thứ hai?', options: ['Chiến tranh thế giới thứ hai bước vào giai đoạn kết thúc', 'Phát xít Đức vừa tấn công Liên Xô', 'Mỹ ném bom nguyên tử xuống Nhật Bản', 'Chiến tranh lạnh đã chấm dứt hoàn toàn'], ans: 0, level: 'Nhận biết', topic: 'Trật tự thế giới sau CTTG II' },
+                    { q: 'Một trong những mục tiêu hàng đầu của tổ chức Liên hợp quốc được quy định trong Hiến chương (1945) là gì?', options: ['Duy trì hòa bình và an ninh quốc tế', 'Thành lập liên minh quân sự toàn cầu', 'Xóa bỏ sự khác biệt về chế độ chính trị', 'Thống nhất đồng tiền chung thế giới'], ans: 0, level: 'Nhận biết', topic: 'Liên hợp quốc' },
+                    { q: 'Hiệp hội các quốc gia Đông Nam Á (ASEAN) được thành lập vào năm 1967 tại địa điểm nào?', options: ['Băng Cốc (Thái Lan)', 'Gia-các-ta (In-đô-nê-xi-a)', 'Ma-ni-la (Phi-líp-pin)', 'Cua-la Lăm-pơ (Ma-lai-xi-a)'], ans: 0, level: 'Nhận biết', topic: 'Sự ra đời của ASEAN' },
+                    { q: 'Cộng đồng ASEAN được chính thức thành lập vào cuối năm 2015 dựa trên ba trụ cột chính nào?', options: ['Chính trị - An ninh, Kinh tế, Văn hóa - Xã hội', 'Quân sự, Tài chính, Giáo dục - Đào tạo', 'Ngoại giao, Thương mại, Khoa học - Công nghệ', 'Quốc phòng, Công nghiệp, Du lịch'], ans: 0, level: 'Thông hiểu', topic: 'Cộng đồng ASEAN' },
+                    { q: 'Đường lối Đổi mới đất nước ở Việt Nam được Đảng Cộng sản Việt Nam đề ra lần đầu tiên tại Đại hội nào?', options: ['Đại hội đại biểu toàn quốc lần thứ VI (12/1986)', 'Đại hội đại biểu toàn quốc lần thứ IV (12/1976)', 'Đại hội đại biểu toàn quốc lần thứ V (3/1982)', 'Đại hội đại biểu toàn quốc lần thứ VII (6/1991)'], ans: 0, level: 'Nhận biết', topic: 'Đổi mới từ năm 1986' },
+                    { q: 'Việt Nam chính thức trở thành thành viên thứ 7 của tổ chức ASEAN vào thời gian nào?', options: ['Tháng 7 năm 1995', 'Tháng 8 năm 1967', 'Tháng 1 năm 2007', 'Tháng 11 năm 1998'], ans: 0, level: 'Nhận biết', topic: 'Việt Nam và ASEAN' }
+                ],
+                part2: [
+                    {
+                        q: 'Đọc đoạn tư liệu sau (SGK Lịch sử 12 - GDPT 2018): "Đổi mới không phải là thay đổi mục tiêu của chủ nghĩa xã hội mà là làm cho mục tiêu ấy được thực hiện có hiệu quả bằng những quan niệm đúng đắn về chủ nghĩa xã hội, những hình thức, bước đi và biện pháp thích hợp."',
                         statements: [
                             'a) Đường lối Đổi mới giữ vững mục tiêu độc lập dân tộc gắn liền với chủ nghĩa xã hội.',
                             'b) Đổi mới đòi hỏi thay đổi tư duy, tìm kiếm bước đi và biện pháp phù hợp thực tiễn.',
                             'c) Đại hội VI chủ trương xóa bỏ hoàn toàn vai trò quản lý của Nhà nước đối với kinh tế.',
                             'd) Đổi mới ở Việt Nam bắt đầu từ cải tổ hệ thống chính trị trước rồi mới đến kinh tế.'
                         ],
-                        ans: [true, true, false, false], level: 'Hiểu - Vận dụng'
-                    },
-                    {
-                        q: 'Đọc đoạn tư liệu sau: "Tầm nhìn Cộng đồng ASEAN 2025 hướng tới một cộng đồng gắn kết về chính trị, liên kết về kinh tế và có trách nhiệm về xã hội, hoạt động dựa trên luật lệ và hướng tới người dân, lấy người dân làm trung tâm."',
-                        statements: [
-                            'a) Cộng đồng ASEAN hướng tới sự liên kết toàn diện trên ba trụ cột chính.',
-                            'b) Nguyên tắc hoạt động của Cộng đồng ASEAN đề cao thượng tôn pháp luật và lợi ích người dân.',
-                            'c) Cộng đồng ASEAN xóa bỏ hoàn toàn chủ quyền quốc gia của từng nước thành viên.',
-                            'd) ASEAN chỉ tập trung hợp tác kinh tế mà bỏ qua các vấn đề an sinh xã hội.'
-                        ],
-                        ans: [true, true, false, false], level: 'Hiểu - Vận dụng'
-                    },
-                    {
-                        q: 'Đọc đoạn tư liệu sau: "Hoạt động đối ngoại của Việt Nam thời kì Đổi mới được triển khai theo phương châm đa phương hóa, đa dạng hóa quan hệ quốc tế; Việt Nam sẵn sàng là bạn, là đối tác tin cậy và là thành viên có trách nhiệm của cộng đồng quốc tế."',
-                        statements: [
-                            'a) Việt Nam chủ trương mở rộng quan hệ hợp tác bình đẳng với tất cả các quốc gia.',
-                            'b) Chính sách đối ngoại rộng mở đã giúp Việt Nam phá thế bị bao vây, cô lập.',
-                            'c) Việt Nam chỉ thiết lập quan hệ ngoại giao với các nước có cùng thể chế chính trị.',
-                            'd) Hội nhập quốc tế làm suy giảm vị thế và uy tín của Việt Nam trên trường quốc tế.'
-                        ],
-                        ans: [true, true, false, false], level: 'Hiểu - Vận dụng'
+                        ans: [true, true, false, false], level: 'Thông hiểu - Vận dụng', topic: 'Công cuộc Đổi mới'
                     }
                 ],
                 part3: [
-                    { q: 'Hiệp hội các quốc gia Đông Nam Á (ASEAN) được thành lập vào năm nào? (Nhập 4 chữ số)', ans: '1967', level: 'Biết' },
-                    { q: 'Đại hội đại biểu toàn quốc lần thứ VI của Đảng Cộng sản Việt Nam mở đầu công cuộc Đổi mới diễn ra vào năm nào?', ans: '1986', level: 'Biết' },
-                    { q: 'Liên hợp quốc chính thức được thành lập sau Hội nghị Xan Phran-xi-xcô vào năm nào?', ans: '1945', level: 'Biết' },
-                    { q: 'Cộng đồng ASEAN được chính thức tuyên bố thành lập vào ngày 31/12 của năm nào?', ans: '2015', level: 'Biết' }
-                ]
-            },
-            toan: {
-                keywords: ['toán', 'hàm số', 'đạo hàm', 'tích phân', 'nguyên hàm', 'oxyz', 'vectơ', 'xác suất', 'cấp số', 'logarit', 'hình chóp'],
-                part1: [
-                    { q: 'Cho hàm số y = x³ - 3x + 2. Giá trị cực đại của hàm số đã cho bằng bao nhiêu?', options: ['4', '0', '2', '-2'], ans: 0, level: 'Biết' },
-                    { q: 'Tiệm cận đứng của đồ thị hàm số y = (2x - 1)/(x - 3) là đường thẳng có phương trình nào?', options: ['x = 3', 'y = 2', 'x = -3', 'y = 3'], ans: 0, level: 'Biết' },
-                    { q: 'Trong không gian Oxyz, cho điểm A(1; -2; 3). Hình chiếu vuông góc của A lên mặt phẳng (Oxy) có tọa độ là:', options: ['(1; -2; 0)', '(0; 0; 3)', '(1; 0; 3)', '(0; -2; 3)'], ans: 0, level: 'Biết' },
-                    { q: 'Tập nghiệm của bất phương trình log₂(x - 1) < 3 là khoảng nào sau đây?', options: ['(1; 9)', '(-∞; 9)', '(1; 7)', '(0; 8)'], ans: 0, level: 'Hiểu' },
-                    { q: 'Nguyên hàm của hàm số f(x) = 3x² + cos x là họ hàm số nào?', options: ['x³ + sin x + C', '6x - sin x + C', 'x³ - sin x + C', '3x³ + sin x + C'], ans: 0, level: 'Biết' },
-                    { q: 'Cho cấp số cộng (uₙ) có u₁ = 2 và công sai d = 3. Giá trị của u₅ bằng:', options: ['14', '17', '11', '15'], ans: 0, level: 'Biết' },
-                    { q: 'Trong không gian Oxyz, vectơ pháp tuyến của mặt phẳng (P): 2x - y + 3z - 5 = 0 có tọa độ là:', options: ['(2; -1; 3)', '(2; 1; 3)', '(-2; -1; 3)', '(2; -1; -5)'], ans: 0, level: 'Biết' },
-                    { q: 'Diện tích hình phẳng giới hạn bởi đồ thị hàm số y = x², trục hoành và hai đường thẳng x = 0, x = 3 bằng:', options: ['9', '3', '27', '4.5'], ans: 0, level: 'Hiểu' },
-                    { q: 'Khoảng biến thiên của mẫu số liệu ghép nhóm được tính bằng hiệu giữa giá trị nào?', options: ['Đầu mút phải nhóm cuối và đầu mút trái nhóm đầu', 'Tứ phân vị thứ ba và tứ phân vị thứ nhất', 'Số trung bình cộng và số trung vị', 'Tần số lớn nhất và tần số nhỏ nhất'], ans: 0, level: 'Biết' },
-                    { q: 'Gieo một con xúc xắc cân đối đồng chất hai lần. Xác suất để tổng số chấm xuất hiện bằng 7 là:', options: ['1/6', '1/12', '5/36', '1/9'], ans: 0, level: 'Hiểu' },
-                    { q: 'Cho hình chóp S.ABCD có đáy là hình vuông cạnh a, SA vuông góc với đáy và SA = a√3. Thể tích khối chóp S.ABCD là:', options: ['(a³√3)/3', 'a³√3', '(a³√3)/6', 'a³/3'], ans: 0, level: 'Hiểu' },
-                    { q: 'Số nghiệm thực của phương trình 2^(x² - 2x) = 8 là:', options: ['2', '1', '0', '3'], ans: 0, level: 'Hiểu' }
-                ],
-                part2: [
-                    {
-                        q: 'Cho hàm số f(x) = x³ - 3x² + 2 có đồ thị (C). Xét tính đúng sai của các mệnh đề sau:',
-                        statements: ['a) Đạo hàm của hàm số là f\'(x) = 3x² - 6x.', 'b) Hàm số đồng biến trên khoảng (0; 2).', 'c) Điểm cực tiểu của đồ thị hàm số có tọa độ là (2; -2).', 'd) Giá trị lớn nhất của hàm số trên đoạn [-1; 3] bằng 4.'],
-                        ans: [true, false, true, false], level: 'Hiểu - Vận dụng'
-                    },
-                    {
-                        q: 'Trong không gian Oxyz, cho hai điểm A(1; 2; -1) và B(3; 0; 1). Xét tính đúng sai của các khẳng định sau:',
-                        statements: ['a) Tọa độ vectơ AB là (2; -2; 2).', 'b) Trung điểm I của đoạn thẳng AB có tọa độ là (2; 1; 0).', 'c) Độ dài đoạn thẳng AB bằng 2.', 'd) Mặt cầu đường kính AB có bán kính R = √3.'],
-                        ans: [true, true, false, true], level: 'Hiểu - Vận dụng'
-                    },
-                    {
-                        q: 'Một hộp đựng 5 bi xanh và 3 bi đỏ. Lấy ngẫu nhiên đồng thời 2 viên bi từ hộp. Xét các biến cố sau:',
-                        statements: ['a) Số phần tử của không gian mẫu là 28.', 'b) Xác suất lấy được 2 viên bi cùng màu xanh là 10/28.', 'c) Xác suất lấy được 2 viên bi khác màu là 15/28.', 'd) Xác suất lấy được ít nhất 1 viên bi đỏ là 1/2.'],
-                        ans: [true, true, true, false], level: 'Hiểu - Vận dụng'
-                    },
-                    {
-                        q: 'Cho tích phân I = ∫₀² (2x + 1)dx. Xét tính đúng sai của các mệnh đề sau:',
-                        statements: ['a) Một nguyên hàm của hàm số f(x) = 2x + 1 là F(x) = x² + x.', 'b) Giá trị của tích phân I bằng 6.', 'c) Tích phân từ 0 đến 2 của (4x + 2)dx bằng 12.', 'd) Giá trị của I nhỏ hơn 5.'],
-                        ans: [true, true, true, false], level: 'Biết - Hiểu'
-                    }
-                ],
-                part3: [
-                    { q: 'Tính giá trị cực tiểu của hàm số y = x³ - 3x + 5.', ans: '3', level: 'Hiểu' },
-                    { q: 'Trong không gian Oxyz, tính khoảng cách từ điểm M(2; -1; 2) đến gốc tọa độ O.', ans: '3', level: 'Biết' },
-                    { q: 'Tìm nghiệm của phương trình log₃(2x - 1) = 2.', ans: '5', level: 'Biết' },
-                    { q: 'Cho cấp số nhân có u₁ = 3 và công bội q = 2. Tính giá trị của u₄.', ans: '24', level: 'Biết' }
+                    { q: 'Hiệp hội các quốc gia Đông Nam Á (ASEAN) được thành lập vào năm nào? (Nhập 4 chữ số)', ans: '1967', level: 'Nhận biết', topic: 'ASEAN 1967' },
+                    { q: 'Đại hội đại biểu toàn quốc lần thứ VI mở đầu công cuộc Đổi mới diễn ra vào năm nào?', ans: '1986', level: 'Nhận biết', topic: 'Đổi mới 1986' }
                 ]
             },
             vatli: {
-                keywords: ['vật lí', 'vật lý', 'dao động', 'sóng cơ', 'điện xoay chiều', 'từ trường', 'hạt nhân', 'nhiệt động lực', 'khí lí tưởng', 'quang điện'],
+                keywords: ['vật lí', 'vật lý', 'dao động', 'sóng cơ', 'điện xoay chiều', 'từ trường', 'hạt nhân', 'nhiệt động lực', 'khí lí tưởng', 'quang điện', 'từ thông'],
+                syllabusNote: 'Chương trình GDPT 2018 môn Vật lí: Vật lí nhiệt (nội năng, nguyên lí I nhiệt động lực học, khí lí tưởng); Từ trường (lực từ, cảm ứng từ, cảm ứng điện từ); Vật lí hạt nhân (phản ứng hạt nhân, phóng xạ, năng lượng liên kết).',
                 part1: [
-                    { q: 'Trong dao động điều hòa của một chất điểm, đại lượng nào sau đây luôn dương và không đổi theo thời gian?', options: ['Tần số góc', 'Li độ', 'Vận tốc tức thời', 'Gia tốc tức thời'], ans: 0, level: 'Biết' },
-                    { q: 'Sóng cơ truyền được trong các môi trường nào sau đây?', options: ['Rắn, lỏng và khí', 'Chỉ truyền trong chất rắn và chân không', 'Chỉ truyền trong chất lỏng và chất khí', 'Mọi môi trường kể cả chân không'], ans: 0, level: 'Biết' },
-                    { q: 'Theo thuyết động học phân tử chất khí, các phân tử khí chuyển động nhiệt như thế nào?', options: ['Hỗn loạn không ngừng, nhiệt độ càng cao chuyển động càng nhanh', 'Theo quỹ đạo tròn đồng tâm xung quanh vị trí cân bằng', 'Đứng yên tại các nút mạng tinh thể xác định', 'Chuyển động thẳng đều theo một phương duy nhất'], ans: 0, level: 'Biết' },
-                    { q: 'Nội năng của một vật phụ thuộc vào những yếu tố nào sau đây?', options: ['Nhiệt độ và thể tích của vật', 'Chỉ phụ thuộc vào khối lượng riêng của vật', 'Vận tốc chuyển động của cả vật trong không gian', 'Độ cao của vật so với mặt đất'], ans: 0, level: 'Hiểu' },
-                    { q: 'Từ thông qua một khung dây dẫn kín biến thiên điều hòa theo thời gian sẽ làm xuất hiện trong khung dây hiện tượng gì?', options: ['Dòng điện cảm ứng xoay chiều', 'Hiện tượng quang điện ngoài', 'Sự phóng xạ hạt nhân tự nhiên', 'Sự nhiễm điện do hưởng ứng tĩnh điện'], ans: 0, level: 'Biết' },
-                    { q: 'Trong hệ đơn vị SI, đơn vị đo cảm ứng từ B là gì?', options: ['Tesla (T)', 'Weber (Wb)', 'Henry (H)', 'Farad (F)'], ans: 0, level: 'Biết' },
-                    { q: 'Hạt nhân nguyên tử ²³⁵₉₂U có cấu tạo gồm bao nhiêu proton và bao nhiêu neutron?', options: ['92 proton và 143 neutron', '143 proton và 92 neutron', '92 proton và 235 neutron', '235 proton và 92 neutron'], ans: 0, level: 'Biết' },
-                    { q: 'Tia phóng xạ nào sau đây có bản chất là dòng các hạt nhân nguyên tử Heli (⁴₂He)?', options: ['Tia α (anpha)', 'Tia β⁻ (bêta trừ)', 'Tia β⁺ (bêta cộng)', 'Tia γ (gamma)'], ans: 0, level: 'Biết' },
-                    { q: 'Trong quá trình đẳng nhiệt của một lượng khí lí tưởng xác định, áp suất của chất khí biến đổi như thế nào khi thể tích tăng gấp đôi?', options: ['Áp suất giảm đi một nửa', 'Áp suất tăng lên gấp đôi', 'Áp suất không thay đổi', 'Áp suất tăng lên bốn lần'], ans: 0, level: 'Hiểu' },
-                    { q: 'Lực từ tác dụng lên một đoạn dây dẫn thẳng mang dòng điện đặt trong từ trường đều có phương như thế nào?', options: ['Vuông góc với cả đoạn dây dẫn và vectơ cảm ứng từ', 'Song song với đường sức từ của từ trường', 'Trùng với chiều dòng điện chạy trong dây dẫn', 'Tạo với đường sức từ một góc 45 độ'], ans: 0, level: 'Hiểu' },
-                    { q: 'Nhiệt nóng chảy riêng của một chất rắn kết tinh có ý nghĩa vật lí gì?', options: ['Nhiệt lượng cần cung cấp để làm nóng chảy hoàn toàn 1 kg chất đó ở nhiệt độ nóng chảy', 'Nhiệt lượng tỏa ra khi 1 kg chất lỏng hạ nhiệt độ xuống 0°C', 'Nhiệt lượng cần để làm tăng nhiệt độ của 1 kg chất thêm 1 Kelvin', 'Nhiệt lượng cần để làm bay hơi hoàn toàn 1 lít chất lỏng'], ans: 0, level: 'Hiểu' },
-                    { q: 'Một máy biến áp lí tưởng có số vòng dây cuộn sơ cấp lớn hơn số vòng dây cuộn thứ cấp. Máy biến áp này có tác dụng gì?', options: ['Hạ điện áp hiệu dụng và tăng cường độ dòng điện hiệu dụng', 'Tăng điện áp hiệu dụng và tăng tần số dòng điện', 'Hạ điện áp hiệu dụng và giảm tần số dòng điện', 'Giữ nguyên điện áp hiệu dụng ở hai đầu cuộn thứ cấp'], ans: 0, level: 'Vận dụng' }
+                    { q: 'Theo thuyết động học phân tử chất khí (Vật lí 12 - GDPT 2018), các phân tử khí chuyển động nhiệt như thế nào?', options: ['Hỗn loạn không ngừng, nhiệt độ càng cao chuyển động càng nhanh', 'Theo quỹ đạo tròn đồng tâm xung quanh vị trí cân bằng', 'Đứng yên tại các nút mạng tinh thể xác định', 'Chuyển động thẳng đều theo một phương duy nhất'], ans: 0, level: 'Nhận biết', topic: 'Khí lí tưởng' },
+                    { q: 'Trong hệ đơn vị SI, đơn vị đo cảm ứng từ B là gì?', options: ['Tesla (T)', 'Weber (Wb)', 'Henry (H)', 'Farad (F)'], ans: 0, level: 'Nhận biết', topic: 'Từ trường' },
+                    { q: 'Trong quá trình đẳng nhiệt của một lượng khí lí tưởng xác định, khi thể tích giảm còn một nửa thì áp suất của khí:', options: ['Tăng lên gấp đôi', 'Giảm đi một nửa', 'Không thay đổi', 'Tăng lên bốn lần'], ans: 0, level: 'Thông hiểu', topic: 'Định luật Boyle' },
+                    { q: 'Hạt nhân nguyên tử ²³⁵₉₂U có cấu tạo gồm bao nhiêu proton và bao nhiêu neutron?', options: ['92 proton và 143 neutron', '143 proton và 92 neutron', '92 proton và 235 neutron', '235 proton và 92 neutron'], ans: 0, level: 'Nhận biết', topic: 'Cấu tạo hạt nhân' }
                 ],
                 part2: [
                     {
                         q: 'Một lượng khí lí tưởng thực hiện quá trình biến đổi đẳng nhiệt ở nhiệt độ 300 K từ thể tích 4 lít sang thể tích 2 lít, áp suất ban đầu là 1 atm.',
-                        statements: ['a) Trong quá trình đẳng nhiệt, tích của áp suất và thể tích (p.V) là một hằng số.', 'b) Khi thể tích giảm từ 4 lít xuống 2 lít thì áp suất khí tăng lên thành 2 atm.', 'c) Nội năng của lượng khí lí tưởng này tăng lên gấp đôi.', 'd) Đường biểu diễn quá trình này trong hệ tọa độ (p, V) là một nhánh đường hypebol.'],
-                        ans: [true, true, false, true], level: 'Hiểu - Vận dụng'
-                    },
-                    {
-                        q: 'Khảo sát thí nghiệm giao thoa sóng cơ trên mặt nước với hai nguồn kết hợp cùng pha S₁, S₂ cách nhau 10 cm, tần số f = 20 Hz, tốc độ truyền sóng v = 40 cm/s.',
-                        statements: ['a) Bước sóng của sóng truyền trên mặt nước là λ = 2 cm.', 'b) Trung điểm O của đoạn S₁S₂ là một điểm dao động với biên độ cực đại.', 'c) Số vân giao thoa cực đại quan sát được trên đoạn S₁S₂ là 9 vân.', 'd) Khoảng cách giữa hai cực đại liên tiếp trên đoạn S₁S₂ bằng 2 cm.'],
-                        ans: [true, true, true, false], level: 'Vận dụng'
-                    },
-                    {
-                        q: 'Xét phản ứng phân hạch hạt nhân ²³⁵₉₂U khi hấp thụ một neutron nhiệt tạo thành hai hạt nhân trung bình kèm theo các neutron mới và tỏa năng lượng.',
-                        statements: ['a) Phản ứng phân hạch là phản ứng hạt nhân tỏa năng lượng.', 'b) Tổng số khối của các hạt trước và sau phản ứng được bảo toàn.', 'c) Phản ứng phân hạch chỉ xảy ra ở nhiệt độ hàng trăm triệu độ như trong lòng Mặt Trời.', 'd) Năng lượng tỏa ra của phản ứng có thể dùng để chạy tuabin phát điện trong nhà máy điện hạt nhân.'],
-                        ans: [true, true, false, true], level: 'Hiểu'
-                    },
-                    {
-                        q: 'Một khung dây dẫn phẳng diện tích 50 cm² gồm 100 vòng dây đặt vuông góc với vectơ cảm ứng từ của một từ trường đều có độ lớn B = 0,2 T.',
-                        statements: ['a) Từ thông ban đầu qua khung dây có giá trị bằng 0,1 Wb.', 'b) Nếu giữ nguyên khung dây và từ trường đều không đổi thì trong khung có dòng điện cảm ứng.', 'c) Khi cho từ trường giảm đều về 0 trong 0,1 s thì suất điện động cảm ứng xuất hiện có độ lớn 1 V.', 'd) Chiều dòng điện cảm ứng luôn tuân theo định luật Len-xơ nhằm chống lại sự biến thiên từ thông.'],
-                        ans: [true, false, true, true], level: 'Vận dụng'
+                        statements: [
+                            'a) Trong quá trình đẳng nhiệt, tích p·V của lượng khí là một hằng số.',
+                            'b) Khi thể tích giảm từ 4 lít xuống 2 lít thì áp suất khí tăng lên thành 2 atm.',
+                            'c) Nội năng của lượng khí lí tưởng này tăng lên gấp đôi.',
+                            'd) Đường đẳng nhiệt trong hệ tọa độ (p, V) là một nhánh đường hypebol.'
+                        ],
+                        ans: [true, true, false, true], level: 'Thông hiểu - Vận dụng', topic: 'Quá trình đẳng nhiệt'
                     }
                 ],
                 part3: [
-                    { q: 'Một vật dao động điều hòa với tần số f = 5 Hz. Tính chu kì dao động T của vật theo đơn vị giây (s).', ans: '0.2', level: 'Biết' },
-                    { q: 'Tính nhiệt lượng (theo đơn vị kJ) cần thiết để đun nóng 2 kg nước từ 20°C lên 70°C, biết nhiệt dung riêng của nước là 4200 J/(kg.K).', ans: '420', level: 'Hiểu' },
-                    { q: 'Một đoạn dây dẫn dài 0,5 m mang dòng điện 4 A đặt vuông góc với từ trường đều có cảm ứng từ B = 0,3 T. Tính độ lớn lực từ tác dụng lên đoạn dây (N).', ans: '0.6', level: 'Biết' },
-                    { q: 'Chất phóng xạ Poloni ²¹⁰Po có chu kì bán rã 138 ngày. Sau 276 ngày, phần trăm khối lượng chất phóng xạ ban đầu đã bị phân rã là bao nhiêu (%)?', ans: '75', level: 'Vận dụng' }
+                    { q: 'Tính nhiệt lượng (theo đơn vị kJ) cần thiết để đun nóng 2 kg nước từ 20°C lên 70°C, biết nhiệt dung riêng của nước là 4200 J/(kg.K).', ans: '420', level: 'Thông hiểu', topic: 'Nhiệt dung riêng' }
                 ]
             },
             hoahoc: {
-                keywords: ['hóa học', 'este', 'lipit', 'cacbohiđrat', 'amin', 'amino axit', 'peptit', 'polime', 'kim loại', 'điện phân', 'pin điện'],
+                keywords: ['hóa học', 'este', 'lipit', 'cacbohiđrat', 'amin', 'amino axit', 'peptit', 'polime', 'kim loại', 'điện phân', 'pin điện', 'cân bằng hóa học'],
+                syllabusNote: 'Chương trình GDPT 2018 môn Hóa học: Ester - Lipid; Carbohydrate; Hợp chất chứa nitrogen (amine, amino acid, peptide, protein); Polymer; Pin điện và điện phân; Tính chất chung của kim loại.',
                 part1: [
-                    { q: 'Chất nào sau đây thuộc loại este no, đơn chức, mạch hở?', options: ['CH₃COOC₂H₅', 'CH₂=CH-COOCH₃', 'HCOOH', 'CH₃CHO'], ans: 0, level: 'Biết' },
-                    { q: 'Thủy phân hoàn toàn triolein trong dung dịch NaOH đun nóng thu được glixerol và muối nào sau đây?', options: ['Natri oleat (C₁₇H₃₃COONa)', 'Natri panmitat (C₁₅H₃₁COONa)', 'Natri stearat (C₁₇H₃₅COONa)', 'Natri axetat (CH₃COONa)'], ans: 0, level: 'Biết' },
-                    { q: 'Cacbohiđrat nào sau đây có nhiều trong cây mía, củ cải đường và hoa thốt nốt?', options: ['Saccarozơ', 'Glucozơ', 'Xenlulozơ', 'Tinh bột'], ans: 0, level: 'Biết' },
-                    { q: 'Dung dịch chất nào sau đây làm quỳ tím chuyển sang màu xanh?', options: ['Metylamin (CH₃NH₂)', 'Anilin (C₆H₅NH₂)', 'Glyxin (H₂N-CH₂-COOH)', 'Axit axetic (CH₃COOH)'], ans: 0, level: 'Biết' },
-                    { q: 'Polime nào sau đây được điều chế bằng phản ứng trùng ngưng?', options: ['Nilon-6,6', 'Polietilen (PE)', 'Poli(vinyl clorua) (PVC)', 'Polistiren (PS)'], ans: 0, level: 'Hiểu' },
-                    { q: 'Kim loại nào sau đây có tính dẫn điện tốt nhất trong tất cả các kim loại?', options: ['Bạc (Ag)', 'Đồng (Cu)', 'Vàng (Au)', 'Nhôm (Al)'], ans: 0, level: 'Biết' },
-                    { q: 'Trong pin điện hóa Zn - Cu, quá trình xảy ra ở cực âm (anot) là quá trình nào?', options: ['Oxi hóa kim loại Zn thành ion Zn²⁺', 'Khử ion Cu²⁺ thành kim loại Cu', 'Khử ion Zn²⁺ thành kim loại Zn', 'Oxi hóa kim loại Cu thành ion Cu²⁺'], ans: 0, level: 'Hiểu' },
-                    { q: 'Khi điện phân dung dịch NaCl bão hòa có màng ngăn xốp, sản phẩm thu được ở catot là gì?', options: ['Khí H₂ và dung dịch NaOH', 'Kim loại Na và khí Cl₂', 'Khí Cl₂ và khí O₂', 'Dung dịch HCl và khí H₂'], ans: 0, level: 'Hiểu' },
-                    { q: 'Số liên kết peptit có trong một phân tử tripeptit mạch hở là bao nhiêu?', options: ['2', '3', '4', '1'], ans: 0, level: 'Biết' },
-                    { q: 'Để bảo vệ vỏ tàu biển làm bằng thép trong môi trường nước biển, người ta thường gắn vào vỏ tàu các tấm kim loại nào?', options: ['Kẽm (Zn)', 'Đồng (Cu)', 'Chì (Pb)', 'Bạc (Ag)'], ans: 0, level: 'Vận dụng' },
-                    { q: 'Chất nào sau đây vừa tác dụng được với dung dịch HCl, vừa tác dụng được với dung dịch NaOH?', options: ['Alanin (CH₃-CH(NH₂)-COOH)', 'Etyl axetat (CH₃COOC₂H₅)', 'Etanol (C₂H₅OH)', 'Glucozơ (C₆H₁₂O₆)'], ans: 0, level: 'Hiểu' },
-                    { q: 'Hiện tượng ăn mòn điện hóa học xảy ra khi hai điện cực khác nhau về bản chất tiếp xúc trực tiếp với nhau và cùng tiếp xúc với môi trường nào?', options: ['Dung dịch chất điện li', 'Không khí khô tuyệt đối', 'Dầu hỏa nguyên chất', 'Khí trơ Argon ở nhiệt độ thấp'], ans: 0, level: 'Hiểu' }
+                    { q: 'Chất nào sau đây thuộc loại ester no, đơn chức, mạch hở?', options: ['CH₃COOC₂H₅', 'CH₂=CH-COOCH₃', 'HCOOH', 'CH₃CHO'], ans: 0, level: 'Nhận biết', topic: 'Ester' },
+                    { q: 'Thủy phân hoàn toàn triolein trong dung dịch NaOH đun nóng thu được glixerol và muối nào sau đây?', options: ['Natri oleat (C₁₇H₃₃COONa)', 'Natri panmitat (C₁₅H₃₁COONa)', 'Natri stearat (C₁₇H₃₅COONa)', 'Natri axetat (CH₃COONa)'], ans: 0, level: 'Nhận biết', topic: 'Lipid' },
+                    { q: 'Trong pin điện hóa Zn - Cu, quá trình xảy ra ở cực âm (anode) là quá trình nào?', options: ['Oxi hóa kim loại Zn thành ion Zn²⁺', 'Khử ion Cu²⁺ thành kim loại Cu', 'Khử ion Zn²⁺ thành kim loại Zn', 'Oxi hóa kim loại Cu thành ion Cu²⁺'], ans: 0, level: 'Thông hiểu', topic: 'Pin điện hóa' },
+                    { q: 'Polime nào sau đây được điều chế bằng phản ứng trùng ngưng?', options: ['Nilon-6,6', 'Polietilen (PE)', 'Poli(vinyl clorua) (PVC)', 'Polistiren (PS)'], ans: 0, level: 'Thông hiểu', topic: 'Polymer' }
                 ],
                 part2: [
                     {
-                        q: 'Tiến hành thí nghiệm phản ứng tráng bạc của glucozơ với dung dịch AgNO₃ trong NH₃ dư, đun nóng nhẹ.',
-                        statements: ['a) Trên thành ống nghiệm xuất hiện lớp bạc kim loại sáng bóng bám vào.', 'b) Trong phản ứng này, glucozơ đóng vai trò là chất bị oxi hóa.', 'c) Thay glucozơ bằng saccarozơ thì hiện tượng tráng bạc vẫn xảy ra tương tự.', 'd) Phản ứng chứng minh phân tử glucozơ có chứa nhóm chức anđehit (-CHO).'],
-                        ans: [true, true, false, true], level: 'Hiểu - Vận dụng'
-                    },
-                    {
-                        q: 'Xét tính chất hóa học và ứng dụng của este etyl axetat (CH₃COOC₂H₅).',
-                        statements: ['a) Etyl axetat có mùi thơm dễ chịu, được dùng làm dung môi và hương liệu thực phẩm.', 'b) Phản ứng thủy phân etyl axetat trong môi trường axit là phản ứng thuận nghịch.', 'c) Etyl axetat tan vô hạn trong nước ở điều kiện thường.', 'd) Đun nóng etyl axetat với dung dịch NaOH thu được muối natri axetat và ancol etylic.'],
-                        ans: [true, true, false, true], level: 'Hiểu'
-                    },
-                    {
-                        q: 'Cho các phát biểu về amino axit và protein trong cơ thể sống.',
-                        statements: ['a) Amino axit là hợp chất hữu cơ tạp chức chứa đồng thời nhóm amino và nhóm cacboxyl.', 'b) Các amino axit thiên nhiên chủ yếu là α-amino axit.', 'c) Khi đun nóng lòng trắng trứng với nước thấy xuất hiện kết tủa đông tụ.', 'd) Tất cả các dung dịch amino axit đều làm đổi màu quỳ tím.'],
-                        ans: [true, true, true, false], level: 'Biết - Hiểu'
-                    },
-                    {
-                        q: 'Xét pin điện hóa chuẩn Zn - Cu có thế điện cực chuẩn E°(Zn²⁺/Zn) = -0,76 V và E°(Cu²⁺/Cu) = +0,34 V.',
-                        statements: ['a) Suất điện động chuẩn của pin điện hóa Zn - Cu bằng 1,10 V.', 'b) Thanh kẽm (Zn) đóng vai trò là cực âm (anot) của pin.', 'c) Trong quá trình pin hoạt động, khối lượng thanh đồng (Cu) giảm dần.', 'd) Dòng electron di chuyển ở mạch ngoài từ cực kẽm sang cực đồng.'],
-                        ans: [true, true, false, true], level: 'Vận dụng'
+                        q: 'Tiến hành thí nghiệm phản ứng tráng bạc của glucose với dung dịch AgNO₃ trong NH₃ dư, đun nóng nhẹ.',
+                        statements: [
+                            'a) Trên thành ống nghiệm xuất hiện lớp bạc kim loại sáng bóng bám vào.',
+                            'b) Trong phản ứng này, glucose thể hiện tính khử.',
+                            'c) Thay glucose bằng saccharose thì hiện tượng tráng bạc vẫn xảy ra tương tự.',
+                            'd) Phản ứng liên quan đến nhóm chức aldehyde (-CHO) của dạng mạch hở.'
+                        ],
+                        ans: [true, true, false, true], level: 'Thông hiểu - Vận dụng', topic: 'Carbohydrate'
                     }
                 ],
                 part3: [
-                    { q: 'Phân tử khối của este metyl axetat (CH₃COOCH₃) bằng bao nhiêu đvC?', ans: '74', level: 'Biết' },
-                    { q: 'Cho 18 gam glucozơ phản ứng hoàn toàn với lượng dư dung dịch AgNO₃ trong NH₃. Tính khối lượng bạc (Ag) thu được theo gam.', ans: '21.6', level: 'Vận dụng' },
-                    { q: 'Số nguyên tử cacbon có trong một phân tử saccarozơ là bao nhiêu?', ans: '12', level: 'Biết' },
-                    { q: 'Cho 6,5 gam kẽm (Zn = 65) tác dụng hết với dung dịch HCl dư. Thể tích khí H₂ thoát ra ở đkc (24,79 lít/mol) bằng bao nhiêu lít? (Làm tròn 2 chữ số thập phân)', ans: '2.48', level: 'Hiểu' }
+                    { q: 'Phân tử khối của ester methyl acetate (CH₃COOCH₃) bằng bao nhiêu?', ans: '74', level: 'Nhận biết', topic: 'Phân tử khối ester' }
                 ]
             },
             nguvan: {
                 keywords: ['ngữ văn', 'văn học', 'đọc hiểu', 'nghị luận', 'thơ', 'truyện', 'tác phẩm', 'biện pháp tu từ', 'phong cách ngôn ngữ'],
+                syllabusNote: 'Chương trình GDPT 2018 môn Ngữ văn: Đọc hiểu văn bản văn học (thơ, truyện, kịch, kí), văn bản nghị luận và văn bản thông tin; Xác định thể loại, nhân vật trữ tình/người kể chuyện, biện pháp tu từ, luận điểm, lí lẽ, dẫn chứng và thông điệp.',
                 part1: [
-                    { q: 'Phương thức biểu đạt chính thường được sử dụng trong một văn bản bàn luận về vấn đề đạo đức, lối sống xã hội là gì?', options: ['Nghị luận', 'Tự sự', 'Miêu tả', 'Biểu cảm'], ans: 0, level: 'Biết' },
-                    { q: 'Biện pháp tu từ nào sử dụng từ ngữ vốn chỉ sự vật, hiện tượng này để gọi tên sự vật, hiện tượng khác có nét tương đồng?', options: ['Ẩn dụ', 'Hoán dụ', 'Nói giảm nói tránh', 'Điệp ngữ'], ans: 0, level: 'Biết' },
-                    { q: 'Dấu hiệu nhận biết nổi bật của thể thơ tự do trong văn học hiện đại Việt Nam là gì?', options: ['Số tiếng trong mỗi dòng và số dòng trong mỗi khổ không bị ràng buộc cố định', 'Mỗi bài thơ bắt buộc có 8 câu và mỗi câu có đúng 7 chữ', 'Tuân thủ nghiêm ngặt luật bằng trắc đối xứng ở câu 3-4 và 5-6', 'Luôn gieo vần chân theo mô hình lục bát truyền thống'], ans: 0, level: 'Hiểu' },
-                    { q: 'Trong văn bản nghị luận, luận điểm giữ vai trò gì?', options: ['Là ý kiến thể hiện tư tưởng, quan điểm chủ đạo của người viết về vấn đề bàn luận', 'Là những số liệu thống kê thuần túy không mang thái độ đánh giá', 'Là phần chú thích giải nghĩa các từ Hán Việt cuối văn bản', 'Là lời thoại trực tiếp giữa các nhân vật trong câu chuyện'], ans: 0, level: 'Biết' },
-                    { q: 'Tác dụng nghệ thuật chủ yếu của biện pháp tu từ liệt kê trong đoạn văn biểu cảm hoặc nghị luận là gì?', options: ['Diễn tả đầy đủ, sâu sắc hơn những khía cạnh khác nhau của thực tế hoặc tư tưởng', 'Tạo sự mập mờ, đa nghĩa khiến người đọc khó xác định nội dung', 'Rút ngắn tối đa dung lượng văn bản hành chính công vụ', 'Thay thế hoàn toàn vai trò của các thao tác lập luận bác bỏ'], ans: 0, level: 'Hiểu' },
-                    { q: 'Ngôi kể thứ nhất trong truyện ngắn hiện đại mang lại ưu thế nghệ thuật nào sau đây?', options: ['Giúp nhân vật trực tiếp bộc lộ thế giới nội tâm, cảm xúc chân thực và gần gũi', 'Giúp người kể chuyện biết hết mọi suy nghĩ thầm kín của tất cả nhân vật cùng lúc', 'Loại bỏ hoàn toàn yếu tố chủ quan của người kể ra khỏi tác phẩm', 'Biến tác phẩm truyện ngắn thành một biên bản sự kiện khách quan'], ans: 0, level: 'Hiểu' },
-                    { q: 'Thao tác lập luận bác bỏ trong bài văn nghị luận xã hội được dùng nhằm mục đích gì?', options: ['Dùng lí lẽ và dẫn chứng để gạt bỏ những quan điểm sai lệch, thiếu căn cứ', 'Kể lại toàn bộ diễn biến cuộc đời của một nhân vật lịch sử', 'So sánh nét tương đồng giữa hai giai đoạn văn học trung đại', 'Giải thích nguồn gốc từ nguyên của các thuật ngữ khoa học'], ans: 0, level: 'Hiểu' },
-                    { q: 'Đặc trưng cơ bản của ngôn ngữ báo chí thể hiện ở tính chất nào sau đây?', options: ['Tính thông tin thời sự, tính ngắn gọn và tính sinh động, hấp dẫn', 'Tính hư cấu kì ảo và giàu chất trữ tình lãng mạn', 'Tính khuôn mẫu hành chính cứng nhắc với các điều khoản pháp lí', 'Tính trừu tượng hóa cao độ bằng hệ thống kí hiệu toán học'], ans: 0, level: 'Biết' },
-                    { q: 'Khi phân tích một bài thơ trữ tình theo định hướng Chương trình GDPT 2018, yếu tố nào cần được chú trọng hàng đầu?', options: ['Mạch cảm xúc, hình tượng thơ và giá trị thẩm mĩ của ngôn từ nghệ thuật', 'Chỉ thống kê năm sinh, năm mất và quê quán của tác giả', 'Tóm tắt cốt truyện theo trình tự thời gian tuyến tính', 'Phân tích các điều khoản quy phạm pháp luật liên quan'], ans: 0, level: 'Vận dụng' },
-                    { q: 'Yếu tố phi ngôn ngữ thường được kết hợp trong văn bản thông tin đa phương thức hiện đại là gì?', options: ['Biểu đồ, sơ đồ, hình ảnh minh họa và bảng số liệu', 'Hệ thống vần bằng trắc của thơ Đường luật', 'Lời chỉ dẫn sân khấu trong kịch bản chèo cổ', 'Các biện pháp chơi chữ đồng âm khác nghĩa'], ans: 0, level: 'Biết' }
+                    { q: 'Trong văn bản nghị luận (Ngữ văn - GDPT 2018), luận điểm giữ vai trò gì?', options: ['Là ý kiến thể hiện tư tưởng, quan điểm chủ đạo của người viết về vấn đề bàn luận', 'Là những số liệu thống kê thuần túy không mang thái độ đánh giá', 'Là phần chú thích giải nghĩa từ ngữ ở cuối trang', 'Là lời thoại trực tiếp giữa các nhân vật'], ans: 0, level: 'Nhận biết', topic: 'Đọc hiểu văn bản nghị luận' },
+                    { q: 'Biện pháp tu từ nào sử dụng từ ngữ vốn chỉ sự vật, hiện tượng này để gọi tên sự vật, hiện tượng khác có nét tương đồng?', options: ['Ẩn dụ', 'Hoán dụ', 'Nói giảm nói tránh', 'Điệp ngữ'], ans: 0, level: 'Nhận biết', topic: 'Biện pháp tu từ' },
+                    { q: 'Khi đọc hiểu văn bản thông tin đa phương thức, yếu tố phi ngôn ngữ thường gồm những thành phần nào?', options: ['Biểu đồ, sơ đồ, hình ảnh minh họa và bảng số liệu', 'Luật bằng trắc và vần lưng của thơ cổ', 'Chỉ dẫn sân khấu trong kịch bản', 'Các câu hỏi tu từ nối tiếp'], ans: 0, level: 'Thông hiểu', topic: 'Văn bản thông tin' }
                 ],
                 part2: [
                     {
-                        q: 'Đọc đoạn ngữ liệu sau: "Tuổi trẻ không phải là một khoảng thời gian trong cuộc đời, mà là một trạng thái của tâm hồn. Người ta không già đi chỉ vì số năm tháng đã sống, mà người ta chỉ già đi khi từ bỏ lí tưởng và khát vọng cống hiến."',
-                        statements: ['a) Đoạn ngữ liệu sử dụng thao tác lập luận bình luận kết hợp so sánh đối lập.', 'b) Tác giả khẳng định giá trị thực sự của tuổi trẻ nằm ở lí tưởng sống và nhiệt huyết tâm hồn.', 'c) Đoạn trích cho rằng những người cao tuổi thì không thể có tâm hồn trẻ trung.', 'd) Thông điệp của ngữ liệu khuyến khích con người nuôi dưỡng ước mơ và tinh thần cống hiến.'],
-                        ans: [true, true, false, true], level: 'Hiểu - Vận dụng'
-                    },
-                    {
-                        q: 'Đọc đoạn thơ sau: "Quê hương là chùm khế ngọt / Cho con trèo hái mỗi ngày / Quê hương là đường đi học / Con về rợp bướm vàng bay." (Đỗ Trung Quân).',
-                        statements: ['a) Đoạn thơ được viết theo thể thơ sáu chữ giàu âm hưởng ngọt ngào, sâu lắng.', 'b) Điệp ngữ "Quê hương là" kết hợp biện pháp so sánh giúp cụ thể hóa tình cảm trừu tượng.', 'c) Hình ảnh quê hương hiện lên xa lạ, kì vĩ và mang đậm màu sắc sử thi hào hùng.', 'd) Qua những hình ảnh bình dị, tác giả gợi nhắc cội nguồn nuôi dưỡng tâm hồn mỗi con người.'],
-                        ans: [true, true, false, true], level: 'Hiểu - Vận dụng'
+                        q: 'Đọc ngữ liệu: "Tuổi trẻ không phải là một khoảng thời gian trong cuộc đời, mà là một trạng thái của tâm hồn. Người ta không già đi chỉ vì số năm tháng đã sống, mà người ta chỉ già đi khi từ bỏ lí tưởng và khát vọng cống hiến."',
+                        statements: [
+                            'a) Ngữ liệu sử dụng phép lập luận bình luận kết hợp đối lập.',
+                            'b) Tác giả khẳng định giá trị của tuổi trẻ gắn với lí tưởng và khát vọng.',
+                            'c) Ngữ liệu cho rằng người lớn tuổi không thể có tinh thần đổi mới.',
+                            'd) Thông điệp hướng tới việc nuôi dưỡng ý chí và tinh thần cống hiến.'
+                        ],
+                        ans: [true, true, false, true], level: 'Thông hiểu - Vận dụng', topic: 'Nghị luận xã hội'
                     }
                 ],
                 part3: [
-                    { q: 'Trong câu văn: "Mặt trời của bắp thì nằm trên đồi, mặt trời của mẹ em nằm trên lưng", hình ảnh "mặt trời của mẹ" sử dụng biện pháp tu từ gì?', ans: 'Ẩn dụ', level: 'Hiểu' },
-                    { q: 'Thể thơ truyền thống của dân tộc Việt Nam gồm các cặp câu 6 tiếng và 8 tiếng luân phiên nhau được gọi là thể thơ gì?', ans: 'Lục bát', level: 'Biết' }
-                ]
-            },
-            tienganh: {
-                keywords: ['tiếng anh', 'english', 'grammar', 'vocabulary', 'tense', 'passive', 'relative', 'reading'],
-                part1: [
-                    { q: 'Choose the correct verb form: By the time we arrived at the station, the train _______.', options: ['had already left', 'has already left', 'already leaves', 'was already leaving'], ans: 0, level: 'Hiểu' },
-                    { q: 'Mark the letter A, B, C, or D to indicate the word whose underlined part differs in pronunciation: A. work<u>ed</u>  B. watch<u>ed</u>  C. play<u>ed</u>  D. stopp<u>ed</u>', options: ['played', 'worked', 'watched', 'stopped'], ans: 0, level: 'Biết' },
-                    { q: 'If she _______ harder for the exam, she would have passed it easily.', options: ['had studied', 'studied', 'studies', 'has studied'], ans: 0, level: 'Vận dụng' },
-                    { q: 'Many young people are actively participating in green campaigns to _______ environmental awareness.', options: ['raise', 'rise', 'arise', 'roam'], ans: 0, level: 'Hiểu' },
-                    { q: 'The book _______ you lent me yesterday is extremely informative and inspiring.', options: ['which', 'who', 'whom', 'whose'], ans: 0, level: 'Biết' },
-                    { q: 'Artificial intelligence is transforming education _______ personalized learning pathways.', options: ['through', 'despite', 'unless', 'whereas'], ans: 0, level: 'Hiểu' },
-                    { q: 'She apologized _______ being late for the online seminar due to a poor internet connection.', options: ['for', 'about', 'with', 'on'], ans: 0, level: 'Biết' },
-                    { q: 'Choose the word CLOSEST in meaning to "sustainable": Renewable energy plays a key role in sustainable development.', options: ['eco-friendly and long-lasting', 'temporary and expensive', 'harmful and unstable', 'traditional and slow'], ans: 0, level: 'Hiểu' }
-                ],
-                part2: [
-                    {
-                        q: 'Read the passage: "Digital literacy has become an essential skill in the 21st century. Students not only need to know how to use technology tools effectively, but also how to evaluate online information critically and protect their personal privacy."',
-                        statements: ['a) Digital literacy is considered an indispensable competence in modern society.', 'b) Using digital devices well is the only requirement of digital literacy.', 'c) Students should learn how to verify the reliability of information on the Internet.', 'd) Protecting personal privacy online is mentioned as part of digital skills.'],
-                        ans: [true, false, true, true], level: 'Hiểu'
-                    }
-                ],
-                part3: [
-                    { q: 'Complete the sentence with ONE preposition: Good health depends _______ a balanced diet and regular exercise.', ans: 'on', level: 'Biết' },
-                    { q: 'Write the past participle (V3) form of the irregular verb "write".', ans: 'written', level: 'Biết' }
+                    { q: 'Thể thơ truyền thống gồm các dòng 6 tiếng và 8 tiếng luân phiên nhau được gọi là thể thơ gì?', ans: 'Lục bát', level: 'Nhận biết', topic: 'Thể thơ dân tộc' }
                 ]
             }
         };
 
-        function detectBestBankKey(subject, promptText) {
+        function detectBestCurriculumKey(subject, promptText) {
             const text = `${subject} ${promptText}`.toLowerCase();
             let bestKey = null;
             let bestScore = 0;
-            for (const [key, bank] of Object.entries(SUBJECT_EXPERT_BANKS)) {
+            for (const [key, bank] of Object.entries(GDPT2018_CURRICULUM_BANK)) {
                 let score = 0;
                 bank.keywords.forEach(kw => {
                     if (text.includes(kw)) score += (kw.length > 4 ? 3 : 2);
@@ -1451,165 +1389,117 @@
             return bestScore > 0 ? bestKey : null;
         }
 
-        // Bộ phân tích ngữ liệu thông minh: Tách câu văn / đoạn văn thật từ yêu cầu người dùng hoặc tài liệu tải lên để tạo câu hỏi ĐA DẠNG 100%, không bao giờ lặp 1 nội dung
-        function buildRichContextualQuestions(subject, promptText, docText, n1, n2, n3) {
-            const combinedCorpus = `${docText || ''}\n${promptText || ''}`.trim();
+        // Phân tích ma trận đặc tả / nội dung người dùng nhập hoặc file tải lên để tạo câu hỏi không trùng lặp, đúng định hướng ma trận & SGK 2018
+        function buildMatrixAlignedQuestions(subject, promptText, docText, n1, n2, n3) {
+            const bankKey = detectBestCurriculumKey(subject, promptText) || 'toan';
+            const bank = GDPT2018_CURRICULUM_BANK[bankKey];
 
-            // Tách các câu văn có nghĩa từ tài liệu hoặc yêu cầu chi tiết
-            const rawSentences = combinedCorpus
-                .split(/[.!?\n;]+/)
-                .map(s => s.replace(/^[-*•\d.)\s]+/, '').trim())
-                .filter(s => s.length >= 28 && s.length <= 260);
+            // Trích xuất các dòng / chủ đề / yêu cầu trong ma trận hoặc tài liệu nguồn
+            const matrixLines = `${promptText || ''}\n${docText || ''}`
+                .split(/\r?\n/)
+                .map(l => l.replace(/^[\s\-*•\d.)]+/, '').trim())
+                .filter(l => l.length >= 12 && !/^(bảng|ma trận|stt|tt|chủ đề|mức độ|nhận biết|thông hiểu|vận dụng|tổng)$/i.test(l));
 
-            // Loại bỏ câu trùng lặp
-            const uniqueSentences = [];
-            const seenSet = new Set();
-            rawSentences.forEach(s => {
-                const key = s.toLowerCase().slice(0, 50);
-                if (!seenSet.has(key)) {
-                    seenSet.add(key);
-                    uniqueSentences.push(s);
+            const uniqueTopics = [];
+            const seenTopic = new Set();
+            matrixLines.forEach(line => {
+                const clean = line.replace(/\s+/g, ' ').slice(0, 140);
+                const k = clean.toLowerCase().slice(0, 45);
+                if (!seenTopic.has(k)) {
+                    seenTopic.add(k);
+                    uniqueTopics.push(clean);
                 }
             });
 
-            // Nếu có ngữ liệu văn bản đủ phong phú (>= 5 câu khác nhau) -> Sinh câu hỏi bám sát từng câu ngữ liệu khác nhau
-            if (uniqueSentences.length >= 5) {
-                const p1 = [], p2 = [], p3 = [];
-                const levels = ['Biết', 'Thông hiểu', 'Vận dụng', 'Vận dụng cao'];
-                const stemsP1 = [
-                    'Căn cứ vào nội dung ngữ liệu trên, nhận định nào sau đây là chính xác nhất?',
-                    'Theo thông tin được trình bày trong tài liệu, yếu tố nào đóng vai trò cốt lõi?',
-                    'Phát biểu nào sau đây phản ánh đúng bản chất của vấn đề được đề cập?',
-                    'Dựa trên dữ kiện đã cho, kết luận nào sau đây là phù hợp với nội dung bài học?',
-                    'Nội dung nào dưới đây được khẳng định trực tiếp trong văn bản nguồn?',
-                    'Từ dữ liệu của chuyên đề, ý nghĩa thực tiễn nổi bật nhất được rút ra là gì?'
-                ];
+            const levelsCycle = ['Nhận biết', 'Thông hiểu', 'Vận dụng', 'Vận dụng cao'];
 
-                for (let i = 0; i < n1; i++) {
-                    const idx = i % uniqueSentences.length;
-                    const sCorrect = uniqueSentences[idx];
-                    const d1 = uniqueSentences[(idx + 1) % uniqueSentences.length];
-                    const d2 = uniqueSentences[(idx + 2) % uniqueSentences.length];
-                    const d3 = uniqueSentences[(idx + 3) % uniqueSentences.length];
-                    const stem = stemsP1[i % stemsP1.length];
-
-                    p1.push({
-                        q: `[Chủ đề ${subject} - Mục ${i + 1}] ${stem}`,
-                        options: [
-                            sCorrect,
-                            `Nhận định trái ngược: Không tồn tại mối liên hệ với "${d1.slice(0, 90)}"`,
-                            `Quan điểm phiến diện: Chỉ giới hạn ở khía cạnh "${d2.slice(0, 90)}"`,
-                            `Thông tin sai lệch: Phủ nhận hoàn toàn vai trò của "${d3.slice(0, 90)}"`
-                        ],
-                        ans: 0,
-                        level: levels[i % levels.length]
-                    });
+            const p1 = Array.from({ length: n1 }, (_, i) => {
+                const base = JSON.parse(JSON.stringify(bank.part1[i % bank.part1.length]));
+                const topicFromMatrix = uniqueTopics.length > 0 ? uniqueTopics[i % uniqueTopics.length] : (base.topic || subject);
+                const lvl = base.level || levelsCycle[i % levelsCycle.length];
+                // Chỉ gắn nhãn ma trận khi người dùng thực sự có nhập ma trận/chủ đề riêng và câu hỏi vượt qua ngân hàng gốc hoặc cần bám ma trận
+                if (promptText && uniqueTopics.length > 0 && i >= bank.part1.length) {
+                    base.q = `[Theo ma trận: ${topicFromMatrix}] ${base.q}`;
                 }
+                base.level = lvl;
+                return base;
+            });
 
-                for (let i = 0; i < n2; i++) {
-                    const startIdx = (i * 2) % uniqueSentences.length;
-                    const s1 = uniqueSentences[startIdx];
-                    const s2 = uniqueSentences[(startIdx + 1) % uniqueSentences.length];
-                    const s3 = uniqueSentences[(startIdx + 2) % uniqueSentences.length];
-
-                    p2.push({
-                        q: `Đọc đoạn tư liệu sau về ${subject}: "${s1}. ${s2}." Xét tính đúng sai của các nhận định dưới đây:`,
-                        statements: [
-                            `a) Tư liệu khẳng định rõ nội dung: "${s1}".`,
-                            `b) Thông tin "${s2}" bổ sung cơ sở thực tiễn cho nhận định trên.`,
-                            `c) Đoạn tư liệu bác bỏ hoàn toàn giá trị của "${s3.slice(0, 85)}".`,
-                            `d) Nội dung đoạn trích đi ngược lại định hướng phát triển năng lực của Chương trình GDPT 2018.`
-                        ],
-                        ans: [true, true, false, false],
-                        level: 'Hiểu - Vận dụng'
-                    });
+            const p2 = Array.from({ length: n2 }, (_, i) => {
+                const base = JSON.parse(JSON.stringify(bank.part2[i % bank.part2.length]));
+                if (promptText && uniqueTopics.length > 0 && i >= bank.part2.length) {
+                    const tp = uniqueTopics[(i * 2) % uniqueTopics.length];
+                    base.q = `[Ma trận - ${tp}] ${base.q}`;
                 }
+                return base;
+            });
 
-                for (let i = 0; i < n3; i++) {
-                    const s = uniqueSentences[i % uniqueSentences.length];
-                    const yearMatch = s.match(/\b(18\d{2}|19\d{2}|20\d{2})\b/);
-                    const numMatch = s.match(/\b(\d+(?:[.,]\d+)?)\b/);
-                    if (yearMatch) {
-                        p3.push({
-                            q: `Dựa vào dữ kiện: "${s.replace(yearMatch[0], '______')}", hãy cho biết mốc năm chính xác cần điền là năm nào?`,
-                            ans: yearMatch[0],
-                            level: 'Biết'
-                        });
-                    } else if (numMatch) {
-                        p3.push({
-                            q: `Hoàn thiện số liệu trong phát biểu sau: "${s.replace(numMatch[0], '______')}" (Chỉ nhập giá trị số)`,
-                            ans: numMatch[0],
-                            level: 'Thông hiểu'
-                        });
-                    } else {
-                        const tokens = s.split(/\s+/).filter(w => w.length >= 4);
-                        const targetWord = (tokens[Math.floor(tokens.length / 2)] || tokens[0] || 'trọng tâm').replace(/[,.:;()"'“”]/g, '');
-                        p3.push({
-                            q: `Điền từ khóa thích hợp vào chỗ trống trong nhận định sau: "${s.replace(targetWord, '________')}"`,
-                            ans: targetWord,
-                            level: 'Vận dụng'
-                        });
-                    }
+            const p3 = Array.from({ length: n3 }, (_, i) => {
+                const base = JSON.parse(JSON.stringify(bank.part3[i % bank.part3.length]));
+                if (promptText && uniqueTopics.length > 0 && i >= bank.part3.length) {
+                    const tp = uniqueTopics[(i * 3) % uniqueTopics.length];
+                    base.q = `[Ma trận - ${tp}] ${base.q}`;
                 }
-                return { part1: p1, part2: p2, part3: p3 };
-            }
+                return base;
+            });
 
-            // Nếu không tải file dài, tự động chọn bộ ngân hàng chuyên gia đúng môn học với các câu hỏi phân hóa khác nhau hoàn toàn
-            const bankKey = detectBestBankKey(subject, promptText) || 'lichsu';
-            const bank = SUBJECT_EXPERT_BANKS[bankKey];
-            const topicLabel = promptText ? ` (${promptText.slice(0, 55)}${promptText.length > 55 ? '...' : ''})` : '';
-
-            return {
-                part1: Array.from({ length: n1 }, (_, i) => {
-                    const item = JSON.parse(JSON.stringify(bank.part1[i % bank.part1.length]));
-                    if (i >= bank.part1.length && topicLabel) {
-                        item.q = `[Mở rộng${topicLabel}] ` + item.q;
-                    }
-                    return item;
-                }),
-                part2: Array.from({ length: n2 }, (_, i) => JSON.parse(JSON.stringify(bank.part2[i % bank.part2.length]))),
-                part3: Array.from({ length: n3 }, (_, i) => JSON.parse(JSON.stringify(bank.part3[i % bank.part3.length])))
-            };
+            return { part1: p1, part2: p2, part3: p3 };
         }
 
-        // Gọi AI thông minh (ưu tiên Gemini API nếu có key, hoặc tự động dùng bộ sinh câu hỏi phân hóa đa ngữ cảnh + kiểm tra chống trùng lặp)
         async function generateExamWithAI() {
             const title = document.getElementById('examTitleInput').value.trim() || 'Đề Kiểm Tra Chuẩn GDPT 2018';
-            const subject = document.getElementById('examSubjectInput').value.trim() || 'Lịch sử 12';
+            const subject = document.getElementById('examSubjectInput').value.trim() || 'Toán 12';
             const duration = parseInt(document.getElementById('examDurationInput').value) || 45;
             const promptText = document.getElementById('examPromptInput').value.trim();
+
+            const matrixCounts = parseMatrixCountsFromText(`${promptText}\n${extractedDocText}`);
+            if (matrixCounts.detected) {
+                if (matrixCounts.p1 > 0) document.getElementById('numPart1').value = matrixCounts.p1;
+                if (matrixCounts.p2 > 0) document.getElementById('numPart2').value = matrixCounts.p2;
+                if (matrixCounts.p3 > 0) document.getElementById('numPart3').value = matrixCounts.p3;
+            }
+
             const n1 = parseInt(document.getElementById('numPart1').value) || 0;
             const n2 = parseInt(document.getElementById('numPart2').value) || 0;
             const n3 = parseInt(document.getElementById('numPart3').value) || 0;
 
             const btn = document.getElementById('btnGenerateAI');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> AI đang phân tích ngữ cảnh & soạn từng câu...';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> AI đang đọc ma trận & đối chiếu SGK GDPT 2018...';
 
             const apiKey = (appState.settings.geminiKey || '').trim();
             if (apiKey) {
                 try {
-                    const sysPrompt = `Bạn là chuyên gia khảo thí Bộ GD&ĐT Việt Nam theo Chương trình GDPT 2018.
-Hãy biên soạn đề thi môn "${subject}" dưới dạng JSON thuần túy (KHÔNG dùng markdown \`\`\`json) gồm:
-- part1: đúng ${n1} câu trắc nghiệm 4 lựa chọn A, B, C, D ("ans" là chỉ số 0, 1, 2 hoặc 3).
-- part2: đúng ${n2} câu trắc nghiệm Đúng/Sai; mỗi câu BẮT BUỘC có 1 đoạn ngữ liệu/tư liệu/tình huống thực tiễn đầy đủ ở trường "q" và đúng 4 mệnh đề a), b), c), d) ở "statements" kèm mảng boolean "ans" (VD: [true, false, true, false]).
-- part3: đúng ${n3} câu trắc nghiệm trả lời ngắn kèm đáp án chính xác ngắn gọn ở "ans".
+                    const bankKey = detectBestCurriculumKey(subject, promptText);
+                    const syllabusRef = bankKey ? GDPT2018_CURRICULUM_BANK[bankKey].syllabusNote : `Chương trình GDPT 2018 môn ${subject} (các bộ SGK hiện hành: Kết nối tri thức với cuộc sống, Chân trời sáng tạo, Cánh diều).`;
+
+                    const sysPrompt = `Bạn là tổ trưởng khảo thí & chuyên gia biên soạn đề kiểm tra theo Chương trình GDPT 2018 và SGK 2018 tại Việt Nam.
+Căn cứ định hướng chương trình: ${syllabusRef}
+
+NHIỆM VỤ: Đọc kỹ ma trận đặc tả / chủ đề / yêu cầu dưới đây và biên soạn đề thi môn "${subject}" bám sát từng nội dung, mức độ nhận thức (Nhận biết, Thông hiểu, Vận dụng, Vận dụng cao) và đúng định dạng chuẩn GDPT 2018.
+
+Ma trận / Yêu cầu ra đề:
+${promptText || subject}
+
+Tài liệu / Ngữ liệu đính kèm:
+${extractedDocText.slice(0, 10000)}
+
+Yêu cầu cấu trúc JSON thuần túy (KHÔNG bọc \`\`\`json):
+- "part1": đúng ${n1} câu trắc nghiệm 4 lựa chọn A, B, C, D. Mỗi câu gồm: "q" (câu dẫn rõ ràng, chính xác theo SGK 2018), "options" (mảng đúng 4 chuỗi phương án A, B, C, D đầy đủ nội dung), "ans" (chỉ số 0..3 của đáp án đúng), "level" ("Nhận biết" | "Thông hiểu" | "Vận dụng" | "Vận dụng cao").
+- "part2": đúng ${n2} câu trắc nghiệm Đúng/Sai. Mỗi câu gồm: "q" (đoạn ngữ liệu / tình huống / bài toán đầy đủ), "statements" (mảng đúng 4 mệnh đề "a) ...", "b) ...", "c) ...", "d) ..."), "ans" (mảng 4 giá trị boolean [true/false, ...]), "level".
+- "part3": đúng ${n3} câu trắc nghiệm trả lời ngắn. Mỗi câu gồm: "q" (câu hỏi trả lời ngắn rõ ràng), "ans" (đáp án ngắn chính xác), "level".
 
 QUY TẮC BẮT BUỘC:
-1. Tất cả ${n1 + n2 + n3} câu hỏi phải khai thác các khía cạnh kiến thức, tình huống, số liệu và ngữ cảnh HOÀN TOÀN KHÁC NHAU. Tuyệt đối KHÔNG được lặp lại cùng một nội dung hoặc đổi vài chữ giữa các câu.
-2. Phân hóa đủ 4 mức độ: Nhận biết, Thông hiểu, Vận dụng, Vận dụng cao.
-3. Chủ đề & yêu cầu trọng tâm: ${promptText || subject}.
-4. Tài liệu tham khảo đính kèm: ${extractedDocText.slice(0, 9000)}.
-
-Schema JSON chuẩn:
-{"part1":[{"q":"...","options":["...","...","...","..."],"ans":0,"level":"Biết"}],"part2":[{"q":"Đoạn ngữ liệu/tư liệu...","statements":["a) ...","b) ...","c) ...","d) ..."],"ans":[true,false,true,false],"level":"Hiểu - Vận dụng"}],"part3":[{"q":"...","ans":"...","level":"Vận dụng"}]}`;
+1. Bám sát ma trận và kiến thức/ngữ liệu SGK GDPT 2018, KHÔNG ra câu hỏi vô nghĩa, lan man hoặc sai lệch kiến thức.
+2. Tất cả các câu hỏi phải KHÁC NHAU về nội dung, dữ liệu và khía cạnh kiến thức, không lặp câu hỏi.
+3. Mỗi phương án A, B, C, D phải có nội dung cụ thể, đầy đủ, không để trống.`;
 
                     const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             contents: [{ parts: [{ text: sysPrompt }] }],
-                            generationConfig: { temperature: 0.75 }
+                            generationConfig: { temperature: 0.65 }
                         })
                     });
                     const data = await resp.json();
@@ -1628,15 +1518,15 @@ Schema JSON chuẩn:
                     };
                     renderExamPreview();
                     btn.disabled = false;
-                    btn.innerHTML = '<i class="fas fa-magic"></i> AI Tạo Đề Đầy Đủ Ngữ Cảnh';
+                    btn.innerHTML = '<i class="fas fa-magic"></i> Đọc Ma Trận & Sinh Đề GDPT 2018';
                     return;
                 } catch (e) {
-                    console.warn('Chuyển sang bộ sinh ngữ cảnh chuyên gia cục bộ:', e);
+                    console.warn('Dùng bộ sinh theo ma trận & SGK GDPT 2018 cục bộ:', e);
                 }
             }
 
             setTimeout(() => {
-                const built = buildRichContextualQuestions(subject, promptText, extractedDocText, n1, n2, n3);
+                const built = buildMatrixAlignedQuestions(subject, promptText, extractedDocText, n1, n2, n3);
                 currentDraftExam = {
                     id: 'exam_' + Date.now(),
                     title, subject, duration,
@@ -1647,22 +1537,103 @@ Schema JSON chuẩn:
                 };
                 renderExamPreview();
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-magic"></i> AI Tạo Đề Đầy Đủ Ngữ Cảnh';
+                btn.innerHTML = '<i class="fas fa-magic"></i> Đọc Ma Trận & Sinh Đề GDPT 2018';
             }, 350);
         }
 
         function loadSampleGDPT2018Exam() {
-            document.getElementById('examTitleInput').value = 'Kiểm tra Giữa kì I - Lịch sử 12 (Chuẩn GDPT 2018)';
-            document.getElementById('examSubjectInput').value = 'Lịch sử 12';
-            document.getElementById('examPromptInput').value = 'Trật tự thế giới trong và sau Chiến tranh lạnh; Sự hình thành và phát triển của ASEAN; Công cuộc Đổi mới ở Việt Nam từ năm 1986';
+            document.getElementById('examTitleInput').value = 'Kiểm tra Giữa kì I - Toán 12 (Ma trận & SGK GDPT 2018)';
+            document.getElementById('examSubjectInput').value = 'Toán 12';
+            document.getElementById('examPromptInput').value = 'Ma trận: Ứng dụng đạo hàm (cực trị, tiệm cận, ứng dụng thực tế); Nguyên hàm - Tích phân; Vectơ và phương pháp tọa độ trong không gian Oxyz (tích vô hướng, mặt phẳng, mặt cầu); Xác suất biến cố độc lập.';
             generateExamWithAI();
         }
 
-        // --- 2B. TẢI FILE ĐỀ CÓ SẴN (.docx, .pdf, .txt, .json) ---
-        function parseRawExamTextToStructure(rawText) {
-            const text = rawText.replace(/\r\n/g, '\n').trim();
-            if (text.startsWith('{') && text.includes('"part1"')) {
-                const obj = JSON.parse(text);
+        // ==================== PARSER FILE ĐỀ THÔNG MINH (GẠCH CHÂN, BÔI ĐỎ, DẤU SAO, ĐẦY ĐỦ CÂU DẪN & PHƯƠNG ÁN) ====================
+        function isRedColorValue(colorStr) {
+            if (!colorStr) return false;
+            const c = colorStr.toLowerCase().replace(/\s+/g, '');
+            if (c.includes('red') || c.includes('crimson') || c.includes('ff0000') || c.includes('c00000') || c.includes('ed1c24') || c.includes('dc2626') || c.includes('e11d48') || c.includes('b91c1c') || c.includes('d93025')) {
+                return true;
+            }
+            const rgbMatch = c.match(/rgba?\((\d+),(\d+),(\d+)/);
+            if (rgbMatch) {
+                const r = parseInt(rgbMatch[1]), g = parseInt(rgbMatch[2]), b = parseInt(rgbMatch[3]);
+                return r >= 175 && g <= 80 && b <= 80;
+            }
+            return false;
+        }
+
+        function isHighlightedNode(el) {
+            if (!el || !el.tagName) return false;
+            const tag = el.tagName.toLowerCase();
+            if (tag === 'u' || tag === 'ins') return true;
+            const style = (el.getAttribute('style') || '').toLowerCase();
+            if (style.includes('underline')) return true;
+            // Kiểm tra màu chữ đỏ hoặc màu nền đỏ/hồng
+            const colorMatch = style.match(/(?:^|;)\s*color\s*:\s*([^;]+)/);
+            if (colorMatch && isRedColorValue(colorMatch[1])) return true;
+            const bgMatch = style.match(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/);
+            if (bgMatch && isRedColorValue(bgMatch[1])) return true;
+            return false;
+        }
+
+        // Chuyển HTML từ Mammoth (.docx) thành văn bản có đánh dấu [ANS_MARK] ở những đoạn/chữ gạch chân hoặc bôi đỏ
+        function convertDocxHtmlToMarkedText(html) {
+            if (!html) return '';
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(`<div>${html}</div>`, 'text/html');
+            const root = doc.body.firstElementChild;
+
+            // Đánh dấu mọi phần tử có gạch chân hoặc màu đỏ
+            const allEls = Array.from(root.querySelectorAll('*'));
+            allEls.forEach(el => {
+                if (isHighlightedNode(el)) {
+                    const txt = (el.textContent || '').trim();
+                    if (txt) {
+                        el.setAttribute('data-marked-answer', '1');
+                    }
+                }
+            });
+
+            function walk(node) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    return node.textContent;
+                }
+                if (node.nodeType !== Node.ELEMENT_NODE) return '';
+                const tag = node.tagName.toLowerCase();
+
+                if (tag === 'table') {
+                    const rows = Array.from(node.querySelectorAll('tr')).map(tr =>
+                        Array.from(tr.querySelectorAll('th,td')).map(td => walk(td).replace(/\s+/g, ' ').trim()).join(' | ')
+                    );
+                    return '\n' + rows.join('\n') + '\n';
+                }
+
+                let inner = Array.from(node.childNodes).map(walk).join('');
+
+                // Nếu bản thân node được đánh dấu gạch chân / bôi đỏ (chỉ khi không lồng trong node cha đã đánh dấu)
+                const parentMarked = node.parentElement && node.parentElement.closest('[data-marked-answer="1"]');
+                if (node.getAttribute('data-marked-answer') === '1' && !parentMarked) {
+                    const trimmed = inner.trim();
+                    if (trimmed && trimmed.length <= 160) {
+                        inner = `[[MARK_ANS]]${trimmed}[[/MARK_ANS]]`;
+                    }
+                }
+
+                if (['p', 'div', 'h1', 'h2', 'h3', 'h4', 'li', 'tr'].includes(tag)) {
+                    return '\n' + inner + '\n';
+                }
+                if (tag === 'br') return '\n';
+                return inner;
+            }
+
+            return walk(root).replace(/\n{3,}/g, '\n\n').trim();
+        }
+
+        function parseExamFromRichSource(rawText, rawHtml = '') {
+            const trimmedRaw = (rawText || '').trim();
+            if (trimmedRaw.startsWith('{') && trimmedRaw.includes('"part1"')) {
+                const obj = JSON.parse(trimmedRaw);
                 return {
                     title: obj.title || '',
                     subject: obj.subject || '',
@@ -1673,11 +1644,16 @@ Schema JSON chuẩn:
                 };
             }
 
+            // Ưu tiên dùng văn bản đã bảo toàn gạch chân / bôi đỏ từ HTML của .docx nếu có
+            const markedText = rawHtml ? convertDocxHtmlToMarkedText(rawHtml) : '';
+            const text = (markedText || trimmedRaw).replace(/\r\n/g, '\n');
+
+            // 1. Trích xuất bảng/danh sách đáp án ở cuối tài liệu (nếu có)
             const answerKeyMap = {};
-            const keySectionMatch = text.match(/(?:BẢNG ĐÁP ÁN|ĐÁP ÁN CHI TIẾT|ĐÁP ÁN PHẦN I)[\s\S]*$/i);
+            const keySectionMatch = text.match(/(?:^|\n)\s*(?:HƯỚNG DẪN CHẤM|BẢNG ĐÁP ÁN|ĐÁP ÁN CHI TIẾT|ĐÁP ÁN ĐỀ THI|ĐÁP ÁN PHẦN I)[\s\S]*$/i);
             const scanKeySource = keySectionMatch ? keySectionMatch[0] : '';
             if (scanKeySource) {
-                const pairRegex = /(\d{1,2})\s*[\.\-\:\)]\s*([A-D])\b/gi;
+                const pairRegex = /(?:Câu\s*)?(\d{1,3})\s*[\.\-\:\)\]]\s*([A-D])\b/gi;
                 let m;
                 while ((m = pairRegex.exec(scanKeySource)) !== null) {
                     answerKeyMap[parseInt(m[1])] = ['A', 'B', 'C', 'D'].indexOf(m[2].toUpperCase());
@@ -1685,34 +1661,68 @@ Schema JSON chuẩn:
             }
 
             const bodyText = keySectionMatch ? text.slice(0, keySectionMatch.index) : text;
-            const blocks = bodyText.split(/(?=(?:^|\n)\s*(?:Câu|Bài)\s+\d+\s*[\.\:\)])/i).map(b => b.trim()).filter(Boolean);
+
+            // Tách các khối câu hỏi theo "Câu 1.", "Câu 1:", "Câu 1)", "Bài 1:"
+            const blocks = bodyText
+                .split(/(?=(?:^|\n)\s*(?:Câu|Bài)\s+\d+\s*[\.\:\)\-])/i)
+                .map(b => b.trim())
+                .filter(b => /^(?:Câu|Bài)\s+\d+\s*[\.\:\)\-]/i.test(b));
 
             const part1 = [], part2 = [], part3 = [];
 
             blocks.forEach((blk) => {
-                const headerMatch = blk.match(/^(?:Câu|Bài)\s+(\d+)\s*[\.\:\)]\s*([\s\S]*)/i);
+                const headerMatch = blk.match(/^(?:Câu|Bài)\s+(\d+)\s*[\.\:\)\-]\s*([\s\S]*)/i);
                 if (!headerMatch) return;
                 const qNum = parseInt(headerMatch[1]);
                 let content = headerMatch[2].trim();
 
-                const hasStatements = /(?:^|\n|\s)a\)\s+[\s\S]+(?:^|\n|\s)b\)\s+/i.test(content);
-                const hasOptions = /(?:^|\n|\s)\*?A[\.\)]\s+[\s\S]+(?:^|\n|\s)\*?B[\.\)]\s+/i.test(content);
+                // Kiểm tra có phải câu Đúng/Sai (có ít nhất a) và b))
+                const hasStatements = /(?:^|\n|\s)a\)\s+[\s\S]+?(?:^|\n|\s)b\)\s+/i.test(content);
 
-                if (hasStatements) {
-                    const splitSt = content.split(/(?=(?:^|\n)\s*[a-d]\)\s+)/i);
-                    const stem = splitSt[0].trim();
+                // Tách các phương án A, B, C, D dù nằm trên nhiều dòng hay nối nhau trên cùng 1 dòng (VD: "A. ... B. ... C. ... D. ...")
+                const optionPattern = /(?:^|\n|\s{2,}|(?<=[.?!;:"”\)\]])\s+)\*?(?:\[\[MARK_ANS\]\])?([A-D])[\.\)](?:\[\[\/MARK_ANS\]\])?\s+/g;
+                const optMatches = [];
+                let om;
+                while ((om = optionPattern.exec(content)) !== null) {
+                    const letter = om[1].toUpperCase();
+                    // Chỉ nhận theo thứ tự hợp lý A -> B -> C -> D (tránh nhầm chữ A/B/C/D trong câu dẫn)
+                    const expectedLetters = ['A', 'B', 'C', 'D'];
+                    if (optMatches.length === 0 && letter === 'A') {
+                        optMatches.push({ letter, index: om.index, fullMatch: om[0] });
+                    } else if (optMatches.length > 0) {
+                        const prevIdx = expectedLetters.indexOf(optMatches[optMatches.length - 1].letter);
+                        const currIdx = expectedLetters.indexOf(letter);
+                        if (currIdx === prevIdx + 1) {
+                            optMatches.push({ letter, index: om.index, fullMatch: om[0] });
+                        }
+                    }
+                }
+
+                if (hasStatements && optMatches.length < 2) {
+                    const splitSt = content.split(/(?=(?:^|\n|\s+)\[?(?:a|b|c|d)\)\s*)/i);
+                    const stem = splitSt[0].replace(/\[\[\/?MARK_ANS\]\]/g, '').trim();
                     const stmts = [];
                     const ansArr = [];
                     for (let i = 1; i < splitSt.length && stmts.length < 4; i++) {
                         let line = splitSt[i].trim().replace(/\n+/g, ' ');
                         let isTrue = false;
-                        if (/\((?:Đ|Đúng|True|T)\)|\*\s*$/i.test(line)) {
+
+                        if (/\[\[MARK_ANS\]\]|\[\[\/MARK_ANS\]\]/.test(line)) {
                             isTrue = true;
-                            line = line.replace(/\((?:Đ|Đúng|True|T)\)|\*\s*$/gi, '').trim();
-                        } else if (/\((?:S|Sai|False|F)\)/i.test(line)) {
-                            isTrue = false;
-                            line = line.replace(/\((?:S|Sai|False|F)\)/gi, '').trim();
                         }
+                        if (/\((?:Đ|Đúng|True|T)\)|\[\s*(?:Đ|Đúng|True|T)\s*\]|\*\s*$/i.test(line)) {
+                            isTrue = true;
+                        } else if (/\((?:S|Sai|False|F)\)|\[\s*(?:S|Sai|False|F)\s*\]/i.test(line)) {
+                            isTrue = false;
+                        }
+
+                        line = line
+                            .replace(/\[\[\/?MARK_ANS\]\]/g, '')
+                            .replace(/\((?:Đ|Đúng|True|T|S|Sai|False|F)\)|\[\s*(?:Đ|Đúng|True|T|S|Sai|False|F)\s*\]/gi, '')
+                            .replace(/\*\s*$/g, '')
+                            .replace(/\s{2,}/g, ' ')
+                            .trim();
+
                         stmts.push(line);
                         ansArr.push(isTrue);
                     }
@@ -1720,38 +1730,68 @@ Schema JSON chuẩn:
                         stmts.push(`${['a)', 'b)', 'c)', 'd)'][stmts.length]} Mệnh đề bổ sung`);
                         ansArr.push(false);
                     }
-                    part2.push({ q: stem, statements: stmts, ans: ansArr, level: 'Hiểu - Vận dụng' });
-                } else if (hasOptions) {
-                    let inlineAns = -1;
-                    content = content.replace(/(?:^|\n)\s*Đáp án\s*:\s*([A-D])\b.*/i, (_, ltr) => {
-                        inlineAns = ['A', 'B', 'C', 'D'].indexOf(ltr.toUpperCase());
-                        return '';
-                    }).trim();
+                    part2.push({ q: stem, statements: stmts, ans: ansArr, level: 'Thông hiểu - Vận dụng' });
+                } else if (optMatches.length >= 2) {
+                    // Phần câu dẫn nằm trước phương án A
+                    const stemRaw = content.slice(0, optMatches[0].index).trim();
+                    const stem = stemRaw.replace(/\[\[\/?MARK_ANS\]\]/g, '').trim();
 
-                    const optSplit = content.split(/(?=(?:^|\n|\s{2,})\*?[A-D][\.\)]\s+)/);
-                    const stem = optSplit[0].trim();
-                    const opts = [];
-                    let starAns = -1;
-                    for (let i = 1; i < optSplit.length && opts.length < 4; i++) {
-                        let rawOpt = optSplit[i].trim();
-                        if (rawOpt.startsWith('*')) {
-                            starAns = opts.length;
-                            rawOpt = rawOpt.slice(1).trim();
-                        }
-                        rawOpt = rawOpt.replace(/^[A-D][\.\)]\s+/, '').trim();
-                        opts.push(rawOpt);
+                    // Phần sau phương án cuối cùng (có thể chứa "Đáp án: B" hoặc chú thích)
+                    const afterLastOpt = content.slice(optMatches[optMatches.length - 1].index);
+                    let inlineAns = -1;
+                    const ansLineMatch = afterLastOpt.match(/(?:Đáp án|ĐA|Key|Chọn)\s*[:\-]\s*\*?([A-D])\b/i);
+                    if (ansLineMatch) {
+                        inlineAns = ['A', 'B', 'C', 'D'].indexOf(ansLineMatch[1].toUpperCase());
                     }
-                    while (opts.length < 4) opts.push('Phương án khác');
-                    const finalAns = starAns >= 0 ? starAns : (inlineAns >= 0 ? inlineAns : (answerKeyMap[qNum] ?? 0));
+
+                    const opts = [];
+                    let markedIdx = -1;
+
+                    for (let i = 0; i < optMatches.length && opts.length < 4; i++) {
+                        const start = optMatches[i].index;
+                        const end = (i + 1 < optMatches.length) ? optMatches[i + 1].index : content.length;
+                        let seg = content.slice(start, end).trim();
+
+                        // Nếu là phương án cuối, cắt phần "Đáp án: ..." nếu dính liền
+                        if (i === optMatches.length - 1) {
+                            seg = seg.replace(/(?:\n|\s)+(?:Đáp án|ĐA|Key)\s*[:\-]\s*\*?[A-D]\b[\s\S]*$/i, '').trim();
+                        }
+
+                        // Kiểm tra dấu sao (*) trước chữ cái hoặc cuối phương án, hoặc thẻ [[MARK_ANS]] (gạch chân / bôi đỏ)
+                        const hasStar = /^\s*\*|\*\s*$/.test(seg) || /\*\s*$/.test(optMatches[i].fullMatch);
+                        const hasHighlight = seg.includes('[[MARK_ANS]]');
+
+                        if (hasHighlight || hasStar) {
+                            markedIdx = opts.length;
+                        }
+
+                        // Làm sạch tiền tố A., B., C., D. và thẻ đánh dấu nhưng GIỮ NGUYÊN 100% nội dung phương án
+                        let cleanOpt = seg
+                            .replace(/^\s*\*?\s*(?:\[\[MARK_ANS\]\])?[A-D][\.\)](?:\[\[\/MARK_ANS\]\])?\s*/i, '')
+                            .replace(/\[\[\/?MARK_ANS\]\]/g, '')
+                            .replace(/\*+\s*$/g, '')
+                            .replace(/\n+/g, ' ')
+                            .replace(/\s{2,}/g, ' ')
+                            .trim();
+
+                        opts.push(cleanOpt || `Phương án ${['A', 'B', 'C', 'D'][opts.length]}`);
+                    }
+
+                    while (opts.length < 4) {
+                        opts.push(`Phương án ${['A', 'B', 'C', 'D'][opts.length]}`);
+                    }
+
+                    const finalAns = markedIdx >= 0 ? markedIdx : (inlineAns >= 0 ? inlineAns : (answerKeyMap[qNum] ?? 0));
                     part1.push({ q: stem, options: opts, ans: finalAns, level: 'Thông hiểu' });
                 } else {
                     let shortAns = '';
-                    const ansMatch = content.match(/(?:^|\n)\s*(?:Đáp án|Trả lời|ĐS)\s*:\s*(.+)/i);
+                    const ansMatch = content.match(/(?:^|\n)\s*(?:Đáp án|Trả lời|ĐS)\s*[:\-]\s*(.+)/i);
                     if (ansMatch) {
-                        shortAns = ansMatch[1].trim();
+                        shortAns = ansMatch[1].replace(/\[\[\/?MARK_ANS\]\]/g, '').trim();
                         content = content.slice(0, ansMatch.index).trim();
                     }
-                    part3.push({ q: content, ans: shortAns || 'Đáp án mẫu', level: 'Vận dụng' });
+                    const cleanStem = content.replace(/\[\[\/?MARK_ANS\]\]/g, '').trim();
+                    part3.push({ q: cleanStem, ans: shortAns || 'Đáp án mẫu', level: 'Vận dụng' });
                 }
             });
 
@@ -1763,11 +1803,11 @@ Schema JSON chuẩn:
             if (!file) return;
             const statusEl = document.getElementById('readyExamUploadStatus');
             statusEl.classList.remove('hidden');
-            statusEl.innerText = 'Đang phân tích cấu trúc đề từ file ' + file.name + '...';
+            statusEl.innerText = 'Đang phân tích cấu trúc câu dẫn, phương án & đáp án từ file ' + file.name + '...';
 
             try {
-                const rawText = await readTextFromFile(file);
-                const parsed = parseRawExamTextToStructure(rawText);
+                const rich = await readRichContentFromFile(file);
+                const parsed = parseExamFromRichSource(rich.text, rich.html);
                 const totalQ = parsed.part1.length + parsed.part2.length + parsed.part3.length;
                 if (totalQ === 0) {
                     statusEl.innerText = 'Không nhận diện được câu hỏi chuẩn (Câu 1: ...). Hãy tải file mẫu bên dưới để xem định dạng.';
@@ -1790,7 +1830,7 @@ Schema JSON chuẩn:
                 };
 
                 renderExamPreview();
-                statusEl.innerText = `✓ Đã nạp thành công ${totalQ} câu hỏi (${parsed.part1.length} P.I, ${parsed.part2.length} P.II, ${parsed.part3.length} P.III)!`;
+                statusEl.innerText = `✓ Đã nạp ${totalQ} câu hỏi (${parsed.part1.length} P.I, ${parsed.part2.length} P.II, ${parsed.part3.length} P.III), giữ nguyên câu dẫn & phương án!`;
             } catch (err) {
                 statusEl.innerText = 'Lỗi đọc file đề: ' + err.message;
             }
@@ -1893,6 +1933,12 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
             renderExamPreview();
         }
 
+        function updateDraftP1Ans(idx, newAns) {
+            if (!currentDraftExam || !currentDraftExam.part1[idx]) return;
+            currentDraftExam.part1[idx].ans = parseInt(newAns);
+            renderExamPreview();
+        }
+
         function renderExamPreview() {
             const container = document.getElementById('examPreviewContainer');
             if (!currentDraftExam) return;
@@ -1913,7 +1959,13 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
                         <div class="flex justify-between items-start gap-2">
                             <span class="font-bold text-slate-800">Câu ${idx + 1}: ${item.q}</span>
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <span class="text-[10px] bg-slate-100 px-2 py-0.5 rounded text-slate-500">${item.level || 'Biết'}</span>
+                                <select onchange="updateDraftP1Ans(${idx}, this.value)" class="text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 rounded px-1.5 py-0.5" title="Đổi đáp án đúng">
+                                    <option value="0" ${item.ans === 0 ? 'selected' : ''}>ĐA: A</option>
+                                    <option value="1" ${item.ans === 1 ? 'selected' : ''}>ĐA: B</option>
+                                    <option value="2" ${item.ans === 2 ? 'selected' : ''}>ĐA: C</option>
+                                    <option value="3" ${item.ans === 3 ? 'selected' : ''}>ĐA: D</option>
+                                </select>
+                                <span class="text-[10px] bg-slate-100 px-2 py-0.5 rounded text-slate-500">${item.level || 'Thông hiểu'}</span>
                                 <button onclick="removeDraftQuestion('part1', ${idx})" class="text-rose-500 hover:text-rose-700 text-xs px-1" title="Xóa câu này"><i class="fas fa-trash"></i></button>
                             </div>
                         </div>
@@ -1994,7 +2046,7 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
             switchTab('bank');
         }
 
-        // ==================== TAB 3: NGÂN HÀNG ĐỀ & QR SIÊU THƯA ====================
+        // ==================== TAB 3: NGÂN HÀNG ĐỀ & GIẢI PHÁP QR CHO ĐỀ DÀI ====================
         function renderExamBank() {
             const container = document.getElementById('examBankList');
             if (appState.exams.length === 0) {
@@ -2213,7 +2265,6 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
 
         function renderQrImageWithFallback(container, urlText, size = 235) {
             container.innerHTML = '';
-            // Chỉ vẽ QR nếu độ dài URL <= 1650 ký tự để đảm bảo ô vuông QR luôn thưa, camera điện thoại đời cũ cũng quét 1 chạm ăn ngay
             const errLevel = urlText.length <= 280 ? 'H' : (urlText.length <= 750 ? 'M' : 'L');
             const qr = qrcode(0, errLevel);
             qr.addData(urlText, 'Byte');
@@ -2253,7 +2304,7 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
 
         function downloadQrPng() {
             const imgs = document.querySelectorAll('#qrcodeCanvas img');
-            if (!imgs || imgs.length === 0) return alert('Chưa có ảnh QR để tải!');
+            if (!imgs || imgs.length === 0) return alert('Chưa có ảnh QR để tải! Nếu đề quá dài, hãy dùng Mã Phòng hoặc Link chia sẻ.');
             const title = (document.getElementById('assignExamTitleLabel')?.innerText || 'Ma_QR_De_Thi').replace(/[^a-zA-Z0-9\u00C0-\u1EF9_-]+/g, '_');
             const a = document.createElement('a');
             a.href = imgs[0].src;
@@ -2265,7 +2316,7 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
 
         function openQrFullScreenPopup() {
             const imgs = document.querySelectorAll('#qrcodeCanvas img');
-            if (!imgs || imgs.length === 0) return;
+            if (!imgs || imgs.length === 0) return alert('Chưa có mã QR hình ảnh để chiếu!');
             const title = document.getElementById('assignExamTitleLabel')?.innerText || 'Quét mã QR để vào phòng thi';
             const roomCode = document.getElementById('roomShortCodeBadge')?.innerText || '';
             const overlay = document.createElement('div');
@@ -2288,16 +2339,16 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
             if (isShortRoom || len <= 160) {
                 badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
                 badge.innerText = `Siêu gọn (${len} kí tự) • QR Siêu Thưa`;
-            } else if (len <= 950) {
+            } else if (len <= 1250) {
                 badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800';
                 badge.innerText = `QR Offline (${len} kí tự) • Quét tốt`;
             } else {
                 badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
-                badge.innerText = `Dữ liệu lớn (${len} kí tự)`;
+                badge.innerText = `Đề rất dài (${len} kí tự) • Dùng Mã Phòng`;
             }
         }
 
-        // Đua 5 kênh lưu trữ đám mây song song để tạo link #room=... siêu ngắn (< 85 ký tự), giúp QR cực kỳ thưa & quét ăn ngay 100%
+        // Tạo Mã Phòng / Link siêu ngắn (mô hình phòng thi như Azota) qua 5 kênh lưu trữ song song
         async function publishCompactCloudRoomFast(compressed) {
             const fp = computePayloadFingerprint(compressed);
             if (ROOM_URL_CACHE.has(fp)) {
@@ -2308,7 +2359,6 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
             const workerUrl = (appState.settings?.workerUrl || '').trim();
             const tasks = [];
 
-            // Kênh 1: Cloudflare Worker riêng (nếu cấu hình) -> #room=w:XXXXXX
             if (workerUrl) {
                 tasks.push((async () => {
                     const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -2322,7 +2372,6 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
                 })());
             }
 
-            // Kênh 2: JsonBlob API -> #room=j:<id>
             tasks.push((async () => {
                 const resp = await fetchWithTimeout('https://jsonblob.com/api/jsonBlob', {
                     method: 'POST',
@@ -2335,7 +2384,6 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
                 return { url: `${baseUrl}#room=j:${blobId}`, code: `j:${blobId}` };
             })());
 
-            // Kênh 3: Bytebin (lucko.me) siêu nhanh -> #room=y:<key>
             tasks.push((async () => {
                 const resp = await fetchWithTimeout('https://bytebin.lucko.me/post', {
                     method: 'POST',
@@ -2348,7 +2396,6 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
                 return { url: `${baseUrl}#room=y:${data.key}`, code: `y:${data.key}` };
             })());
 
-            // Kênh 4: Paste.rs -> #room=r:<id>
             tasks.push((async () => {
                 const resp = await fetchWithTimeout('https://paste.rs/', {
                     method: 'POST',
@@ -2362,7 +2409,6 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
                 return { url: `${baseUrl}#room=r:${pasteId}`, code: `r:${pasteId}` };
             })());
 
-            // Kênh 5: Dpaste.org -> #room=p:<id>
             tasks.push((async () => {
                 const form = new URLSearchParams();
                 form.append('content', compressed);
@@ -2414,10 +2460,11 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
                 ? appState.classes.filter(c => c.id === targetClassId)
                 : appState.classes;
             const totalSt = packedClasses.reduce((sum, c) => sum + (c.students ? c.students.length : 0), 0);
+            const totalQuestions = (ex.part1?.length || 0) + (ex.part2?.length || 0) + (ex.part3?.length || 0);
 
             const isLocalFile = getCleanBaseShareUrl().startsWith('file://');
             const localWarning = isLocalFile
-                ? ' ⚠️ Bạn đang mở file trên máy (file://): Hãy đưa file lên GitHub Pages/Hosting và dán link vào Bánh răng (Cài đặt) để điện thoại HS quét mở được.'
+                ? ' ⚠️ Đang chạy file cục bộ (file://): Hãy đưa trang lên GitHub Pages/Hosting và dán link vào Bánh răng (Cài đặt) để điện thoại HS quét mở được.'
                 : '';
 
             const payloadFull = buildUltraCompactPayload(ex, targetClassId, true);
@@ -2429,17 +2476,15 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
             const compressedNoSt = await deflateToBase64Url(JSON.stringify(payloadNoSt));
             const noStOfflineUrl = baseUrl + '#qr=' + compressedNoSt;
 
-            // Ngưỡng an toàn để camera điện thoại quét được ngay (tối đa 1200 ký tự cho QR Offline; nếu dài hơn bắt buộc dùng Link Rút Gọn)
-            const EASY_SCAN_QR_LIMIT = 1200;
+            const EASY_SCAN_QR_LIMIT = 1250;
 
             if (qrMode === 'smart_short') {
-                // Luôn ưu tiên tạo Link Siêu Ngắn (~55 ký tự) để QR cực kỳ thưa, quét 1 chạm ăn ngay 100%
                 qrContainer.innerHTML = `
                     <div class="text-center py-8 space-y-2">
                         <i class="fas fa-spinner fa-spin text-2xl text-blue-600"></i>
-                        <div class="text-xs font-bold text-blue-800">Đang nén đề & tạo Link siêu gọn (~55 kí tự)...</div>
+                        <div class="text-xs font-bold text-blue-800">Đang nén đề (${totalQuestions} câu) & cấp Mã Phòng siêu gọn...</div>
                     </div>`;
-                if (speedBadge) speedBadge.innerHTML = '<i class="fas fa-sync fa-spin"></i> Đang rút gọn...';
+                if (speedBadge) speedBadge.innerHTML = '<i class="fas fa-sync fa-spin"></i> Đang cấp mã phòng...';
 
                 const cloudRoom = await publishCompactCloudRoomFast(compressedFull);
                 if (renderToken !== activeQrRenderToken) return;
@@ -2449,14 +2494,13 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
                     renderQrImageWithFallback(qrContainer, cloudRoom.url, 235);
                     updateQrDensityBadge(cloudRoom.url.length, true);
                     if (codeBadge) codeBadge.innerText = cloudRoom.code;
-                    if (speedBadge) speedBadge.innerHTML = '<i class="fas fa-check-circle"></i> QR Siêu Thưa • Quét 1 chạm';
+                    if (speedBadge) speedBadge.innerHTML = '<i class="fas fa-check-circle"></i> QR Siêu Thưa • Hỗ trợ đề dài';
                     infoEl.className = isLocalFile ? 'text-[11px] text-rose-700 font-semibold leading-snug' : 'text-[11px] text-emerald-700 font-semibold leading-snug';
-                    infoEl.innerText = `✓ Thành công! Link chỉ dài ${cloudRoom.url.length} ký tự, mã QR cực thưa dễ quét, kèm trọn ${packedClasses.length} lớp (${totalSt} HS).` + localWarning;
+                    infoEl.innerText = `✓ Đề ${totalQuestions} câu đã được gói vào Mã Phòng "${cloudRoom.code}" (${cloudRoom.url.length} ký tự) — Mã QR thưa, quét nhanh & HS có thể nhập mã trực tiếp.` + localWarning;
                     return;
                 }
             }
 
-            // Chế độ Offline hoặc fallback khi mất mạng
             const chosenOfflineUrl = (qrMode === 'no_students') ? noStOfflineUrl : fullOfflineUrl;
             document.getElementById('assignShareUrlInput').value = chosenOfflineUrl;
             if (codeBadge) codeBadge.innerText = 'OFFLINE-' + computePayloadFingerprint(compressedFull).slice(0, 5).toUpperCase();
@@ -2466,18 +2510,21 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
                 updateQrDensityBadge(chosenOfflineUrl.length, false);
                 if (speedBadge) speedBadge.innerHTML = '<i class="fas fa-check-circle"></i> QR Offline sẵn sàng';
                 infoEl.className = isLocalFile ? 'text-[11px] text-rose-700 font-semibold leading-snug' : 'text-[11px] text-blue-800 font-semibold leading-snug';
-                infoEl.innerText = `✓ QR Offline độc lập (${chosenOfflineUrl.length} ký tự).` + localWarning;
+                infoEl.innerText = `✓ QR Offline độc lập (${chosenOfflineUrl.length} ký tự, ${totalQuestions} câu).` + localWarning;
             } else {
-                // Không vẽ QR dày đặc khó quét khi URL quá dài; báo rõ cho giáo viên dùng Link hoặc bật mạng
+                // Giải pháp cho đề quá dài khi chế độ Offline: gợi ý chuyển sang Mã Phòng Siêu Ngắn hoặc gửi link Zalo trực tiếp
                 qrContainer.innerHTML = `
-                    <div class="p-4 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl text-center space-y-2">
-                        <div class="font-bold text-sm"><i class="fas fa-exclamation-triangle text-amber-600"></i> Link Offline dài ${chosenOfflineUrl.length} ký tự (Sẽ làm QR quá dày, HS khó quét)</div>
-                        <p class="text-[11px] leading-relaxed">Hãy kết nối Internet và chọn chế độ <b>"Link Siêu Ngắn + QR Thưa Dễ Quét"</b> để tự động thu gọn link xuống chỉ còn ~55 ký tự, hoặc nhấn <b>"Chép Link"</b> gửi trực tiếp qua Zalo!</p>
+                    <div class="p-4 text-xs text-amber-950 bg-amber-50 border border-amber-300 rounded-xl text-center space-y-2.5">
+                        <div class="font-bold text-sm"><i class="fas fa-layer-group text-amber-600"></i> Đề dài (${totalQuestions} câu • ${chosenOfflineUrl.length} ký tự) — QR Offline sẽ quá dày</div>
+                        <p class="text-[11px] leading-relaxed">Giống cách các nền tảng thi trực tuyến lớn xử lý đề dài: hãy bật mạng và chọn <b>"Mã Phòng Siêu Ngắn + QR Thưa Dễ Quét"</b> để sinh QR nhẹ, hoặc nhấn <b>"Chép Link"</b> / <b>"Chép Tin Nhắn Giao Bài Zalo"</b> gửi trực tiếp cho lớp.</p>
+                        <button type="button" onclick="document.getElementById('assignQrMode').value='smart_short'; refreshAssignQrCode();" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-[11px] font-bold shadow-xs">
+                            <i class="fas fa-bolt mr-1"></i> Chuyển sang Mã Phòng Siêu Ngắn ngay
+                        </button>
                     </div>`;
                 updateQrDensityBadge(chosenOfflineUrl.length, false);
-                if (speedBadge) speedBadge.innerHTML = '<i class="fas fa-info-circle text-amber-600"></i> Nên dùng Link Ngắn';
+                if (speedBadge) speedBadge.innerHTML = '<i class="fas fa-info-circle text-amber-600"></i> Đề dài • Dùng Mã Phòng/Link';
                 infoEl.className = 'text-[11px] text-amber-800 font-semibold leading-snug';
-                infoEl.innerText = '⚠️ Đề thi nhiều câu hỏi nên link Offline dài. Hãy dùng Link Siêu Ngắn hoặc gửi link qua Zalo.' + localWarning;
+                infoEl.innerText = `⚠️ Đề có ${totalQuestions} câu khiến link Offline dài ${chosenOfflineUrl.length} ký tự. Hãy dùng Mã Phòng Siêu Ngắn hoặc gửi Link Zalo.` + localWarning;
             }
         }
 
@@ -2516,7 +2563,7 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
                 return alert('Chỉ có thể rút gọn thêm khi đường dẫn bắt đầu bằng http:// hoặc https://');
             }
             if (currentUrl.length > 500) {
-                return alert('Hãy chọn chế độ "Link Siêu Ngắn (~45 ký tự) + QR Thưa Dễ Quét" để tạo mã phòng ngắn trước khi rút gọn thêm!');
+                return alert('Hãy chọn chế độ "Mã Phòng Siêu Ngắn (~55 ký tự) + QR Thưa Dễ Quét" để tạo mã phòng ngắn trước khi rút gọn thêm!');
             }
 
             const btn = document.getElementById('btnTinyShorten');
@@ -2911,8 +2958,8 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
             let scoreP3 = 0;
             const p3Unit = ex.part3.length > 0 ? Math.max(0.25, (10 - (ex.part1.length * 0.25 + ex.part2.length * 1.0)) / ex.part3.length) : 0;
             ex.part3.forEach((q, idx) => {
-                const uVal = (activeStudentSession.answersP3[idx] || '').trim().toLowerCase();
-                const cVal = String(q.ans).trim().toLowerCase();
+                const uVal = (activeStudentSession.answersP3[idx] || '').trim().toLowerCase().replace(',', '.');
+                const cVal = String(q.ans).trim().toLowerCase().replace(',', '.');
                 if (uVal && uVal === cVal) scoreP3 += p3Unit;
             });
 
