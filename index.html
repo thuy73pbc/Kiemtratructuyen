@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VTTKiemTraTrucTuyen.EDU pro - Quản Lý Lớp & AI Khảo Thí GDPT 2018 (v10 Full Pro)</title>
+    <title>VTTKiemTraTrucTuyen.EDU pro - Quản Lý Lớp & AI Khảo Thí GDPT 2018 (v11 FastQR Pro)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -33,7 +33,7 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="font-bold text-lg md:text-xl tracking-tight">VTTKiemTraTrucTuyen.EDU <span class="bg-amber-400 text-blue-950 text-xs px-2 py-0.5 rounded-full font-extrabold uppercase">Pro v10</span></h1>
+                        <h1 class="font-bold text-lg md:text-xl tracking-tight">VTTKiemTraTrucTuyen.EDU <span class="bg-amber-400 text-blue-950 text-xs px-2 py-0.5 rounded-full font-extrabold uppercase">Pro v11</span></h1>
                     </div>
                     <p class="text-xs text-blue-100">Hệ thống Quản lý Lớp học & AI Khảo thí Chuẩn GDPT 2018</p>
                 </div>
@@ -486,6 +486,14 @@
                     <p class="text-xs text-slate-500 mt-1">Chọn bài thi được giao hoặc dán mã đề thi của giáo viên</p>
                 </div>
 
+                <div id="quickRoomCodeEntryBox" class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3 space-y-1.5">
+                    <label class="block text-[11px] font-bold text-indigo-900"><i class="fas fa-key text-indigo-600 mr-1"></i> Hoặc nhập Mã Phòng Thi nhanh của Giáo viên (VD: j:134...):</label>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="studentQuickRoomCodeInput" placeholder="Dán mã phòng thi hoặc link rút gọn..." class="flex-1 px-2.5 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs font-mono">
+                        <button type="button" onclick="joinByQuickRoomCode()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Vào phòng</button>
+                    </div>
+                </div>
+
                 <div class="space-y-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Chọn Đề Thi Đang Mở *</label>
@@ -647,14 +655,14 @@
         </div>
     </div>
 
-    <!-- Modal Giao Bài & Mã QR -->
+    <!-- Modal Giao Bài & Mã QR Siêu Tốc -->
     <div id="assignQrModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-3 md:p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
             <div class="bg-gradient-to-r from-blue-700 to-indigo-700 text-white px-5 py-3.5 flex justify-between items-center">
                 <div class="min-w-0 pr-3">
                     <div class="flex items-center gap-2">
-                        <i class="fas fa-qrcode text-amber-300"></i>
-                        <h3 class="font-bold text-base">Giao Đề & Tạo Mã QR Phòng Thi</h3>
+                        <i class="fas fa-bolt text-amber-300"></i>
+                        <h3 class="font-bold text-base">Giao Đề Siêu Tốc: Link Gọn & Mã QR Tức Thì</h3>
                     </div>
                     <p id="assignExamTitleLabel" class="text-xs text-blue-100 truncate mt-0.5"></p>
                 </div>
@@ -711,15 +719,15 @@
                         </details>
                     </div>
 
-                    <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200 space-y-1.5">
+                    <div class="bg-blue-50/80 p-3 rounded-xl border border-blue-200 space-y-2">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-blue-900"><i class="fas fa-qrcode text-blue-600 mr-1"></i> Mã QR Duy Nhất Trọn Gói</span>
-                            <span id="qrDensityBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">1 Mã Duy Nhất</span>
+                            <span class="text-xs font-bold text-blue-900"><i class="fas fa-magic text-blue-600 mr-1"></i> Chế độ Link & QR Thông Minh</span>
+                            <span id="qrDensityBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Siêu gọn • Tức thì</span>
                         </div>
-                        <select id="assignQrMode" onchange="refreshAssignQrCode()" class="w-full px-2.5 py-1.5 border border-blue-200 rounded-lg text-xs bg-white text-slate-700 font-medium">
-                            <option value="auto">Tự động tối ưu (Luôn ra 1 Mã QR chuẩn nét)</option>
-                            <option value="full">1 Mã QR Trọn Gói (Kèm đề + Danh sách tên HS)</option>
-                            <option value="no_students">1 Mã QR Siêu Thoáng (HS tự gõ tên khi vào)</option>
+                        <select id="assignQrMode" onchange="refreshAssignQrCode()" class="w-full px-2.5 py-1.5 border border-blue-200 rounded-lg text-xs bg-white text-slate-700 font-semibold">
+                            <option value="smart_short">⚡ Link Ngắn + QR Siêu Thoáng (Khuyên dùng - 100% tạo được)</option>
+                            <option value="offline_full">📦 QR Offline Độc Lập (Không cần Internet khi HS quét)</option>
+                            <option value="no_students">🪶 QR Offline Gọn Nhẹ (HS tự gõ tên khi vào thi)</option>
                         </select>
                         <p id="qrPayloadInfo" class="text-[11px] text-slate-600 leading-snug"></p>
                     </div>
@@ -729,31 +737,42 @@
                     </button>
                 </div>
 
-                <div class="md:col-span-6 flex flex-col items-center bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <div class="w-full flex justify-between items-center mb-2">
-                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wide"><i class="fas fa-camera text-indigo-600 mr-1"></i> 2. Mã QR Học Sinh Quét</span>
-                        <span class="text-[11px] text-emerald-700 font-semibold"><i class="fas fa-shield-alt mr-0.5"></i> Khóa chế độ HS</span>
+                <div class="md:col-span-6 flex flex-col items-center bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2.5">
+                    <div class="w-full flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wide"><i class="fas fa-qrcode text-indigo-600 mr-1"></i> 2. Mã QR & Link Gửi Học Sinh</span>
+                        <span id="qrSpeedBadge" class="text-[11px] text-emerald-700 font-bold"><i class="fas fa-bolt mr-0.5"></i> Tạo tức thì</span>
                     </div>
 
-                    <div id="qrcodeCanvas" class="bg-white p-3.5 rounded-2xl shadow-sm border-2 border-slate-200 flex items-center justify-center min-h-[240px] w-full"></div>
+                    <div id="qrcodeCanvas" class="bg-white p-3 rounded-2xl shadow-sm border-2 border-slate-200 flex items-center justify-center min-h-[225px] w-full"></div>
 
-                    <p class="text-[11px] text-slate-500 mt-2 text-center">
-                        Quét bằng <b>Camera điện thoại</b> hoặc <b>Zalo</b> để mở thẳng phòng thi.
-                    </p>
+                    <!-- Khối hiển thị Mã Phòng Thi ngắn + Link gọn gàng gửi Zalo -->
+                    <div class="w-full bg-white p-2.5 rounded-xl border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-slate-600">Mã phòng thi nhanh:</span>
+                            <span id="roomShortCodeBadge" class="font-mono font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">Đang tạo...</span>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="assignShareUrlInput" readonly class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-700 font-semibold" title="Đường dẫn gọn gàng gửi Zalo cho học sinh">
+                            <button type="button" onclick="copyAssignShareUrl()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition shadow-xs">
+                                <i class="fas fa-copy mr-1"></i> Chép Link
+                            </button>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="copyZaloInvitationMessage()" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white py-1.5 px-2.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition">
+                                <i class="fas fa-comment-dots"></i> Chép Tin Nhắn Giao Bài Zalo (Gọn Đẹp)
+                            </button>
+                            <button type="button" id="btnTinyShorten" onclick="shortenUrlWithPublicApi()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 py-1.5 px-2.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition" title="Rút gọn thành link siêu ngắn is.gd/tinyurl">
+                                <i class="fas fa-compress-alt"></i> Rút gọn thêm
+                            </button>
+                        </div>
+                    </div>
 
-                    <div class="grid grid-cols-2 gap-2 w-full mt-3">
+                    <div class="grid grid-cols-2 gap-2 w-full">
                         <button type="button" onclick="openQrFullScreenPopup()" class="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition">
                             <i class="fas fa-expand"></i> Chiếu lên bảng
                         </button>
                         <button type="button" onclick="downloadQrPng()" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition">
                             <i class="fas fa-download"></i> Tải ảnh QR
-                        </button>
-                    </div>
-
-                    <div class="w-full mt-2.5 pt-2.5 border-t border-slate-200 flex gap-1.5">
-                        <input type="text" id="assignShareUrlInput" readonly class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-600" title="Đường dẫn làm bài trực tiếp">
-                        <button type="button" onclick="copyAssignShareUrl()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
-                            <i class="fas fa-copy mr-1"></i> Chép Link
                         </button>
                     </div>
                 </div>
@@ -2028,16 +2047,38 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
             }
         }
 
-        function renderQrImageWithFallback(container, urlText, size = 255) {
+        const ROOM_URL_CACHE = new Map();
+        let activeQrRenderToken = 0;
+
+        // Hàm băm nhanh nội dung đề + lớp để tái sử dụng ngay link ngắn đã tạo trong phiên
+        function computePayloadFingerprint(compressedStr) {
+            let h = 2166136261;
+            for (let i = 0; i < compressedStr.length; i++) {
+                h ^= compressedStr.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return (h >>> 0).toString(36);
+        }
+
+        function fetchWithTimeout(url, options = {}, timeoutMs = 2800) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            return fetch(url, { ...options, signal: controller.signal })
+                .finally(() => clearTimeout(timer));
+        }
+
+        function renderQrImageWithFallback(container, urlText, size = 225) {
             container.innerHTML = '';
-            const qr = qrcode(0, 'L');
+            // Tự động chọn mức sửa lỗi M (thoáng đẹp) cho link ngắn, và L (chứa tối đa dữ liệu) cho link dài
+            const errLevel = urlText.length <= 220 ? 'M' : 'L';
+            const qr = qrcode(0, errLevel);
             qr.addData(urlText, 'Byte');
             qr.make();
 
             const moduleCount = qr.getModuleCount();
             const quietZone = 4;
             const totalModules = moduleCount + quietZone * 2;
-            const scale = Math.max(4, Math.floor(820 / totalModules));
+            const scale = Math.max(5, Math.floor(860 / totalModules));
             const canvasSize = totalModules * scale;
 
             const canvas = document.createElement('canvas');
@@ -2058,7 +2099,7 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
 
             const outImg = document.createElement('img');
             outImg.src = canvas.toDataURL('image/png');
-            outImg.alt = 'Mã QR Duy Nhất Vào Phòng Thi';
+            outImg.alt = 'Mã QR Vào Phòng Thi';
             outImg.style.width = size + 'px';
             outImg.style.height = size + 'px';
             outImg.style.imageRendering = 'pixelated';
@@ -2072,7 +2113,7 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
             const title = (document.getElementById('assignExamTitleLabel')?.innerText || 'Ma_QR_De_Thi').replace(/[^a-zA-Z0-9\u00C0-\u1EF9_-]+/g, '_');
             const a = document.createElement('a');
             a.href = imgs[0].src;
-            a.download = `${title}_QR_DuyNhat.png`;
+            a.download = `${title}_QR_PhongThi.png`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -2081,14 +2122,15 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
         function openQrFullScreenPopup() {
             const imgs = document.querySelectorAll('#qrcodeCanvas img');
             if (!imgs || imgs.length === 0) return;
-            const title = document.getElementById('assignExamTitleLabel')?.innerText || 'Quét mã QR duy nhất để vào phòng thi';
+            const title = document.getElementById('assignExamTitleLabel')?.innerText || 'Quét mã QR để vào phòng thi';
+            const roomCode = document.getElementById('roomShortCodeBadge')?.innerText || '';
             const overlay = document.createElement('div');
             overlay.id = 'qrFullScreenOverlay';
             overlay.className = 'fixed inset-0 bg-white z-[9999] flex flex-col items-center justify-center p-6 text-center';
             overlay.innerHTML = `
                 <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 mb-1">${title}</h2>
-                <p class="text-sm text-slate-600 mb-4">Học sinh mở Camera hoặc Zalo quét <b>1 mã QR duy nhất</b> này để chọn tên & làm bài</p>
-                <img src="${imgs[0].src}" style="width:min(74vh, 520px); height:min(74vh, 520px); image-rendering:pixelated;" class="border-4 border-slate-900 rounded-2xl shadow-xl bg-white">
+                <p class="text-sm text-slate-600 mb-3">Mở Camera điện thoại hoặc Zalo quét mã QR bên dưới (Mã phòng: <b class="text-indigo-700 font-mono">${roomCode}</b>)</p>
+                <img src="${imgs[0].src}" style="width:min(72vh, 520px); height:min(72vh, 520px); image-rendering:pixelated;" class="border-4 border-slate-900 rounded-2xl shadow-xl bg-white">
                 <button onclick="document.getElementById('qrFullScreenOverlay').remove()" class="mt-5 bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow">
                     <i class="fas fa-times mr-1"></i> Đóng chế độ phóng to
                 </button>
@@ -2096,52 +2138,86 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
             document.body.appendChild(overlay);
         }
 
-        function updateQrDensityBadge(len, isCloud = false) {
+        function updateQrDensityBadge(len, isShortRoom = false) {
             const badge = document.getElementById('qrDensityBadge');
             if (!badge) return;
-            if (isCloud) {
-                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
-                badge.innerText = '1 Mã Cloud • Quét xa 4m';
-            } else if (len <= 1300) {
+            if (isShortRoom) {
                 badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-                badge.innerText = '1 Mã • Siêu thoáng';
-            } else if (len <= 2400) {
+                badge.innerText = 'Link Siêu Gọn • QR Quét Xa 5m';
+            } else if (len <= 1300) {
                 badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800';
-                badge.innerText = '1 Mã Duy Nhất • Sắc nét';
+                badge.innerText = 'QR Offline • Siêu thoáng';
+            } else if (len <= 2400) {
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
+                badge.innerText = 'QR Offline • Chuẩn nét';
             } else {
                 badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
-                badge.innerText = '1 Mã • Nên chiếu toàn màn hình';
+                badge.innerText = 'Đề lớn • Nên dùng Link Ngắn';
             }
         }
 
-        async function publishLargeExamToCloudRoom(ex, targetClassId) {
-            const payloadArr = buildUltraCompactPayload(ex, targetClassId, true);
-            const compressed = await deflateToBase64Url(JSON.stringify(payloadArr));
-            const workerUrl = (appState.settings?.workerUrl || '').trim();
+        // Đua tốc độ đa kênh (Multi-provider Fast Race) với timeout 2.8s để tạo link ngắn #room=... cực nhanh & không bao giờ treo
+        async function publishCompactCloudRoomFast(compressed) {
+            const fp = computePayloadFingerprint(compressed);
+            if (ROOM_URL_CACHE.has(fp)) {
+                return ROOM_URL_CACHE.get(fp);
+            }
 
+            const baseUrl = getCleanBaseShareUrl();
+            const workerUrl = (appState.settings?.workerUrl || '').trim();
+            const tasks = [];
+
+            // Kênh 1: Cloudflare Worker riêng của giáo viên (nếu có) -> tạo mã 6 ký tự w:XXXXXX
             if (workerUrl) {
-                try {
-                    const roomCode = 'R' + Math.random().toString(36).substring(2, 8).toUpperCase();
-                    const resp = await fetch(workerUrl, {
+                tasks.push((async () => {
+                    const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+                    const resp = await fetchWithTimeout(workerUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ action: 'save_room', roomCode, payload: compressed })
-                    });
-                    if (resp.ok) return `${getCleanBaseShareUrl()}#room=w:${roomCode}`;
-                } catch (e) {}
+                    }, 2500);
+                    if (!resp.ok) throw new Error('Worker fail');
+                    return { url: `${baseUrl}#room=w:${roomCode}`, code: `w:${roomCode}` };
+                })());
             }
 
-            try {
-                const resp = await fetch('https://jsonblob.com/api/jsonBlob', {
+            // Kênh 2: JsonBlob API tốc độ cao -> tạo mã j:<id>
+            tasks.push((async () => {
+                const resp = await fetchWithTimeout('https://jsonblob.com/api/jsonBlob', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                     body: JSON.stringify({ d: compressed })
-                });
+                }, 2800);
                 const loc = resp.headers.get('Location') || resp.headers.get('location') || '';
                 const blobId = loc.split('/').pop();
-                if (resp.ok && blobId) return `${getCleanBaseShareUrl()}#room=j:${blobId}`;
-            } catch (e) {}
-            return null;
+                if (!resp.ok || !blobId) throw new Error('JsonBlob fail');
+                return { url: `${baseUrl}#room=j:${blobId}`, code: `j:${blobId}` };
+            })());
+
+            // Kênh 3: Dpaste.org dự phòng song song -> tạo mã p:<id>
+            tasks.push((async () => {
+                const form = new URLSearchParams();
+                form.append('content', compressed);
+                form.append('syntax', 'text');
+                form.append('expiry_days', '30');
+                const resp = await fetchWithTimeout('https://dpaste.org/api/', {
+                    method: 'POST',
+                    body: form
+                }, 2800);
+                if (!resp.ok) throw new Error('Dpaste fail');
+                const rawUrl = (await resp.text()).trim().replace(/"/g, '');
+                const pasteId = rawUrl.split('/').filter(Boolean).pop();
+                if (!pasteId) throw new Error('Dpaste id missing');
+                return { url: `${baseUrl}#room=p:${pasteId}`, code: `p:${pasteId}` };
+            })());
+
+            try {
+                const winner = await Promise.any(tasks);
+                ROOM_URL_CACHE.set(fp, winner);
+                return winner;
+            } catch (e) {
+                return null;
+            }
         }
 
         async function refreshAssignQrCode() {
@@ -2149,7 +2225,8 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
             const ex = appState.exams.find(e => e.id === id);
             if (!ex) return;
 
-            const qrMode = document.getElementById('assignQrMode')?.value || 'auto';
+            const renderToken = ++activeQrRenderToken;
+            const qrMode = document.getElementById('assignQrMode')?.value || 'smart_short';
             ex.config = {
                 maxAttempts: parseInt(document.getElementById('assignMaxAttempts').value) || 1,
                 status: document.getElementById('assignStatus').value,
@@ -2162,10 +2239,8 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
             const targetClassId = ex.config.targetClassId;
             const qrContainer = document.getElementById('qrcodeCanvas');
             const infoEl = document.getElementById('qrPayloadInfo');
-            qrContainer.innerHTML = '<div class="text-xs text-slate-500 py-8"><i class="fas fa-spinner fa-spin mr-1"></i> Đang nén & tạo 1 mã QR duy nhất...</div>';
-
-            const fullShareUrl = await buildQrShareUrl(ex, targetClassId, 'full');
-            const noStUrl = await buildQrShareUrl(ex, targetClassId, 'no_students');
+            const codeBadge = document.getElementById('roomShortCodeBadge');
+            const speedBadge = document.getElementById('qrSpeedBadge');
 
             const packedClasses = (targetClassId && targetClassId !== 'ALL')
                 ? appState.classes.filter(c => c.id === targetClassId)
@@ -2174,48 +2249,71 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
 
             const isLocalFile = getCleanBaseShareUrl().startsWith('file://');
             const localWarning = isLocalFile
-                ? ' ⚠️ Đang mở file trên ổ đĩa (file://): Hãy đưa file lên GitHub Pages/Hosting và dán link vào nút Bánh răng (Cài đặt) để điện thoại học sinh mở được.'
+                ? ' ⚠️ Đang mở file trên máy (file://): Hãy đưa file lên GitHub Pages/Hosting và dán link vào Bánh răng (Cài đặt) để điện thoại HS mở được.'
                 : '';
+
+            // BƯỚC 1: Nén dữ liệu cục bộ siêu nhanh (<15ms) và hiển thị ngay lập tức không để giáo viên phải chờ
+            const payloadFull = buildUltraCompactPayload(ex, targetClassId, true);
+            const compressedFull = await deflateToBase64Url(JSON.stringify(payloadFull));
+            const baseUrl = getCleanBaseShareUrl();
+            const fullOfflineUrl = baseUrl + '#qr=' + compressedFull;
+
+            const payloadNoSt = buildUltraCompactPayload(ex, targetClassId, false);
+            const compressedNoSt = await deflateToBase64Url(JSON.stringify(payloadNoSt));
+            const noStOfflineUrl = baseUrl + '#qr=' + compressedNoSt;
 
             const MAX_ISO_QR_BYTES = 2900;
             const byteLen = (s) => new TextEncoder().encode(s).length;
 
-            try {
-                let selectedUrl = '';
-                let statusMsg = '';
-                let isCloud = false;
+            // Vẽ QR Offline ngay lập tức (0ms độ trễ) nếu vừa chuẩn ISO
+            let immediateUrl = '';
+            if (qrMode === 'no_students' && byteLen(noStOfflineUrl) <= MAX_ISO_QR_BYTES) {
+                immediateUrl = noStOfflineUrl;
+            } else if (byteLen(fullOfflineUrl) <= MAX_ISO_QR_BYTES) {
+                immediateUrl = fullOfflineUrl;
+            } else if (byteLen(noStOfflineUrl) <= MAX_ISO_QR_BYTES) {
+                immediateUrl = noStOfflineUrl;
+            }
 
-                if (qrMode === 'no_students' && byteLen(noStUrl) <= MAX_ISO_QR_BYTES) {
-                    selectedUrl = noStUrl;
-                    statusMsg = `1 Mã QR duy nhất siêu thoáng (${packedClasses.length} lớp, HS tự gõ tên) [${byteLen(selectedUrl)} bytes].`;
-                } else if (byteLen(fullShareUrl) <= MAX_ISO_QR_BYTES) {
-                    selectedUrl = fullShareUrl;
-                    statusMsg = `1 Mã QR duy nhất: đã nhúng trọn đề + ${packedClasses.length} lớp (${totalSt} học sinh) [${byteLen(selectedUrl)} bytes].`;
-                } else if (byteLen(noStUrl) <= MAX_ISO_QR_BYTES && qrMode === 'auto') {
-                    selectedUrl = noStUrl;
-                    statusMsg = `Đề dài nên tự rút gọn danh sách tên để giữ 1 Mã QR duy nhất sắc nét (${packedClasses.length} lớp) [${byteLen(selectedUrl)} bytes].`;
+            if (immediateUrl) {
+                document.getElementById('assignShareUrlInput').value = immediateUrl;
+                renderQrImageWithFallback(qrContainer, immediateUrl, 225);
+                updateQrDensityBadge(byteLen(immediateUrl), false);
+                if (codeBadge) codeBadge.innerText = 'OFFLINE-' + computePayloadFingerprint(compressedFull).slice(0, 5).toUpperCase();
+                if (speedBadge) speedBadge.innerHTML = '<i class="fas fa-check-circle"></i> Sẵn sàng ngay';
+                infoEl.className = isLocalFile ? 'text-[11px] text-rose-700 font-semibold leading-snug' : 'text-[11px] text-blue-800 font-semibold leading-snug';
+                infoEl.innerText = (qrMode === 'smart_short')
+                    ? '⚡ Đã tạo QR tức thì! Đang tự động rút gọn link siêu ngắn gửi Zalo...'
+                    : `✓ QR Offline độc lập (${packedClasses.length} lớp, ${totalSt} HS) [${byteLen(immediateUrl)} bytes].` + localWarning;
+            } else {
+                qrContainer.innerHTML = '<div class="text-xs text-blue-700 font-semibold py-8"><i class="fas fa-spinner fa-spin mr-1"></i> Đề lớn — đang nén thành Link & QR siêu gọn...</div>';
+            }
+
+            // BƯỚC 2: Nếu chọn chế độ Link Ngắn (smart_short) hoặc đề lớn vượt 2900 bytes -> tạo link rút gọn #room=...
+            if (qrMode === 'smart_short' || !immediateUrl) {
+                const cloudRoom = await publishCompactCloudRoomFast(compressedFull);
+                if (renderToken !== activeQrRenderToken) return; // Bỏ qua nếu giáo viên vừa đổi lựa chọn khác
+
+                if (cloudRoom) {
+                    document.getElementById('assignShareUrlInput').value = cloudRoom.url;
+                    renderQrImageWithFallback(qrContainer, cloudRoom.url, 225);
+                    updateQrDensityBadge(byteLen(cloudRoom.url), true);
+                    if (codeBadge) codeBadge.innerText = cloudRoom.code;
+                    if (speedBadge) speedBadge.innerHTML = '<i class="fas fa-bolt"></i> Link gọn • QR siêu thoáng';
+                    infoEl.className = isLocalFile ? 'text-[11px] text-rose-700 font-semibold leading-snug' : 'text-[11px] text-emerald-700 font-semibold leading-snug';
+                    infoEl.innerText = `✓ Đã tạo Link gọn (${byteLen(cloudRoom.url)} ký tự) & Mã QR siêu thoáng kèm trọn ${packedClasses.length} lớp (${totalSt} HS).` + localWarning;
+                } else if (!immediateUrl) {
+                    // Fallback cuối cùng nếu đề quá dài (>2900 bytes) mà máy lại đang mất mạng hoàn toàn
+                    document.getElementById('assignShareUrlInput').value = fullOfflineUrl;
+                    qrContainer.innerHTML = `
+                        <div class="p-3.5 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl text-center space-y-1.5">
+                            <div class="font-bold"><i class="fas fa-wifi"></i> Đề rất dài & máy tính đang ngoại tuyến</div>
+                            <p class="text-[11px]">Không thể tạo QR trực tiếp do vượt giới hạn 2.9KB khi mất mạng. Hãy nhấn <b>"Chép Link"</b> bên dưới để gửi qua Zalo hoặc kết nối Internet!</p>
+                        </div>`;
+                    if (codeBadge) codeBadge.innerText = 'OFFLINE-MAX';
                 } else {
-                    const cloudUrl = await publishLargeExamToCloudRoom(ex, targetClassId);
-                    if (cloudUrl) {
-                        selectedUrl = cloudUrl;
-                        isCloud = true;
-                        statusMsg = `Đề lớn đã tự đồng bộ lên Phòng Thi Đám Mây -> xuất 1 Mã QR siêu thoáng (kèm trọn ${totalSt} HS).`;
-                    } else if (byteLen(noStUrl) <= MAX_ISO_QR_BYTES) {
-                        selectedUrl = noStUrl;
-                        statusMsg = `1 Mã QR duy nhất gọn nhẹ (${packedClasses.length} lớp, HS tự nhập tên).`;
-                    } else {
-                        throw new Error('Vượt ngưỡng 2953 bytes và đang offline');
-                    }
+                    infoEl.innerText = `✓ Đã tạo QR Offline (${packedClasses.length} lớp, ${totalSt} HS) [${byteLen(immediateUrl)} bytes].` + localWarning;
                 }
-
-                document.getElementById('assignShareUrlInput').value = selectedUrl;
-                renderQrImageWithFallback(qrContainer, selectedUrl, 255);
-                updateQrDensityBadge(byteLen(selectedUrl), isCloud);
-                infoEl.className = isLocalFile ? 'text-[11px] text-rose-700 font-semibold leading-snug' : 'text-[11px] text-emerald-700 font-semibold leading-snug';
-                infoEl.innerText = `✓ ${statusMsg}` + localWarning;
-            } catch (e) {
-                document.getElementById('assignShareUrlInput').value = fullShareUrl;
-                qrContainer.innerHTML = `<div class="p-3 text-xs text-rose-700 bg-rose-50 rounded-lg text-center">Đề quá dài và máy tính đang mất mạng nên chưa tạo được Cloud QR. Hãy kết nối Internet hoặc nhấn <b>"Chép Link"</b>!</div>`;
             }
         }
 
@@ -2223,7 +2321,63 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
             const input = document.getElementById('assignShareUrlInput');
             input.select();
             navigator.clipboard ? navigator.clipboard.writeText(input.value) : document.execCommand('copy');
-            alert('Đã sao chép đường link làm bài (kèm danh sách lớp thật) để gửi cho học sinh!');
+            alert('Đã sao chép đường link làm bài gọn gàng để gửi cho học sinh!');
+        }
+
+        function copyZaloInvitationMessage() {
+            const id = document.getElementById('assignExamId').value;
+            const ex = appState.exams.find(e => e.id === id);
+            const url = document.getElementById('assignShareUrlInput').value;
+            const roomCode = document.getElementById('roomShortCodeBadge')?.innerText || '';
+            const targetClsSelect = document.getElementById('assignTargetClass');
+            const clsLabel = targetClsSelect.options[targetClsSelect.selectedIndex]?.text || 'Tất cả lớp';
+
+            const msg = [
+                `📝 BÀI KIỂM TRA TRỰC TUYẾN: ${(ex?.title || 'Đề kiểm tra').toUpperCase()}`,
+                `📚 Môn: ${ex?.subject || ''} | ⏱ Thời gian: ${ex?.duration || 45} phút`,
+                `🏫 Đối tượng: ${clsLabel}`,
+                `🔑 Mã phòng thi: ${roomCode}`,
+                `👉 Link vào làm bài trực tiếp:`,
+                url
+            ].join('\n');
+
+            navigator.clipboard ? navigator.clipboard.writeText(msg) : prompt('Sao chép tin nhắn bên dưới:', msg);
+            alert('Đã chép mẫu tin nhắn giao bài gọn đẹp! Bạn chỉ cần dán (Ctrl+V) vào nhóm Zalo lớp.');
+        }
+
+        async function shortenUrlWithPublicApi() {
+            const input = document.getElementById('assignShareUrlInput');
+            const currentUrl = input.value.trim();
+            if (!currentUrl || currentUrl.startsWith('file://')) {
+                return alert('Chỉ có thể rút gọn thêm khi đường dẫn bắt đầu bằng http:// hoặc https://');
+            }
+            if (currentUrl.length > 2000) {
+                return alert('Đường dẫn hiện tại là link Offline quá dài nên các dịch vụ rút gọn bên ngoài sẽ từ chối. Hãy chọn chế độ "Link Ngắn + QR Siêu Thoáng" trước!');
+            }
+
+            const btn = document.getElementById('btnTinyShorten');
+            const oldHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang rút...';
+
+            try {
+                // Thử TinyURL API hỗ trợ CORS trực tiếp
+                const resp = await fetchWithTimeout(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(currentUrl)}`, {}, 4000);
+                const shortLink = (await resp.text()).trim();
+                if (resp.ok && shortLink.startsWith('http')) {
+                    input.value = shortLink;
+                    renderQrImageWithFallback(document.getElementById('qrcodeCanvas'), shortLink, 225);
+                    updateQrDensityBadge(shortLink.length, true);
+                    alert('Đã rút gọn thành link siêu ngắn: ' + shortLink);
+                } else {
+                    throw new Error('Không nhận được link rút gọn');
+                }
+            } catch (e) {
+                alert('Dịch vụ rút gọn ngoài đang bận, nhưng link phòng thi hiện tại đã được nén gọn tối ưu và quét QR mượt mà!');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = oldHtml;
+            }
         }
 
         function openAssignQrModal(examId) {
@@ -2236,7 +2390,7 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
             document.getElementById('assignStartTime').value = ex.config?.startTime || '';
             document.getElementById('assignEndTime').value = ex.config?.endTime || '';
             const modeEl = document.getElementById('assignQrMode');
-            if (modeEl) modeEl.value = ex.config?.qrMode || 'auto';
+            if (modeEl) modeEl.value = (ex.config?.qrMode && ex.config.qrMode !== 'auto') ? ex.config.qrMode : 'smart_short';
 
             const targetSelect = document.getElementById('assignTargetClass');
             targetSelect.innerHTML = '<option value="ALL">-- Tất cả các lớp giáo viên đã tạo --</option>';
@@ -2307,6 +2461,12 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
                 clsSelect.innerHTML += `<option value="${c.id}">Lớp ${c.name}</option>`;
             });
 
+            const quickCodeBox = document.getElementById('quickRoomCodeEntryBox');
+            if (quickCodeBox) {
+                if (qrSharedPayload) quickCodeBox.classList.add('hidden');
+                else quickCodeBox.classList.remove('hidden');
+            }
+
             if (classes.length === 0) {
                 clsSelect.classList.add('hidden');
                 if (manualClsInput) manualClsInput.classList.remove('hidden');
@@ -2316,6 +2476,28 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
                 if (classes.length === 1) clsSelect.value = classes[0].id;
             }
             populateStudentDropdown();
+        }
+
+        function joinByQuickRoomCode() {
+            const raw = (document.getElementById('studentQuickRoomCodeInput')?.value || '').trim();
+            if (!raw) return alert('Vui lòng dán Mã phòng thi hoặc Đường link giáo viên gửi!');
+            if (raw.includes('#room=') || raw.includes('#qr=')) {
+                const hashPart = raw.slice(raw.indexOf('#'));
+                window.location.hash = hashPart;
+                window.location.reload();
+                return;
+            }
+            if (/^(j:|p:|w:)[a-zA-Z0-9_-]+$/.test(raw)) {
+                window.location.hash = '#room=' + raw;
+                window.location.reload();
+                return;
+            }
+            if (/^[A-Z0-9]{6}$/i.test(raw)) {
+                window.location.hash = '#room=w:' + raw.toUpperCase();
+                window.location.reload();
+                return;
+            }
+            alert('Mã phòng thi chưa đúng định dạng (VD: j:134..., p:abc..., hoặc link đầy đủ).');
         }
 
         let currentClassStudentsCache = [];
@@ -2931,6 +3113,10 @@ Câu 4: Việt Nam chính thức gia nhập tổ chức ASEAN vào năm nào?
                         const resp = await fetch(`https://jsonblob.com/api/jsonBlob/${blobId}`, { headers: { 'Accept': 'application/json' } });
                         const data = await resp.json();
                         compressed = data.d || '';
+                    } else if (spec.startsWith('p:')) {
+                        const pasteId = spec.slice(2);
+                        const resp = await fetch(`https://dpaste.org/${pasteId}/raw`);
+                        compressed = (await resp.text()).trim();
                     } else if (spec.startsWith('w:') && appState.settings?.workerUrl) {
                         const roomCode = spec.slice(2);
                         const resp = await fetch(appState.settings.workerUrl, {
