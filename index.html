@@ -459,69 +459,122 @@
         </div>
     </div>
 
-    <!-- Modal Giao Bài & Mã QR -->
-    <div id="assignQrModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
-            <div class="flex justify-between items-center border-b pb-2">
-                <h3 class="text-lg font-bold text-slate-800"><i class="fas fa-qrcode text-blue-600 mr-2"></i>Cài đặt Giao Đề & Mã QR</h3>
-                <button onclick="closeModal('assignQrModal')" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
-            </div>
-            <input type="hidden" id="assignExamId">
-            <p id="assignExamTitleLabel" class="text-sm font-semibold text-blue-800"></p>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Số lượt thi tối đa / HS</label>
-                    <input type="number" id="assignMaxAttempts" value="1" min="1" max="10" class="w-full px-3 py-2 border rounded-lg text-sm">
+    <!-- Modal Giao Bài & Mã QR (Thiết kế gọn gàng, tối ưu quét QR) -->
+    <div id="assignQrModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-3 md:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+            <!-- Header Modal -->
+            <div class="bg-gradient-to-r from-blue-700 to-indigo-700 text-white px-5 py-3.5 flex justify-between items-center">
+                <div class="min-w-0 pr-3">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-qrcode text-amber-300"></i>
+                        <h3 class="font-bold text-base">Giao Đề & Tạo Mã QR Phòng Thi</h3>
+                    </div>
+                    <p id="assignExamTitleLabel" class="text-xs text-blue-100 truncate mt-0.5"></p>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Trạng thái mở đề</label>
-                    <select id="assignStatus" class="w-full px-3 py-2 border rounded-lg text-sm">
-                        <option value="open">Đang mở thi</option>
-                        <option value="closed">Đóng đề thi</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Khung giờ mở từ</label>
-                    <input type="datetime-local" id="assignStartTime" class="w-full px-2 py-2 border rounded-lg text-xs">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Đóng lúc</label>
-                    <input type="datetime-local" id="assignEndTime" class="w-full px-2 py-2 border rounded-lg text-xs">
-                </div>
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Phạm vi lớp giao bài (Đóng gói danh sách lớp thật vào mã QR)</label>
-                <select id="assignTargetClass" onchange="refreshAssignQrCode()" class="w-full px-3 py-2 border rounded-lg text-sm bg-white">
-                    <option value="ALL">-- Tất cả các lớp giáo viên đã tạo --</option>
-                </select>
-            </div>
-
-            <div class="flex flex-col items-center justify-center bg-slate-50 p-4 rounded-xl border">
-                <div id="qrcodeCanvas" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex items-center justify-center"></div>
-                <p id="qrPayloadInfo" class="text-[11px] text-emerald-700 font-semibold mt-2 text-center"></p>
-                <p class="text-[11px] text-slate-500 mt-0.5 text-center">Học sinh quét mã QR bằng Camera điện thoại hoặc Zalo sẽ tự động khóa giao diện Giáo viên và mở thẳng bài thi.</p>
-                <div class="w-full mt-2 flex justify-center gap-2">
-                    <button type="button" onclick="downloadQrPng()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
-                        <i class="fas fa-download"></i> Tải ảnh QR (.png)
-                    </button>
-                    <button type="button" onclick="openQrFullScreenPopup()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
-                        <i class="fas fa-expand"></i> Phóng to QR chiếu lớp
-                    </button>
-                </div>
-                <div class="w-full mt-3 flex gap-2">
-                    <input type="text" id="assignShareUrlInput" readonly class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-600">
-                    <button type="button" onclick="copyAssignShareUrl()" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
-                        <i class="fas fa-copy mr-1"></i> Chép Link
-                    </button>
-                </div>
-            </div>
-
-            <div class="flex justify-end gap-2">
-                <button onclick="saveExamAssignment()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-xs font-bold shadow">
-                    Lưu Cấu Hình Giao Bài & Cập Nhật QR
+                <button onclick="closeModal('assignQrModal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition shrink-0">
+                    <i class="fas fa-times"></i>
                 </button>
+            </div>
+
+            <input type="hidden" id="assignExamId">
+
+            <!-- Body 2 cột gọn gàng -->
+            <div class="p-4 md:p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+                <!-- Cột trái: Thiết lập gọn gàng -->
+                <div class="md:col-span-6 space-y-3">
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+                        <div class="text-xs font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+                            <i class="fas fa-sliders-h text-blue-600"></i> 1. Cấu hình phòng thi
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Phạm vi lớp giao bài</label>
+                            <select id="assignTargetClass" onchange="refreshAssignQrCode()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-medium bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                <option value="ALL">-- Tất cả các lớp giáo viên đã tạo --</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Trạng thái</label>
+                                <select id="assignStatus" onchange="refreshAssignQrCode()" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs font-semibold bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                    <option value="open">🟢 Đang mở thi</option>
+                                    <option value="closed">🔴 Đóng đề thi</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Số lượt thi / HS</label>
+                                <input type="number" id="assignMaxAttempts" value="1" min="1" max="10" onchange="refreshAssignQrCode()" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg text-xs font-semibold bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Phần nâng cao thu gọn -->
+                        <details class="group border-t border-slate-200 pt-2.5">
+                            <summary class="text-xs font-semibold text-blue-700 cursor-pointer flex items-center justify-between select-none list-none">
+                                <span><i class="far fa-clock mr-1"></i> Giới hạn khung giờ mở / đóng (Tùy chọn)</span>
+                                <i class="fas fa-chevron-down text-[10px] group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="grid grid-cols-1 gap-2 mt-2.5">
+                                <div>
+                                    <label class="block text-[11px] text-slate-500 mb-0.5">Mở đề từ lúc:</label>
+                                    <input type="datetime-local" id="assignStartTime" onchange="refreshAssignQrCode()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-slate-500 mb-0.5">Tự động đóng lúc:</label>
+                                    <input type="datetime-local" id="assignEndTime" onchange="refreshAssignQrCode()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- Chế độ tối ưu độ mật độ mã QR để quét nhạy 100% -->
+                    <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-blue-900"><i class="fas fa-bolt text-amber-500 mr-1"></i> Chế độ tạo mã QR</span>
+                            <span id="qrDensityBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Chuẩn nét</span>
+                        </div>
+                        <select id="assignQrMode" onchange="refreshAssignQrCode()" class="w-full px-2.5 py-1.5 border border-blue-200 rounded-lg text-xs bg-white text-slate-700 font-medium">
+                            <option value="auto">Tự động tối ưu (Khuyên dùng - Dễ quét nhất)</option>
+                            <option value="no_students">QR siêu thoáng (HS tự nhập tên - Quét xa 3m)</option>
+                            <option value="full">QR trọn gói (Kèm sẵn danh sách họ tên HS)</option>
+                        </select>
+                        <p id="qrPayloadInfo" class="text-[11px] text-slate-600 leading-snug"></p>
+                    </div>
+
+                    <button onclick="saveExamAssignment()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 transition">
+                        <i class="fas fa-check-circle"></i> Lưu Cấu Hình Giao Đề
+                    </button>
+                </div>
+
+                <!-- Cột phải: Khung hiển thị mã QR sắc nét & thao tác nhanh -->
+                <div class="md:col-span-6 flex flex-col items-center bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div class="w-full flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wide"><i class="fas fa-camera text-indigo-600 mr-1"></i> 2. Mã QR Học Sinh Quét</span>
+                        <span class="text-[11px] text-emerald-700 font-semibold"><i class="fas fa-shield-alt mr-0.5"></i> Khóa chế độ HS</span>
+                    </div>
+
+                    <div id="qrcodeCanvas" class="bg-white p-3.5 rounded-2xl shadow-sm border-2 border-slate-200 flex items-center justify-center min-h-[240px] w-full"></div>
+
+                    <p class="text-[11px] text-slate-500 mt-2 text-center">
+                        Quét bằng <b>Camera điện thoại</b> hoặc <b>Zalo</b> để mở thẳng phòng thi.
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-2 w-full mt-3">
+                        <button type="button" onclick="openQrFullScreenPopup()" class="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition">
+                            <i class="fas fa-expand"></i> Chiếu lên bảng
+                        </button>
+                        <button type="button" onclick="downloadQrPng()" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition">
+                            <i class="fas fa-download"></i> Tải ảnh QR
+                        </button>
+                    </div>
+
+                    <div class="w-full mt-2.5 pt-2.5 border-t border-slate-200 flex gap-1.5">
+                        <input type="text" id="assignShareUrlInput" readonly class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-600" title="Đường dẫn làm bài trực tiếp">
+                        <button type="button" onclick="copyAssignShareUrl()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+                            <i class="fas fa-copy mr-1"></i> Chép Link
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -1246,11 +1299,11 @@
             }
         }
 
-        function renderQrImageWithFallback(container, urlText, size = 280) {
+        function renderQrImageWithFallback(container, urlText, size = 250) {
             container.innerHTML = '';
             const canvasTemp = document.createElement('div');
-            // Render ở độ phân giải cao (560px) rồi hiển thị kích thước sắc nét để từng module QR không bị nhòe trên màn hình & máy chiếu
-            const renderResolution = Math.max(520, size * 2);
+            // Render ở độ phân giải cao (600px) và giữ viền trắng Quiet Zone chuẩn ISO 4-module (32px) để Camera iPhone / Android / Zalo bắt nét tức thì
+            const renderResolution = Math.max(600, size * 2);
             new QRCode(canvasTemp, {
                 text: urlText,
                 width: renderResolution,
@@ -1264,8 +1317,7 @@
             const img = canvasTemp.querySelector('img');
             let dataUrl = '';
             if (canvas) {
-                // Thêm viền trắng (Quiet Zone) chuẩn ISO 24px xung quanh mã QR để Camera iPhone / Android / Zalo bắt nét tức thì
-                const pad = 28;
+                const pad = 32;
                 const paddedCanvas = document.createElement('canvas');
                 paddedCanvas.width = canvas.width + pad * 2;
                 paddedCanvas.height = canvas.height + pad * 2;
@@ -1334,10 +1386,27 @@
             document.body.appendChild(overlay);
         }
 
+        function updateQrDensityBadge(len, isSplit) {
+            const badge = document.getElementById('qrDensityBadge');
+            if (!badge) return;
+            if (isSplit) {
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                badge.innerText = 'Chia mã siêu nét';
+            } else if (len <= 1100) {
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                badge.innerText = 'Rất thoáng • Quét 0.5s';
+            } else {
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800';
+                badge.innerText = 'Chuẩn nét • Quét nhanh';
+            }
+        }
+
         function refreshAssignQrCode() {
             const id = document.getElementById('assignExamId').value;
             const ex = appState.exams.find(e => e.id === id);
             if (!ex) return;
+
+            const qrMode = document.getElementById('assignQrMode')?.value || 'auto';
 
             // Đồng bộ tạm cấu hình hiện tại trên form vào object để QR phản ánh ngay
             ex.config = {
@@ -1345,12 +1414,14 @@
                 status: document.getElementById('assignStatus').value,
                 startTime: document.getElementById('assignStartTime').value,
                 endTime: document.getElementById('assignEndTime').value,
-                targetClassId: document.getElementById('assignTargetClass').value
+                targetClassId: document.getElementById('assignTargetClass').value,
+                qrMode
             };
 
             const targetClassId = ex.config.targetClassId;
             const fullShareUrl = buildQrShareUrl(ex, targetClassId, 'full');
-            document.getElementById('assignShareUrlInput').value = fullShareUrl;
+            const noStUrl = buildQrShareUrl(ex, targetClassId, 'no_students');
+            const examOnlyUrl = buildQrShareUrl(ex, targetClassId, 'exam_only');
 
             const packedClasses = (targetClassId && targetClassId !== 'ALL')
                 ? appState.classes.filter(c => c.id === targetClassId)
@@ -1361,54 +1432,57 @@
             const infoEl = document.getElementById('qrPayloadInfo');
             const isLocalFile = window.location.protocol === 'file:';
             const localWarning = isLocalFile
-                ? ' ⚠️ Lưu ý: Bạn đang mở file từ ổ cứng máy tính (file://) nên điện thoại học sinh không thể truy cập đường dẫn này. Hãy tải file lên GitHub Pages / Hosting HTTPS rồi mở lại để tạo QR!'
+                ? ' ⚠️ Đang mở file cục bộ (file://): Hãy tải file lên Hosting/GitHub Pages để điện thoại học sinh truy cập được.'
                 : '';
 
-            // Ngưỡng 1650 ký tự giúp mã QR giữ mật độ ô vuông vừa phải (~Version 25-28), Camera điện thoại iPhone/Android/Zalo quét cực nhanh ở khoảng cách xa!
-            const SAFE_QR_MAX_CHARS = 1650;
+            // Ngưỡng 1550 ký tự giúp mã QR giữ mật độ ô vuông thoáng, camera quét cực nhạy trên mọi dòng máy
+            const SAFE_QR_MAX_CHARS = 1550;
 
             try {
-                if (fullShareUrl.length <= SAFE_QR_MAX_CHARS) {
-                    renderQrImageWithFallback(qrContainer, fullShareUrl, 280);
+                let selectedUrl = '';
+                let statusMsg = '';
+
+                if (qrMode === 'no_students' && noStUrl.length <= SAFE_QR_MAX_CHARS) {
+                    selectedUrl = noStUrl;
+                    statusMsg = `QR siêu thoáng (${packedClasses.length} lớp, HS tự nhập tên).`;
+                } else if (qrMode === 'full' && fullShareUrl.length <= SAFE_QR_MAX_CHARS) {
+                    selectedUrl = fullShareUrl;
+                    statusMsg = `QR trọn gói: nhúng ${packedClasses.length} lớp (${totalSt} học sinh).`;
+                } else if (fullShareUrl.length <= SAFE_QR_MAX_CHARS) {
+                    selectedUrl = fullShareUrl;
+                    statusMsg = `Đã nhúng sẵn ${packedClasses.length} lớp (${totalSt} học sinh).`;
+                } else if (noStUrl.length <= SAFE_QR_MAX_CHARS) {
+                    selectedUrl = noStUrl;
+                    statusMsg = `Tự động rút gọn danh sách tên để mã QR thoáng, dễ quét (${packedClasses.length} lớp).`;
+                } else if (examOnlyUrl.length <= SAFE_QR_MAX_CHARS) {
+                    selectedUrl = examOnlyUrl;
+                    statusMsg = `Tự động tối ưu mật độ QR đề thi (HS nhập Lớp & Họ tên khi vào thi).`;
+                }
+
+                if (selectedUrl) {
+                    document.getElementById('assignShareUrlInput').value = selectedUrl;
+                    renderQrImageWithFallback(qrContainer, selectedUrl, 245);
+                    updateQrDensityBadge(selectedUrl.length, false);
                     infoEl.className = isLocalFile
-                        ? 'text-[11px] text-rose-700 font-semibold mt-2 text-center'
-                        : 'text-[11px] text-emerald-700 font-semibold mt-2 text-center';
-                    infoEl.innerText = `✓ Đã tạo mã QR hoàn chỉnh: nhúng ${packedClasses.length} lớp thật (${totalSt} học sinh).` + localWarning;
+                        ? 'text-[11px] text-rose-700 font-semibold leading-snug'
+                        : 'text-[11px] text-emerald-700 font-semibold leading-snug';
+                    infoEl.innerText = `✓ ${statusMsg}` + localWarning;
                     return;
                 }
 
-                const noStUrl = buildQrShareUrl(ex, targetClassId, 'no_students');
-                if (noStUrl.length <= SAFE_QR_MAX_CHARS) {
-                    renderQrImageWithFallback(qrContainer, noStUrl, 280);
-                    infoEl.className = isLocalFile
-                        ? 'text-[11px] text-rose-700 font-semibold mt-2 text-center'
-                        : 'text-[11px] text-blue-700 font-semibold mt-2 text-center';
-                    infoEl.innerText = `✓ Đã tối ưu mật độ QR dễ quét (kèm ${packedClasses.length} lớp - Học sinh nhập họ tên khi vào thi).` + localWarning;
-                    return;
-                }
-
-                const examOnlyUrl = buildQrShareUrl(ex, targetClassId, 'exam_only');
-                if (examOnlyUrl.length <= SAFE_QR_MAX_CHARS) {
-                    renderQrImageWithFallback(qrContainer, examOnlyUrl, 280);
-                    infoEl.className = isLocalFile
-                        ? 'text-[11px] text-rose-700 font-semibold mt-2 text-center'
-                        : 'text-[11px] text-blue-700 font-semibold mt-2 text-center';
-                    infoEl.innerText = `✓ Đã tối ưu mật độ QR đề thi (Học sinh quét QR sẽ nhập Lớp & Họ tên để thi ngay).` + localWarning;
-                    return;
-                }
-
-                // Nếu đề quá dài (>1650 ký tự sau nén), tự động chia thành N mã QR ngắn (<1400 ký tự/mã) để camera điện thoại quét mượt 100%
+                // Nếu đề quá dài (>1550 ký tự sau nén), tự động chia thành N mã QR ngắn (<1350 ký tự/mã) để camera điện thoại quét mượt 100%
+                document.getElementById('assignShareUrlInput').value = fullShareUrl;
                 const rawHash = examOnlyUrl.split('#qr=')[1];
                 const baseClean = getCleanBaseShareUrl();
-                const maxChunkLen = Math.max(600, 1450 - (baseClean.length + 15));
+                const maxChunkLen = Math.max(550, 1350 - (baseClean.length + 15));
                 const totalChunks = Math.ceil(rawHash.length / maxChunkLen);
 
-                let gridHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">`;
+                let gridHtml = `<div class="grid grid-cols-2 gap-2.5 items-center w-full">`;
                 for (let i = 0; i < totalChunks; i++) {
                     gridHtml += `
-                        <div class="text-center bg-slate-50 p-2 rounded-lg border">
+                        <div class="text-center bg-white p-2 rounded-xl border border-slate-200 shadow-2xs">
                             <div id="qrSplitPart_${i + 1}"></div>
-                            <span class="block text-[11px] font-bold text-blue-700 mt-1">Bước ${i + 1}: Quét Mã ${i + 1}/${totalChunks}</span>
+                            <span class="block text-[11px] font-bold text-blue-700 mt-1">Mã ${i + 1}/${totalChunks}</span>
                         </div>
                     `;
                 }
@@ -1418,16 +1492,17 @@
                 for (let i = 0; i < totalChunks; i++) {
                     const chunk = rawHash.slice(i * maxChunkLen, (i + 1) * maxChunkLen);
                     const partUrl = `${baseClean}#qrp=${i + 1}/${totalChunks}:${chunk}`;
-                    renderQrImageWithFallback(document.getElementById(`qrSplitPart_${i + 1}`), partUrl, 200);
+                    renderQrImageWithFallback(document.getElementById(`qrSplitPart_${i + 1}`), partUrl, 165);
                 }
 
+                updateQrDensityBadge(rawHash.length, true);
                 infoEl.className = isLocalFile
-                    ? 'text-[11px] text-rose-700 font-semibold mt-2 text-center'
-                    : 'text-[11px] text-amber-700 font-semibold mt-2 text-center';
-                infoEl.innerText = `✓ Đề dài nên hệ thống tự chia thành ${totalChunks} mã QR độ nét cao (Học sinh quét lần lượt từ 1 đến ${totalChunks}) hoặc gửi Link trọn gói bên dưới.` + localWarning;
+                    ? 'text-[11px] text-rose-700 font-semibold leading-snug'
+                    : 'text-[11px] text-amber-700 font-semibold leading-snug';
+                infoEl.innerText = `✓ Đề dài nên tự tách thành ${totalChunks} mã QR rõ nét (HS quét lần lượt 1 → ${totalChunks}) hoặc gửi Link bên phải.` + localWarning;
             } catch (e) {
                 console.error('Lỗi render QR:', e);
-                qrContainer.innerHTML = `<div class="p-3 text-xs text-rose-700 bg-rose-50 rounded-lg max-w-[260px] text-center">Không thể hiển thị ảnh QR trên trình duyệt này. Vui lòng nhấn nút <b>"Chép Link"</b> bên dưới để gửi cho học sinh!</div>`;
+                qrContainer.innerHTML = `<div class="p-3 text-xs text-rose-700 bg-rose-50 rounded-lg text-center">Không thể hiển thị ảnh QR trên trình duyệt này. Vui lòng nhấn nút <b>"Chép Link"</b> bên dưới để gửi cho học sinh!</div>`;
             }
         }
 
@@ -1447,6 +1522,8 @@
             document.getElementById('assignStatus').value = ex.config?.status || 'open';
             document.getElementById('assignStartTime').value = ex.config?.startTime || '';
             document.getElementById('assignEndTime').value = ex.config?.endTime || '';
+            const modeEl = document.getElementById('assignQrMode');
+            if (modeEl) modeEl.value = ex.config?.qrMode || 'auto';
 
             const targetSelect = document.getElementById('assignTargetClass');
             targetSelect.innerHTML = '<option value="ALL">-- Tất cả các lớp giáo viên đã tạo --</option>';
@@ -1470,12 +1547,13 @@
                 status: document.getElementById('assignStatus').value,
                 startTime: document.getElementById('assignStartTime').value,
                 endTime: document.getElementById('assignEndTime').value,
-                targetClassId: document.getElementById('assignTargetClass').value
+                targetClassId: document.getElementById('assignTargetClass').value,
+                qrMode: document.getElementById('assignQrMode')?.value || 'auto'
             };
             saveState();
             refreshAssignQrCode();
             renderExamBank();
-            alert('Đã lưu cấu hình giao đề & cập nhật mã QR với danh sách lớp thật!');
+            alert('Đã lưu cấu hình giao đề & cập nhật mã QR!');
         }
 
         // ==================== STUDENT PORTAL & SCORING ====================
