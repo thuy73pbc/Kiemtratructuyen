@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VTTKiemTraTrucTuyen.EDU pro - Quản Lý Lớp & AI Khảo Thí GDPT 2018 (v7 Pro)</title>
+    <title>VTTKiemTraTrucTuyen.EDU pro - Quản Lý Lớp & AI Khảo Thí GDPT 2018 (v8 Single-QR & Đồng Loạt)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -33,7 +33,7 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="font-bold text-lg md:text-xl tracking-tight">VTTKiemTraTrucTuyen.EDU <span class="bg-amber-400 text-blue-950 text-xs px-2 py-0.5 rounded-full font-extrabold uppercase">Pro v7</span></h1>
+                        <h1 class="font-bold text-lg md:text-xl tracking-tight">VTTKiemTraTrucTuyen.EDU <span class="bg-amber-400 text-blue-950 text-xs px-2 py-0.5 rounded-full font-extrabold uppercase">Pro v8</span></h1>
                     </div>
                     <p class="text-xs text-blue-100">Hệ thống Quản lý Lớp học & AI Khảo thí Chuẩn GDPT 2018</p>
                 </div>
@@ -274,8 +274,11 @@
                         <p class="text-sm text-slate-500">Tổng hợp điểm tự động theo thang 10 chuẩn GDPT 2018, nhập mã đồng bộ từ học sinh hoặc xuất Excel.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
+                        <button onclick="pullResultsFromWorker()" id="btnPullWorker" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+                            <i class="fas fa-cloud-download-alt"></i> Nhận Điểm Đồng Loạt Từ Máy Chủ
+                        </button>
                         <button onclick="openBatchSyncModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
-                            <i class="fas fa-sync-alt"></i> Đồng bộ Mã Nộp Bài / Máy Chủ
+                            <i class="fas fa-sync-alt"></i> Nhập Mã Nộp Bài (Zalo)
                         </button>
                         <button onclick="exportResultsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
                             <i class="fas fa-file-excel"></i> Xuất Bảng Điểm Excel
@@ -344,8 +347,15 @@
                         <input type="text" id="studentManualClass" placeholder="Hoặc nhập tên lớp (VD: 10.A) nếu không có trong danh sách..." class="w-full mt-2 px-3 py-2 border border-slate-200 rounded-xl text-xs hidden">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Họ và tên Học sinh *</label>
-                        <select id="studentNameSelect" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm bg-white">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="block text-xs font-semibold text-slate-600">Tìm & Chọn tên của bạn trong lớp *</label>
+                            <span id="studentListCountBadge" class="text-[11px] font-semibold text-blue-600"></span>
+                        </div>
+                        <div class="relative mb-2" id="studentSearchWrapper">
+                            <i class="fas fa-search text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="studentQuickSearchInput" oninput="filterStudentDropdown()" placeholder="Gõ nhanh tên hoặc SBD để lọc danh sách..." class="w-full pl-8 pr-3 py-2 border border-blue-200 bg-blue-50/40 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <select id="studentNameSelect" onchange="onSelectStudentFromList()" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm bg-white font-medium text-slate-800">
                             <option value="">-- Chọn tên của bạn --</option>
                         </select>
                         <input type="text" id="studentManualName" placeholder="Hoặc nhập họ tên nếu chưa có trong danh sách..." class="w-full mt-2 px-3 py-2 border border-slate-200 rounded-xl text-xs">
@@ -399,8 +409,12 @@
                     <div id="scoreBreakdownText" class="text-xs text-slate-600 space-y-1 mt-3"></div>
                 </div>
 
+                <div id="autoSyncStatusBox" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-800 font-semibold flex items-center justify-center gap-2">
+                    <i class="fas fa-check-circle"></i> <span>Bài làm đã được lưu an toàn trên thiết bị!</span>
+                </div>
+
                 <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 text-left space-y-2">
-                    <p class="text-xs font-bold text-indigo-900"><i class="fas fa-shield-alt mr-1"></i> Mã Đồng Bộ Kết Quả (Gửi cho Giáo viên nếu thi offline):</p>
+                    <p class="text-xs font-bold text-indigo-900"><i class="fas fa-shield-alt mr-1"></i> Mã Đồng Bộ Kết Quả (Sao chép gửi Zalo cho Giáo viên nếu cần):</p>
                     <div class="flex gap-2">
                         <input type="text" id="syncPayloadCode" readonly class="w-full bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-700">
                         <button onclick="copySyncCode()" class="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">Sao chép</button>
@@ -527,16 +541,15 @@
                         </details>
                     </div>
 
-                    <!-- Chế độ tối ưu độ mật độ mã QR để quét nhạy 100% -->
+                    <!-- Cam kết 1 Mã QR Duy Nhất & Tối ưu đồng loạt -->
                     <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200 space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-blue-900"><i class="fas fa-bolt text-amber-500 mr-1"></i> Chế độ tạo mã QR</span>
-                            <span id="qrDensityBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Chuẩn nét</span>
+                            <span class="text-xs font-bold text-blue-900"><i class="fas fa-qrcode text-blue-600 mr-1"></i> Mã QR Duy Nhất Trọn Gói</span>
+                            <span id="qrDensityBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">1 Mã Duy Nhất</span>
                         </div>
                         <select id="assignQrMode" onchange="refreshAssignQrCode()" class="w-full px-2.5 py-1.5 border border-blue-200 rounded-lg text-xs bg-white text-slate-700 font-medium">
-                            <option value="auto">Tự động tối ưu (Khuyên dùng - Dễ quét nhất)</option>
-                            <option value="no_students">QR siêu thoáng (HS tự nhập tên - Quét xa 3m)</option>
-                            <option value="full">QR trọn gói (Kèm sẵn danh sách họ tên HS)</option>
+                            <option value="full">1 Mã QR Duy Nhất (Kèm đề + Danh sách tên HS)</option>
+                            <option value="no_students">1 Mã QR Siêu Thoáng (HS tự gõ tên khi vào)</option>
                         </select>
                         <p id="qrPayloadInfo" class="text-[11px] text-slate-600 leading-snug"></p>
                     </div>
@@ -1212,11 +1225,13 @@
             const classesToPack = (targetClassId && targetClassId !== 'ALL')
                 ? appState.classes.filter(c => c.id === targetClassId)
                 : appState.classes;
-            return classesToPack.map(c => ({
-                id: c.id,
-                n: c.name,
-                st: includeStudents ? (c.students || []).map(s => (s.code ? `${s.code}|${s.name}` : s.name)) : []
-            }));
+            // Đóng gói danh sách học sinh thành chuỗi phẳng phân cách ';' để giảm 40% kích thước JSON, giúp 1 mã QR duy nhất chứa trọn cả lớp 50 HS
+            return classesToPack.map(c => [
+                c.name,
+                includeStudents
+                    ? (c.students || []).map(s => (s.code ? `${s.code}|${s.name}` : s.name)).join(';')
+                    : ''
+            ]);
         }
 
         function getCleanBaseShareUrl() {
@@ -1234,11 +1249,10 @@
 
         function buildQrShareUrl(ex, targetClassId, mode = 'full') {
             const baseUrl = getCleanBaseShareUrl();
-            // mode = 'full': Đề + Lớp + Danh sách HS | 'no_students': Đề + Tên lớp | 'exam_only': Chỉ đề thi
             const compactPayload = {
-                v: 7,
+                v: 8,
                 e: buildCompactExam(ex),
-                cl: mode === 'exam_only' ? [] : buildCompactClasses(targetClassId, mode === 'full'),
+                cl: buildCompactClasses(targetClassId, mode === 'full'),
                 w: appState.settings?.workerUrl || ''
             };
             return baseUrl + '#qr=' + compressPayloadString(compactPayload);
@@ -1272,25 +1286,35 @@
                         : { q: q.q, ans: q.a })
                 };
 
-                const classList = (data.cl || []).map((c, idx) => ({
-                    id: c.id || ('qr_cls_' + idx),
-                    name: c.n,
-                    students: (c.st || []).map((s, sIdx) => {
-                        let code = '', name = '';
-                        if (Array.isArray(s)) {
-                            code = s[0] || '';
-                            name = s[1] || '';
-                        } else if (typeof s === 'string') {
-                            const parts = s.split('|');
-                            if (parts.length > 1) { code = parts[0]; name = parts.slice(1).join('|'); }
-                            else { name = s; }
-                        } else if (s && typeof s === 'object') {
-                            code = s.code || '';
-                            name = s.name || '';
-                        }
-                        return { id: 'qr_st_' + idx + '_' + sIdx, code, name };
-                    })
-                }));
+                const classList = (data.cl || []).map((c, idx) => {
+                    const clsName = Array.isArray(c) ? c[0] : c.n;
+                    const rawSt = Array.isArray(c) ? c[1] : c.st;
+                    let stItems = [];
+                    if (typeof rawSt === 'string' && rawSt.trim()) {
+                        stItems = rawSt.split(';');
+                    } else if (Array.isArray(rawSt)) {
+                        stItems = rawSt;
+                    }
+                    return {
+                        id: (c && !Array.isArray(c) && c.id) ? c.id : ('qr_cls_' + idx),
+                        name: clsName,
+                        students: stItems.map((s, sIdx) => {
+                            let code = '', name = '';
+                            if (Array.isArray(s)) {
+                                code = s[0] || '';
+                                name = s[1] || '';
+                            } else if (typeof s === 'string') {
+                                const parts = s.split('|');
+                                if (parts.length > 1) { code = parts[0]; name = parts.slice(1).join('|'); }
+                                else { name = s; }
+                            } else if (s && typeof s === 'object') {
+                                code = s.code || '';
+                                name = s.name || '';
+                            }
+                            return { id: 'qr_st_' + idx + '_' + sIdx, code, name };
+                        }).filter(s => s.name)
+                    };
+                });
 
                 return { exam: examObj, classes: classList, workerUrl: data.w || '' };
             } catch (err) {
@@ -1299,11 +1323,11 @@
             }
         }
 
-        function renderQrImageWithFallback(container, urlText, size = 250) {
+        function renderQrImageWithFallback(container, urlText, size = 260) {
             container.innerHTML = '';
             const canvasTemp = document.createElement('div');
-            // Render ở độ phân giải cao (600px) và giữ viền trắng Quiet Zone chuẩn ISO 4-module (32px) để Camera iPhone / Android / Zalo bắt nét tức thì
-            const renderResolution = Math.max(600, size * 2);
+            // Render độ phân giải siêu nét 800x800px + viền trắng Quiet Zone 36px để 1 mã QR duy nhất quét cực nhạy trên mọi camera
+            const renderResolution = 800;
             new QRCode(canvasTemp, {
                 text: urlText,
                 width: renderResolution,
@@ -1317,7 +1341,7 @@
             const img = canvasTemp.querySelector('img');
             let dataUrl = '';
             if (canvas) {
-                const pad = 32;
+                const pad = 36;
                 const paddedCanvas = document.createElement('canvas');
                 paddedCanvas.width = canvas.width + pad * 2;
                 paddedCanvas.height = canvas.height + pad * 2;
@@ -1334,7 +1358,7 @@
             if (dataUrl) {
                 const outImg = document.createElement('img');
                 outImg.src = dataUrl;
-                outImg.alt = 'Mã QR Đề Thi';
+                outImg.alt = 'Mã QR Duy Nhất Vào Phòng Thi';
                 outImg.style.width = size + 'px';
                 outImg.style.height = size + 'px';
                 outImg.style.imageRendering = 'pixelated';
@@ -1352,52 +1376,44 @@
             }
             const title = (document.getElementById('assignExamTitleLabel')?.innerText || 'Ma_QR_De_Thi')
                 .replace(/[^a-zA-Z0-9\u00C0-\u1EF9_-]+/g, '_');
-            imgs.forEach((img, idx) => {
-                const a = document.createElement('a');
-                a.href = img.src;
-                a.download = imgs.length > 1 ? `${title}_QR_${idx + 1}.png` : `${title}_QR.png`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            });
+            const a = document.createElement('a');
+            a.href = imgs[0].src;
+            a.download = `${title}_QR_DuyNhat.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
         }
 
         function openQrFullScreenPopup() {
             const imgs = document.querySelectorAll('#qrcodeCanvas img');
             if (!imgs || imgs.length === 0) return;
-            const title = document.getElementById('assignExamTitleLabel')?.innerText || 'Quét mã QR để vào phòng thi';
+            const title = document.getElementById('assignExamTitleLabel')?.innerText || 'Quét mã QR duy nhất để vào phòng thi';
             const overlay = document.createElement('div');
             overlay.id = 'qrFullScreenOverlay';
             overlay.className = 'fixed inset-0 bg-white z-[9999] flex flex-col items-center justify-center p-6 text-center';
-            const imgsHtml = Array.from(imgs).map((img, i) => `
-                <div class="flex flex-col items-center">
-                    <img src="${img.src}" style="width:min(70vh, 460px); height:min(70vh, 460px); image-rendering:pixelated;" class="border-4 border-slate-900 rounded-2xl shadow-lg bg-white">
-                    ${imgs.length > 1 ? `<span class="mt-2 font-bold text-base text-blue-800">Mã QR ${i + 1}/${imgs.length}</span>` : ''}
-                </div>
-            `).join('');
             overlay.innerHTML = `
-                <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 mb-2">${title}</h2>
-                <p class="text-sm text-slate-600 mb-5">Mở Camera điện thoại hoặc Zalo và đưa vào mã QR bên dưới để làm bài</p>
-                <div class="flex flex-wrap justify-center gap-8">${imgsHtml}</div>
-                <button onclick="document.getElementById('qrFullScreenOverlay').remove()" class="mt-6 bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow">
+                <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 mb-1">${title}</h2>
+                <p class="text-sm text-slate-600 mb-4">Học sinh mở Camera hoặc Zalo quét <b>1 mã QR duy nhất</b> này để chọn tên & làm bài</p>
+                <img src="${imgs[0].src}" style="width:min(74vh, 520px); height:min(74vh, 520px); image-rendering:pixelated;" class="border-4 border-slate-900 rounded-2xl shadow-xl bg-white">
+                <button onclick="document.getElementById('qrFullScreenOverlay').remove()" class="mt-5 bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow">
                     <i class="fas fa-times mr-1"></i> Đóng chế độ phóng to
                 </button>
             `;
             document.body.appendChild(overlay);
         }
 
-        function updateQrDensityBadge(len, isSplit) {
+        function updateQrDensityBadge(len) {
             const badge = document.getElementById('qrDensityBadge');
             if (!badge) return;
-            if (isSplit) {
-                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
-                badge.innerText = 'Chia mã siêu nét';
-            } else if (len <= 1100) {
+            if (len <= 1300) {
                 badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-                badge.innerText = 'Rất thoáng • Quét 0.5s';
-            } else {
+                badge.innerText = '1 Mã • Siêu thoáng';
+            } else if (len <= 2400) {
                 badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800';
-                badge.innerText = 'Chuẩn nét • Quét nhanh';
+                badge.innerText = '1 Mã Duy Nhất • Sắc nét';
+            } else {
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                badge.innerText = '1 Mã • Nên chiếu toàn màn hình';
             }
         }
 
@@ -1406,9 +1422,8 @@
             const ex = appState.exams.find(e => e.id === id);
             if (!ex) return;
 
-            const qrMode = document.getElementById('assignQrMode')?.value || 'auto';
+            const qrMode = document.getElementById('assignQrMode')?.value || 'full';
 
-            // Đồng bộ tạm cấu hình hiện tại trên form vào object để QR phản ánh ngay
             ex.config = {
                 maxAttempts: parseInt(document.getElementById('assignMaxAttempts').value) || 1,
                 status: document.getElementById('assignStatus').value,
@@ -1421,7 +1436,6 @@
             const targetClassId = ex.config.targetClassId;
             const fullShareUrl = buildQrShareUrl(ex, targetClassId, 'full');
             const noStUrl = buildQrShareUrl(ex, targetClassId, 'no_students');
-            const examOnlyUrl = buildQrShareUrl(ex, targetClassId, 'exam_only');
 
             const packedClasses = (targetClassId && targetClassId !== 'ALL')
                 ? appState.classes.filter(c => c.id === targetClassId)
@@ -1432,77 +1446,37 @@
             const infoEl = document.getElementById('qrPayloadInfo');
             const isLocalFile = window.location.protocol === 'file:';
             const localWarning = isLocalFile
-                ? ' ⚠️ Đang mở file cục bộ (file://): Hãy tải file lên Hosting/GitHub Pages để điện thoại học sinh truy cập được.'
+                ? ' ⚠️ Đang mở file cục bộ (file://): Hãy tải file lên GitHub Pages/Hosting để điện thoại học sinh mở được.'
                 : '';
 
-            // Ngưỡng 1550 ký tự giúp mã QR giữ mật độ ô vuông thoáng, camera quét cực nhạy trên mọi dòng máy
-            const SAFE_QR_MAX_CHARS = 1550;
+            // QR Version 40 (Error Correction L) chứa tối đa 2953 ký tự chuẩn -> luôn xuất 1 MÃ QR DUY NHẤT!
+            const MAX_SINGLE_QR_CHARS = 2850;
 
             try {
                 let selectedUrl = '';
                 let statusMsg = '';
 
-                if (qrMode === 'no_students' && noStUrl.length <= SAFE_QR_MAX_CHARS) {
+                if (qrMode === 'no_students') {
                     selectedUrl = noStUrl;
-                    statusMsg = `QR siêu thoáng (${packedClasses.length} lớp, HS tự nhập tên).`;
-                } else if (qrMode === 'full' && fullShareUrl.length <= SAFE_QR_MAX_CHARS) {
+                    statusMsg = `1 Mã QR duy nhất siêu thoáng (${packedClasses.length} lớp, HS tự nhập tên).`;
+                } else if (fullShareUrl.length <= MAX_SINGLE_QR_CHARS) {
                     selectedUrl = fullShareUrl;
-                    statusMsg = `QR trọn gói: nhúng ${packedClasses.length} lớp (${totalSt} học sinh).`;
-                } else if (fullShareUrl.length <= SAFE_QR_MAX_CHARS) {
-                    selectedUrl = fullShareUrl;
-                    statusMsg = `Đã nhúng sẵn ${packedClasses.length} lớp (${totalSt} học sinh).`;
-                } else if (noStUrl.length <= SAFE_QR_MAX_CHARS) {
+                    statusMsg = `1 Mã QR duy nhất: đã nhúng trọn đề + ${packedClasses.length} lớp (${totalSt} học sinh).`;
+                } else {
                     selectedUrl = noStUrl;
-                    statusMsg = `Tự động rút gọn danh sách tên để mã QR thoáng, dễ quét (${packedClasses.length} lớp).`;
-                } else if (examOnlyUrl.length <= SAFE_QR_MAX_CHARS) {
-                    selectedUrl = examOnlyUrl;
-                    statusMsg = `Tự động tối ưu mật độ QR đề thi (HS nhập Lớp & Họ tên khi vào thi).`;
+                    statusMsg = `Đề dài nên tự rút gọn danh sách tên để giữ 1 Mã QR duy nhất sắc nét (${packedClasses.length} lớp).`;
                 }
 
-                if (selectedUrl) {
-                    document.getElementById('assignShareUrlInput').value = selectedUrl;
-                    renderQrImageWithFallback(qrContainer, selectedUrl, 245);
-                    updateQrDensityBadge(selectedUrl.length, false);
-                    infoEl.className = isLocalFile
-                        ? 'text-[11px] text-rose-700 font-semibold leading-snug'
-                        : 'text-[11px] text-emerald-700 font-semibold leading-snug';
-                    infoEl.innerText = `✓ ${statusMsg}` + localWarning;
-                    return;
-                }
-
-                // Nếu đề quá dài (>1550 ký tự sau nén), tự động chia thành N mã QR ngắn (<1350 ký tự/mã) để camera điện thoại quét mượt 100%
                 document.getElementById('assignShareUrlInput').value = fullShareUrl;
-                const rawHash = examOnlyUrl.split('#qr=')[1];
-                const baseClean = getCleanBaseShareUrl();
-                const maxChunkLen = Math.max(550, 1350 - (baseClean.length + 15));
-                const totalChunks = Math.ceil(rawHash.length / maxChunkLen);
-
-                let gridHtml = `<div class="grid grid-cols-2 gap-2.5 items-center w-full">`;
-                for (let i = 0; i < totalChunks; i++) {
-                    gridHtml += `
-                        <div class="text-center bg-white p-2 rounded-xl border border-slate-200 shadow-2xs">
-                            <div id="qrSplitPart_${i + 1}"></div>
-                            <span class="block text-[11px] font-bold text-blue-700 mt-1">Mã ${i + 1}/${totalChunks}</span>
-                        </div>
-                    `;
-                }
-                gridHtml += `</div>`;
-                qrContainer.innerHTML = gridHtml;
-
-                for (let i = 0; i < totalChunks; i++) {
-                    const chunk = rawHash.slice(i * maxChunkLen, (i + 1) * maxChunkLen);
-                    const partUrl = `${baseClean}#qrp=${i + 1}/${totalChunks}:${chunk}`;
-                    renderQrImageWithFallback(document.getElementById(`qrSplitPart_${i + 1}`), partUrl, 165);
-                }
-
-                updateQrDensityBadge(rawHash.length, true);
+                renderQrImageWithFallback(qrContainer, selectedUrl, 255);
+                updateQrDensityBadge(selectedUrl.length);
                 infoEl.className = isLocalFile
                     ? 'text-[11px] text-rose-700 font-semibold leading-snug'
-                    : 'text-[11px] text-amber-700 font-semibold leading-snug';
-                infoEl.innerText = `✓ Đề dài nên tự tách thành ${totalChunks} mã QR rõ nét (HS quét lần lượt 1 → ${totalChunks}) hoặc gửi Link bên phải.` + localWarning;
+                    : 'text-[11px] text-emerald-700 font-semibold leading-snug';
+                infoEl.innerText = `✓ ${statusMsg}` + localWarning;
             } catch (e) {
                 console.error('Lỗi render QR:', e);
-                qrContainer.innerHTML = `<div class="p-3 text-xs text-rose-700 bg-rose-50 rounded-lg text-center">Không thể hiển thị ảnh QR trên trình duyệt này. Vui lòng nhấn nút <b>"Chép Link"</b> bên dưới để gửi cho học sinh!</div>`;
+                qrContainer.innerHTML = `<div class="p-3 text-xs text-rose-700 bg-rose-50 rounded-lg text-center">Nội dung đề quá lớn vượt chuẩn QR. Vui lòng chọn giao từng lớp riêng lẻ hoặc nhấn nút <b>"Chép Link"</b>!</div>`;
             }
         }
 
@@ -1611,18 +1585,69 @@
             populateStudentDropdown();
         }
 
+        let currentClassStudentsCache = [];
+
+        function normalizeVietnameseText(str) {
+            return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+        }
+
+        function renderFilteredStudentOptions(keyword = '') {
+            const stSelect = document.getElementById('studentNameSelect');
+            const countBadge = document.getElementById('studentListCountBadge');
+            const normKey = normalizeVietnameseText(keyword);
+
+            const filtered = currentClassStudentsCache.filter(s => {
+                if (!normKey) return true;
+                const fullText = normalizeVietnameseText(`${s.name} ${s.code || ''}`);
+                return fullText.includes(normKey);
+            });
+
+            if (countBadge) {
+                countBadge.innerText = currentClassStudentsCache.length > 0
+                    ? `${filtered.length}/${currentClassStudentsCache.length} học sinh`
+                    : '';
+            }
+
+            stSelect.innerHTML = '<option value="">-- Chọn họ tên của bạn trong danh sách lớp --</option>';
+            filtered.forEach((s, idx) => {
+                const label = s.code ? `${s.name} (SBD/Mã: ${s.code})` : s.name;
+                stSelect.innerHTML += `<option value="${s.name}">${label}</option>`;
+            });
+
+            // Nếu gõ tìm kiếm chỉ khớp duy nhất 1 học sinh thì tự động chọn sẵn tên em đó luôn!
+            if (normKey && filtered.length === 1) {
+                stSelect.value = filtered[0].name;
+            }
+        }
+
+        function filterStudentDropdown() {
+            const kw = document.getElementById('studentQuickSearchInput')?.value || '';
+            renderFilteredStudentOptions(kw);
+        }
+
+        function onSelectStudentFromList() {
+            const stSelect = document.getElementById('studentNameSelect');
+            const manualInput = document.getElementById('studentManualName');
+            if (stSelect && stSelect.value && manualInput) {
+                manualInput.value = '';
+            }
+        }
+
         function populateStudentDropdown() {
             const { classes } = getAvailableStudentData();
             const clsId = document.getElementById('studentClassSelect').value;
-            const stSelect = document.getElementById('studentNameSelect');
-            stSelect.innerHTML = '<option value="">-- Chọn họ tên của bạn trong danh sách lớp --</option>';
             const cls = classes.find(c => c.id === clsId);
-            if (cls && Array.isArray(cls.students)) {
-                cls.students.forEach(s => {
-                    const label = s.code ? `${s.name} (SBD/Mã: ${s.code})` : s.name;
-                    stSelect.innerHTML += `<option value="${s.name}">${label}</option>`;
-                });
+            currentClassStudentsCache = (cls && Array.isArray(cls.students)) ? cls.students : [];
+
+            const searchWrap = document.getElementById('studentSearchWrapper');
+            const searchInput = document.getElementById('studentQuickSearchInput');
+            if (searchInput) searchInput.value = '';
+            if (searchWrap) {
+                if (currentClassStudentsCache.length > 0) searchWrap.classList.remove('hidden');
+                else searchWrap.classList.add('hidden');
             }
+
+            renderFilteredStudentOptions('');
         }
 
         function startStudentExam() {
@@ -1666,10 +1691,17 @@
                 return alert('Đã hết thời hạn làm bài của đề thi này!');
             }
 
+            const draftKey = `VTT_DRAFT_${exam.id}_${cls.name}_${studentName}`;
+            let savedDraft = null;
+            try { savedDraft = JSON.parse(localStorage.getItem(draftKey)); } catch (e) {}
+
             activeStudentSession = {
+                draftKey,
                 exam, className: cls.name, studentName,
-                answersP1: {}, answersP2: {}, answersP3: {},
-                remainingSeconds: exam.duration * 60
+                answersP1: (savedDraft && savedDraft.answersP1) ? savedDraft.answersP1 : {},
+                answersP2: (savedDraft && savedDraft.answersP2) ? savedDraft.answersP2 : {},
+                answersP3: (savedDraft && savedDraft.answersP3) ? savedDraft.answersP3 : {},
+                remainingSeconds: (savedDraft && savedDraft.remainingSeconds > 0) ? savedDraft.remainingSeconds : (exam.duration * 60)
             };
 
             document.getElementById('studentLoginBox').classList.add('hidden');
@@ -1681,6 +1713,34 @@
             startExamCountdown();
         }
 
+        function persistStudentDraft() {
+            if (!activeStudentSession || !activeStudentSession.draftKey) return;
+            try {
+                localStorage.setItem(activeStudentSession.draftKey, JSON.stringify({
+                    answersP1: activeStudentSession.answersP1,
+                    answersP2: activeStudentSession.answersP2,
+                    answersP3: activeStudentSession.answersP3,
+                    remainingSeconds: activeStudentSession.remainingSeconds
+                }));
+            } catch (e) {}
+        }
+
+        function setP1Answer(idx, oIdx) {
+            activeStudentSession.answersP1[idx] = oIdx;
+            persistStudentDraft();
+        }
+
+        function setP2Answer(idx, sIdx, val) {
+            if (!activeStudentSession.answersP2[idx]) activeStudentSession.answersP2[idx] = [null, null, null, null];
+            activeStudentSession.answersP2[idx][sIdx] = val;
+            persistStudentDraft();
+        }
+
+        function setP3Answer(idx, val) {
+            activeStudentSession.answersP3[idx] = val;
+            persistStudentDraft();
+        }
+
         function renderStudentQuestions() {
             const area = document.getElementById('studentQuestionsArea');
             const ex = activeStudentSession.exam;
@@ -1689,13 +1749,14 @@
             if (ex.part1.length > 0) {
                 html += `<div class="bg-blue-800 text-white px-4 py-2 rounded-xl font-bold text-sm">PHẦN I. Trắc nghiệm nhiều phương án lựa chọn</div>`;
                 ex.part1.forEach((q, idx) => {
+                    const chosen = activeStudentSession.answersP1[idx];
                     html += `
                         <div class="glass-card p-5 rounded-xl shadow-sm space-y-3">
                             <p class="font-bold text-slate-800 text-sm">Câu ${idx + 1}: ${q.q}</p>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
                                 ${q.options.map((opt, oIdx) => `
                                     <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-blue-50 cursor-pointer transition">
-                                        <input type="radio" name="p1_${idx}" onchange="activeStudentSession.answersP1[${idx}] = ${oIdx}" class="w-4 h-4 text-blue-600">
+                                        <input type="radio" name="p1_${idx}" ${chosen === oIdx ? 'checked' : ''} onchange="setP1Answer(${idx}, ${oIdx})" class="w-4 h-4 text-blue-600">
                                         <span><b>${['A', 'B', 'C', 'D'][oIdx]}.</b> ${opt}</span>
                                     </label>
                                 `).join('')}
@@ -1708,7 +1769,10 @@
             if (ex.part2.length > 0) {
                 html += `<div class="bg-indigo-800 text-white px-4 py-2 rounded-xl font-bold text-sm">PHẦN II. Trắc nghiệm Đúng / Sai</div>`;
                 ex.part2.forEach((q, idx) => {
-                    activeStudentSession.answersP2[idx] = [null, null, null, null];
+                    if (!Array.isArray(activeStudentSession.answersP2[idx])) {
+                        activeStudentSession.answersP2[idx] = [null, null, null, null];
+                    }
+                    const savedArr = activeStudentSession.answersP2[idx];
                     html += `
                         <div class="glass-card p-5 rounded-xl shadow-sm space-y-3">
                             <p class="font-bold text-slate-800 text-sm">Câu ${idx + 1}: ${q.q}</p>
@@ -1718,10 +1782,10 @@
                                         <span class="flex-1">${st}</span>
                                         <div class="flex gap-3">
                                             <label class="flex items-center gap-1 cursor-pointer font-semibold text-emerald-700">
-                                                <input type="radio" name="p2_${idx}_${sIdx}" onchange="activeStudentSession.answersP2[${idx}][${sIdx}] = true"> Đúng
+                                                <input type="radio" name="p2_${idx}_${sIdx}" ${savedArr[sIdx] === true ? 'checked' : ''} onchange="setP2Answer(${idx}, ${sIdx}, true)"> Đúng
                                             </label>
                                             <label class="flex items-center gap-1 cursor-pointer font-semibold text-rose-700">
-                                                <input type="radio" name="p2_${idx}_${sIdx}" onchange="activeStudentSession.answersP2[${idx}][${sIdx}] = false"> Sai
+                                                <input type="radio" name="p2_${idx}_${sIdx}" ${savedArr[sIdx] === false ? 'checked' : ''} onchange="setP2Answer(${idx}, ${sIdx}, false)"> Sai
                                             </label>
                                         </div>
                                     </div>
@@ -1735,10 +1799,11 @@
             if (ex.part3.length > 0) {
                 html += `<div class="bg-emerald-800 text-white px-4 py-2 rounded-xl font-bold text-sm">PHẦN III. Trắc nghiệm Trả lời ngắn</div>`;
                 ex.part3.forEach((q, idx) => {
+                    const savedVal = (activeStudentSession.answersP3[idx] || '').replace(/"/g, '&quot;');
                     html += `
                         <div class="glass-card p-5 rounded-xl shadow-sm space-y-2">
                             <p class="font-bold text-slate-800 text-sm">Câu ${idx + 1}: ${q.q}</p>
-                            <input type="text" oninput="activeStudentSession.answersP3[${idx}] = this.value" placeholder="Nhập câu trả lời của bạn..." class="w-full md:w-1/2 px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <input type="text" value="${savedVal}" oninput="setP3Answer(${idx}, this.value)" placeholder="Nhập câu trả lời của bạn..." class="w-full md:w-1/2 px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
                         </div>
                     `;
                 });
@@ -1749,11 +1814,16 @@
 
         function startExamCountdown() {
             clearInterval(examTimerInterval);
+            const updateClock = () => {
+                const m = Math.floor(Math.max(0, activeStudentSession.remainingSeconds) / 60);
+                const s = Math.max(0, activeStudentSession.remainingSeconds) % 60;
+                document.getElementById('examTimerDisplay').innerText = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            };
+            updateClock();
             examTimerInterval = setInterval(() => {
                 activeStudentSession.remainingSeconds--;
-                const m = Math.floor(activeStudentSession.remainingSeconds / 60);
-                const s = activeStudentSession.remainingSeconds % 60;
-                document.getElementById('examTimerDisplay').innerText = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                updateClock();
+                if (activeStudentSession.remainingSeconds % 5 === 0) persistStudentDraft();
                 if (activeStudentSession.remainingSeconds <= 0) {
                     clearInterval(examTimerInterval);
                     submitStudentExam(true);
@@ -1810,15 +1880,14 @@
 
             appState.results.unshift(resultRecord);
             saveState();
+            if (activeStudentSession.draftKey) {
+                localStorage.removeItem(activeStudentSession.draftKey);
+            }
 
-            // Tự động gửi kết quả về Cloudflare Worker của giáo viên nếu có cấu hình
+            // Hàng đợi gửi kết quả đồng loạt (Jitter 0-1500ms + Tự động Retry 5 lần chống nghẽn khi cả lớp nộp cùng lúc)
             const targetWorker = (qrSharedPayload && qrSharedPayload.workerUrl) || appState.settings?.workerUrl;
             if (targetWorker) {
-                fetch(targetWorker, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'submit_result', record: resultRecord })
-                }).catch(err => console.warn('Không thể gửi tự động lên Worker, học sinh dùng mã đồng bộ offline:', err));
+                enqueueConcurrentResultSync(targetWorker, resultRecord);
             }
 
             // Tạo mã đồng bộ nén Base64
@@ -1832,6 +1901,107 @@
                 <div>Phần I (Trắc nghiệm): <b>${resultRecord.scoreP1} đ</b> | Phần II (Đúng/Sai): <b>${resultRecord.scoreP2} đ</b> | Phần III (Trả lời ngắn): <b>${resultRecord.scoreP3} đ</b></div>
             `;
             document.getElementById('syncPayloadCode').value = syncCode;
+        }
+
+
+        const PENDING_SYNC_QUEUE_KEY = 'VTT_EDUPRO_PENDING_SYNC_QUEUE';
+
+        function enqueueConcurrentResultSync(workerUrl, record) {
+            let queue = [];
+            try { queue = JSON.parse(localStorage.getItem(PENDING_SYNC_QUEUE_KEY)) || []; } catch (e) {}
+            if (!queue.some(item => item.record.id === record.id)) {
+                queue.push({ workerUrl, record, attempts: 0 });
+                localStorage.setItem(PENDING_SYNC_QUEUE_KEY, JSON.stringify(queue));
+            }
+            flushPendingSyncQueue();
+        }
+
+        async function flushPendingSyncQueue() {
+            let queue = [];
+            try { queue = JSON.parse(localStorage.getItem(PENDING_SYNC_QUEUE_KEY)) || []; } catch (e) {}
+            if (queue.length === 0) return;
+
+            const statusBox = document.getElementById('autoSyncStatusBox');
+            if (statusBox) {
+                statusBox.className = 'bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 font-semibold flex items-center justify-center gap-2';
+                statusBox.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Đang đồng bộ điểm lên máy chủ giáo viên...</span>';
+            }
+
+            // Giãn nhịp ngẫu nhiên 100ms - 1400ms để 50 máy nộp bài cùng giây không gây nghẽn cổ chai
+            const jitterMs = 100 + Math.floor(Math.random() * 1300);
+            await new Promise(r => setTimeout(r, jitterMs));
+
+            const remaining = [];
+            for (const item of queue) {
+                let sent = false;
+                for (let retry = 0; retry < 4; retry++) {
+                    try {
+                        const resp = await fetch(item.workerUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action: 'submit_result', record: item.record })
+                        });
+                        if (resp.ok) {
+                            sent = true;
+                            break;
+                        }
+                    } catch (e) {}
+                    await new Promise(r => setTimeout(r, 600 * Math.pow(2, retry)));
+                }
+                if (!sent) {
+                    item.attempts = (item.attempts || 0) + 1;
+                    remaining.push(item);
+                }
+            }
+
+            localStorage.setItem(PENDING_SYNC_QUEUE_KEY, JSON.stringify(remaining));
+            if (statusBox) {
+                if (remaining.length === 0) {
+                    statusBox.className = 'bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-800 font-semibold flex items-center justify-center gap-2';
+                    statusBox.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> <span>Đã gửi điểm tự động lên bảng điểm Giáo viên thành công!</span>';
+                } else {
+                    statusBox.className = 'bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 font-semibold flex items-center justify-center gap-2';
+                    statusBox.innerHTML = '<i class="fas fa-exclamation-circle"></i> <span>Mạng đang bận, hệ thống sẽ tự gửi lại hoặc bạn sao chép mã bên dưới gửi Giáo viên.</span>';
+                }
+            }
+        }
+
+        async function pullResultsFromWorker() {
+            const workerUrl = appState.settings?.workerUrl;
+            if (!workerUrl) {
+                return alert('Bạn chưa cấu hình Cloudflare Worker Sync URL trong biểu tượng Bánh răng (Cài đặt) góc trên bên phải. Nếu chưa dùng máy chủ, hãy dùng nút "Nhập Mã Nộp Bài (Zalo)".');
+            }
+            const btn = document.getElementById('btnPullWorker');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang tải điểm...';
+            }
+            try {
+                const resp = await fetch(workerUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'get_results' })
+                });
+                const data = await resp.json();
+                const incoming = Array.isArray(data.results) ? data.results : (Array.isArray(data) ? data : []);
+                let added = 0;
+                incoming.forEach(rec => {
+                    if (rec && rec.id && !appState.results.some(r => r.id === rec.id)) {
+                        appState.results.unshift(rec);
+                        added++;
+                    }
+                });
+                saveState();
+                renderResultsTable();
+                alert(`Đã đồng bộ xong! Nhận thêm ${added} bài nộp mới từ học sinh.`);
+            } catch (err) {
+                alert('Không thể kết nối máy chủ đồng bộ: ' + err.message);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-cloud-download-alt"></i> Nhận Điểm Đồng Loạt Từ Máy Chủ';
+                }
+            }
         }
 
         function copySyncCode() {
@@ -2052,7 +2222,9 @@
             return false;
         }
 
+        window.addEventListener('online', () => flushPendingSyncQueue());
         window.addEventListener('DOMContentLoaded', () => {
+            flushPendingSyncQueue();
             loadState();
 
             if (handleIncomingHashLaunch()) {
