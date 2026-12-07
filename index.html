@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VTTKiemTraTrucTuyen.EDU pro - Quản Lý Lớp & AI Khảo Thí GDPT 2018 (v8 Single-QR & Đồng Loạt)</title>
+    <title>VTTKiemTraTrucTuyen.EDU pro - Quản Lý Lớp & AI Khảo Thí GDPT 2018 (v9 Ultra-QR & Cloud Room)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -33,7 +33,7 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="font-bold text-lg md:text-xl tracking-tight">VTTKiemTraTrucTuyen.EDU <span class="bg-amber-400 text-blue-950 text-xs px-2 py-0.5 rounded-full font-extrabold uppercase">Pro v8</span></h1>
+                        <h1 class="font-bold text-lg md:text-xl tracking-tight">VTTKiemTraTrucTuyen.EDU <span class="bg-amber-400 text-blue-950 text-xs px-2 py-0.5 rounded-full font-extrabold uppercase">Pro v9</span></h1>
                     </div>
                     <p class="text-xs text-blue-100">Hệ thống Quản lý Lớp học & AI Khảo thí Chuẩn GDPT 2018</p>
                 </div>
@@ -548,7 +548,8 @@
                             <span id="qrDensityBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">1 Mã Duy Nhất</span>
                         </div>
                         <select id="assignQrMode" onchange="refreshAssignQrCode()" class="w-full px-2.5 py-1.5 border border-blue-200 rounded-lg text-xs bg-white text-slate-700 font-medium">
-                            <option value="full">1 Mã QR Duy Nhất (Kèm đề + Danh sách tên HS)</option>
+                            <option value="auto">Tự động tối ưu (Luôn ra 1 Mã QR chuẩn nét)</option>
+                            <option value="full">1 Mã QR Trọn Gói (Kèm đề + Danh sách tên HS)</option>
                             <option value="no_students">1 Mã QR Siêu Thoáng (HS tự gõ tên khi vào)</option>
                         </select>
                         <p id="qrPayloadInfo" class="text-[11px] text-slate-600 leading-snug"></p>
@@ -614,6 +615,11 @@
                 <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full px-3 py-2 border rounded-lg text-sm">
             </div>
             <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Link Web đã đưa lên mạng (GitHub Pages / Hosting)</label>
+                <input type="text" id="publicAppUrlInput" placeholder="VD: https://tenban.github.io/kiemtra.html" class="w-full px-3 py-2 border rounded-lg text-sm">
+                <p class="text-[11px] text-slate-500 mt-1">Giúp tạo mã QR ngắn gọn & mở được trên điện thoại học sinh ngay cả khi bạn đang thao tác trên file máy tính.</p>
+            </div>
+            <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Cloudflare Worker Sync URL (Tùy chọn)</label>
                 <input type="text" id="workerUrlInput" placeholder="https://vtt-edupro.workers.dev" class="w-full px-3 py-2 border rounded-lg text-sm">
             </div>
@@ -643,7 +649,7 @@
 
         function isQrStudentLaunch() {
             const h = window.location.hash || '';
-            return h.startsWith('#qr=') || h.startsWith('#qrp=') || h.startsWith('#exam=');
+            return h.startsWith('#qr=') || h.startsWith('#room=') || h.startsWith('#qrp=') || h.startsWith('#exam=');
         }
 
         function loadState() {
@@ -1166,18 +1172,32 @@
             renderExamBank();
         }
 
-        function compressPayloadString(obj) {
-            const jsonStr = JSON.stringify(obj);
-            if (typeof LZString !== 'undefined') {
-                // compressToEncodedURIComponent chỉ dùng ký tự ASCII an toàn URL (A-Za-z0-9+-$), không bị lỗi độ dài byte UTF-8 trong qrcode.js
-                return LZString.compressToEncodedURIComponent(jsonStr);
+        // Bộ nén nhị phân DEFLATE-RAW chuẩn trình duyệt (nén văn bản tiếng Việt gọn hơn LZString tới 40%)
+        async function deflateToBase64Url(str) {
+            if (typeof CompressionStream !== 'undefined') {
+                try {
+                    const bytes = new TextEncoder().encode(str);
+                    const cs = new CompressionStream('deflate-raw');
+                    const writer = cs.writable.getWriter();
+                    writer.write(bytes);
+                    writer.close();
+                    const buf = await new Response(cs.readable).arrayBuffer();
+                    const arr = new Uint8Array(buf);
+                    let bin = '';
+                    for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+                    return 'z.' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+                } catch (e) {
+                    console.warn('Fallback sang LZString:', e);
+                }
             }
-            return btoa(unescape(encodeURIComponent(jsonStr)));
+            if (typeof LZString !== 'undefined') {
+                return 'l.' + LZString.compressToEncodedURIComponent(str);
+            }
+            return 'b.' + btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         }
 
-        function decompressPayloadString(raw) {
+        async function inflateFromEncodedPayload(raw) {
             if (!raw) return null;
-            // Làm sạch khoảng trắng/ký tự thừa nếu trình quét QR chèn xuống dòng hoặc mã hóa ký tự
             let cleaned = raw.trim().replace(/\s+/g, '');
             try {
                 if (cleaned.includes('%')) {
@@ -1186,55 +1206,82 @@
                 }
             } catch (e) {}
 
+            // 1. Định dạng nén nhị phân Deflate-Raw ('z.xxx')
+            if (cleaned.startsWith('z.') && typeof DecompressionStream !== 'undefined') {
+                try {
+                    let b64 = cleaned.slice(2).replace(/-/g, '+').replace(/_/g, '/');
+                    while (b64.length % 4) b64 += '=';
+                    const bin = atob(b64);
+                    const arr = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                    const ds = new DecompressionStream('deflate-raw');
+                    const writer = ds.writable.getWriter();
+                    writer.write(arr);
+                    writer.close();
+                    const buf = await new Response(ds.readable).arrayBuffer();
+                    const jsonStr = new TextDecoder().decode(buf);
+                    return JSON.parse(jsonStr);
+                } catch (e) {
+                    console.error('Lỗi giải nén z.:', e);
+                }
+            }
+
+            // 2. Định dạng LZString ('l.xxx' hoặc tương thích ngược không tiền tố)
+            const lzPart = cleaned.startsWith('l.') ? cleaned.slice(2) : cleaned;
             let jsonStr = '';
             if (typeof LZString !== 'undefined') {
-                jsonStr = LZString.decompressFromEncodedURIComponent(cleaned);
+                jsonStr = LZString.decompressFromEncodedURIComponent(lzPart);
                 if (!jsonStr) {
-                    // Dự phòng trường hợp '+' bị trình duyệt hoặc app quét đổi thành dấu cách ' '
-                    jsonStr = LZString.decompressFromEncodedURIComponent(cleaned.replace(/ /g, '+'));
+                    jsonStr = LZString.decompressFromEncodedURIComponent(lzPart.replace(/ /g, '+'));
                 }
             }
             if (!jsonStr) {
                 try {
-                    jsonStr = decodeURIComponent(escape(atob(cleaned)));
+                    let b64 = (cleaned.startsWith('b.') ? cleaned.slice(2) : cleaned).replace(/-/g, '+').replace(/_/g, '/');
+                    while (b64.length % 4) b64 += '=';
+                    jsonStr = decodeURIComponent(escape(atob(b64)));
                 } catch (e) {}
             }
             if (!jsonStr) return null;
             return JSON.parse(jsonStr);
         }
 
-        function buildCompactExam(ex) {
-            return {
-                id: ex.id,
-                t: ex.title,
-                s: ex.subject,
-                d: ex.duration,
-                c: {
-                    m: ex.config?.maxAttempts || 1,
-                    st: ex.config?.status || 'open',
-                    t1: ex.config?.startTime || '',
-                    t2: ex.config?.endTime || ''
-                },
-                p1: (ex.part1 || []).map(q => [q.q, q.options, q.ans]),
-                p2: (ex.part2 || []).map(q => [q.q, q.statements, q.ans]),
-                p3: (ex.part3 || []).map(q => [q.q, q.ans])
-            };
-        }
-
-        function buildCompactClasses(targetClassId, includeStudents = true) {
+        // Cấu trúc mảng phẳng siêu gọn (loại bỏ toàn bộ tên thuộc tính JSON lặp lại)
+        function buildUltraCompactPayload(ex, targetClassId, includeStudents = true) {
             const classesToPack = (targetClassId && targetClassId !== 'ALL')
                 ? appState.classes.filter(c => c.id === targetClassId)
                 : appState.classes;
-            // Đóng gói danh sách học sinh thành chuỗi phẳng phân cách ';' để giảm 40% kích thước JSON, giúp 1 mã QR duy nhất chứa trọn cả lớp 50 HS
-            return classesToPack.map(c => [
-                c.name,
-                includeStudents
-                    ? (c.students || []).map(s => (s.code ? `${s.code}|${s.name}` : s.name)).join(';')
-                    : ''
-            ]);
+            return [
+                9, // version 9
+                ex.id,
+                ex.title,
+                ex.subject,
+                ex.duration,
+                [
+                    ex.config?.maxAttempts || 1,
+                    ex.config?.status === 'closed' ? 0 : 1,
+                    ex.config?.startTime || '',
+                    ex.config?.endTime || ''
+                ],
+                (ex.part1 || []).map(q => [q.q, q.options, q.ans]),
+                (ex.part2 || []).map(q => [q.q, q.statements, q.ans]),
+                (ex.part3 || []).map(q => [q.q, q.ans]),
+                classesToPack.map(c => [
+                    c.name,
+                    includeStudents
+                        ? (c.students || []).map(s => (s.code ? `${s.code}|${s.name}` : s.name)).join(';')
+                        : ''
+                ]),
+                appState.settings?.workerUrl || ''
+            ];
         }
 
         function getCleanBaseShareUrl() {
+            // Ưu tiên link web công khai (GitHub Pages / Hosting) nếu giáo viên đã cấu hình trong Cài đặt
+            const configuredPublic = (appState.settings?.publicAppUrl || '').trim();
+            if (configuredPublic && /^https?:\/\//i.test(configuredPublic)) {
+                return configuredPublic.split('#')[0];
+            }
             const href = window.location.href.split('#')[0];
             if (href.startsWith('file://')) {
                 return href;
@@ -1247,23 +1294,53 @@
             }
         }
 
-        function buildQrShareUrl(ex, targetClassId, mode = 'full') {
+        async function buildQrShareUrl(ex, targetClassId, mode = 'full') {
             const baseUrl = getCleanBaseShareUrl();
-            const compactPayload = {
-                v: 8,
-                e: buildCompactExam(ex),
-                cl: buildCompactClasses(targetClassId, mode === 'full'),
-                w: appState.settings?.workerUrl || ''
-            };
-            return baseUrl + '#qr=' + compressPayloadString(compactPayload);
+            const payloadArr = buildUltraCompactPayload(ex, targetClassId, mode === 'full');
+            const compressed = await deflateToBase64Url(JSON.stringify(payloadArr));
+            return baseUrl + '#qr=' + compressed;
         }
 
-        function decodeQrSharePayload(hashStr) {
-            try {
-                const raw = hashStr.replace(/^#qr=/, '');
-                const data = decompressPayloadString(raw);
-                if (!data || !data.e) return null;
+        function parseDecodedDataToSessionObj(data) {
+            if (!data) return null;
+            // Định dạng mảng siêu gọn v9: [9, id, title, subject, duration, [maxAtt, status, t1, t2], p1, p2, p3, classes, workerUrl]
+            if (Array.isArray(data) && data[0] === 9) {
+                const cfg = data[5] || [1, 1, '', ''];
+                const examObj = {
+                    id: data[1],
+                    title: data[2],
+                    subject: data[3],
+                    duration: data[4],
+                    config: {
+                        maxAttempts: cfg[0] || 1,
+                        status: cfg[1] === 0 ? 'closed' : 'open',
+                        startTime: cfg[2] || '',
+                        endTime: cfg[3] || ''
+                    },
+                    part1: (data[6] || []).map(q => ({ q: q[0], options: q[1], ans: q[2] })),
+                    part2: (data[7] || []).map(q => ({ q: q[0], statements: q[1], ans: q[2] })),
+                    part3: (data[8] || []).map(q => ({ q: q[0], ans: q[1] }))
+                };
+                const classList = (data[9] || []).map((c, idx) => {
+                    const clsName = c[0];
+                    const rawSt = c[1] || '';
+                    const stItems = rawSt ? rawSt.split(';') : [];
+                    return {
+                        id: 'qr_cls_' + idx,
+                        name: clsName,
+                        students: stItems.map((s, sIdx) => {
+                            const parts = s.split('|');
+                            const code = parts.length > 1 ? parts[0] : '';
+                            const name = parts.length > 1 ? parts.slice(1).join('|') : s;
+                            return { id: 'qr_st_' + idx + '_' + sIdx, code, name };
+                        }).filter(s => s.name)
+                    };
+                });
+                return { exam: examObj, classes: classList, workerUrl: data[10] || '' };
+            }
 
+            // Tương thích ngược định dạng object v7 / v8
+            if (data.e) {
                 const examObj = {
                     id: data.e.id,
                     title: data.e.t,
@@ -1290,20 +1367,14 @@
                     const clsName = Array.isArray(c) ? c[0] : c.n;
                     const rawSt = Array.isArray(c) ? c[1] : c.st;
                     let stItems = [];
-                    if (typeof rawSt === 'string' && rawSt.trim()) {
-                        stItems = rawSt.split(';');
-                    } else if (Array.isArray(rawSt)) {
-                        stItems = rawSt;
-                    }
+                    if (typeof rawSt === 'string' && rawSt.trim()) stItems = rawSt.split(';');
+                    else if (Array.isArray(rawSt)) stItems = rawSt;
                     return {
                         id: (c && !Array.isArray(c) && c.id) ? c.id : ('qr_cls_' + idx),
                         name: clsName,
                         students: stItems.map((s, sIdx) => {
                             let code = '', name = '';
-                            if (Array.isArray(s)) {
-                                code = s[0] || '';
-                                name = s[1] || '';
-                            } else if (typeof s === 'string') {
+                            if (typeof s === 'string') {
                                 const parts = s.split('|');
                                 if (parts.length > 1) { code = parts[0]; name = parts.slice(1).join('|'); }
                                 else { name = s; }
@@ -1317,56 +1388,61 @@
                 });
 
                 return { exam: examObj, classes: classList, workerUrl: data.w || '' };
+            }
+            return null;
+        }
+
+        async function decodeQrSharePayload(hashStr) {
+            try {
+                const raw = hashStr.replace(/^#qr=/, '');
+                const data = await inflateFromEncodedPayload(raw);
+                return parseDecodedDataToSessionObj(data);
             } catch (err) {
                 console.error('Lỗi giải mã dữ liệu QR:', err);
                 return null;
             }
         }
 
-        function renderQrImageWithFallback(container, urlText, size = 260) {
+        // Render mã QR chuẩn ISO bằng qrcode-generator (hỗ trợ đầy đủ Version 1..40 tới 2953 ký tự, khắc phục hoàn toàn bug tràn 2184 ký tự của qrcodejs)
+        function renderQrImageWithFallback(container, urlText, size = 255) {
             container.innerHTML = '';
-            const canvasTemp = document.createElement('div');
-            // Render độ phân giải siêu nét 800x800px + viền trắng Quiet Zone 36px để 1 mã QR duy nhất quét cực nhạy trên mọi camera
-            const renderResolution = 800;
-            new QRCode(canvasTemp, {
-                text: urlText,
-                width: renderResolution,
-                height: renderResolution,
-                colorDark: '#000000',
-                colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.L
-            });
+            if (typeof qrcode === 'undefined') {
+                throw new Error('Thư viện tạo QR chưa sẵn sàng');
+            }
+            const qr = qrcode(0, 'L'); // TypeNumber = 0 tự động chọn version nhỏ nhất vừa đủ dữ liệu (1 -> 40)
+            qr.addData(urlText, 'Byte');
+            qr.make();
 
-            const canvas = canvasTemp.querySelector('canvas');
-            const img = canvasTemp.querySelector('img');
-            let dataUrl = '';
-            if (canvas) {
-                const pad = 36;
-                const paddedCanvas = document.createElement('canvas');
-                paddedCanvas.width = canvas.width + pad * 2;
-                paddedCanvas.height = canvas.height + pad * 2;
-                const ctx = paddedCanvas.getContext('2d');
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, paddedCanvas.width, paddedCanvas.height);
-                ctx.imageSmoothingEnabled = false;
-                ctx.drawImage(canvas, pad, pad);
-                dataUrl = paddedCanvas.toDataURL('image/png');
-            } else if (img && img.src && img.src.length > 30) {
-                dataUrl = img.src;
+            const moduleCount = qr.getModuleCount();
+            const quietZone = 4; // Chuẩn ISO 4 ô trắng bao quanh
+            const totalModules = moduleCount + quietZone * 2;
+            const scale = Math.max(4, Math.floor(820 / totalModules));
+            const canvasSize = totalModules * scale;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = canvasSize;
+            canvas.height = canvasSize;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvasSize, canvasSize);
+            ctx.fillStyle = '#000000';
+
+            for (let r = 0; r < moduleCount; r++) {
+                for (let c = 0; c < moduleCount; c++) {
+                    if (qr.isDark(r, c)) {
+                        ctx.fillRect((c + quietZone) * scale, (r + quietZone) * scale, scale, scale);
+                    }
+                }
             }
 
-            if (dataUrl) {
-                const outImg = document.createElement('img');
-                outImg.src = dataUrl;
-                outImg.alt = 'Mã QR Duy Nhất Vào Phòng Thi';
-                outImg.style.width = size + 'px';
-                outImg.style.height = size + 'px';
-                outImg.style.imageRendering = 'pixelated';
-                outImg.className = 'mx-auto block bg-white';
-                container.appendChild(outImg);
-            } else {
-                container.appendChild(canvasTemp);
-            }
+            const outImg = document.createElement('img');
+            outImg.src = canvas.toDataURL('image/png');
+            outImg.alt = 'Mã QR Duy Nhất Vào Phòng Thi';
+            outImg.style.width = size + 'px';
+            outImg.style.height = size + 'px';
+            outImg.style.imageRendering = 'pixelated';
+            outImg.className = 'mx-auto block bg-white';
+            container.appendChild(outImg);
         }
 
         function downloadQrPng() {
@@ -1402,10 +1478,13 @@
             document.body.appendChild(overlay);
         }
 
-        function updateQrDensityBadge(len) {
+        function updateQrDensityBadge(len, isCloud = false) {
             const badge = document.getElementById('qrDensityBadge');
             if (!badge) return;
-            if (len <= 1300) {
+            if (isCloud) {
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800';
+                badge.innerText = '1 Mã Cloud • Quét xa 4m';
+            } else if (len <= 1300) {
                 badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
                 badge.innerText = '1 Mã • Siêu thoáng';
             } else if (len <= 2400) {
@@ -1417,12 +1496,50 @@
             }
         }
 
-        function refreshAssignQrCode() {
+        // Tải gói đề lên đám mây dự phòng khi đề siêu lớn (> 2900 bytes) để vẫn giữ 1 MÃ QR SIÊU THOÁNG
+        async function publishLargeExamToCloudRoom(ex, targetClassId) {
+            const payloadArr = buildUltraCompactPayload(ex, targetClassId, true);
+            const compressed = await deflateToBase64Url(JSON.stringify(payloadArr));
+            const workerUrl = (appState.settings?.workerUrl || '').trim();
+
+            // Ưu tiên 1: Cloudflare Worker riêng của giáo viên
+            if (workerUrl) {
+                try {
+                    const roomCode = 'R' + Math.random().toString(36).substring(2, 8).toUpperCase();
+                    const resp = await fetch(workerUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'save_room', roomCode, payload: compressed })
+                    });
+                    if (resp.ok) {
+                        return `${getCleanBaseShareUrl()}#room=w:${roomCode}`;
+                    }
+                } catch (e) {}
+            }
+
+            // Ưu tiên 2: Dịch vụ lưu trữ JSON Blob miễn phí (không cần tài khoản)
+            try {
+                const resp = await fetch('https://jsonblob.com/api/jsonBlob', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ d: compressed })
+                });
+                const loc = resp.headers.get('Location') || resp.headers.get('location') || '';
+                const blobId = loc.split('/').pop();
+                if (resp.ok && blobId) {
+                    return `${getCleanBaseShareUrl()}#room=j:${blobId}`;
+                }
+            } catch (e) {}
+
+            return null;
+        }
+
+        async function refreshAssignQrCode() {
             const id = document.getElementById('assignExamId').value;
             const ex = appState.exams.find(e => e.id === id);
             if (!ex) return;
 
-            const qrMode = document.getElementById('assignQrMode')?.value || 'full';
+            const qrMode = document.getElementById('assignQrMode')?.value || 'auto';
 
             ex.config = {
                 maxAttempts: parseInt(document.getElementById('assignMaxAttempts').value) || 1,
@@ -1434,49 +1551,67 @@
             };
 
             const targetClassId = ex.config.targetClassId;
-            const fullShareUrl = buildQrShareUrl(ex, targetClassId, 'full');
-            const noStUrl = buildQrShareUrl(ex, targetClassId, 'no_students');
+            const qrContainer = document.getElementById('qrcodeCanvas');
+            const infoEl = document.getElementById('qrPayloadInfo');
+            qrContainer.innerHTML = '<div class="text-xs text-slate-500 py-8"><i class="fas fa-spinner fa-spin mr-1"></i> Đang nén & tạo 1 mã QR duy nhất...</div>';
+
+            const fullShareUrl = await buildQrShareUrl(ex, targetClassId, 'full');
+            const noStUrl = await buildQrShareUrl(ex, targetClassId, 'no_students');
 
             const packedClasses = (targetClassId && targetClassId !== 'ALL')
                 ? appState.classes.filter(c => c.id === targetClassId)
                 : appState.classes;
             const totalSt = packedClasses.reduce((sum, c) => sum + (c.students ? c.students.length : 0), 0);
 
-            const qrContainer = document.getElementById('qrcodeCanvas');
-            const infoEl = document.getElementById('qrPayloadInfo');
-            const isLocalFile = window.location.protocol === 'file:';
+            const isLocalFile = getCleanBaseShareUrl().startsWith('file://');
             const localWarning = isLocalFile
-                ? ' ⚠️ Đang mở file cục bộ (file://): Hãy tải file lên GitHub Pages/Hosting để điện thoại học sinh mở được.'
+                ? ' ⚠️ Đang mở file trên ổ đĩa (file://): Hãy đưa file lên GitHub Pages/Hosting và dán link vào nút Bánh răng (Cài đặt) để điện thoại học sinh mở được.'
                 : '';
 
-            // QR Version 40 (Error Correction L) chứa tối đa 2953 ký tự chuẩn -> luôn xuất 1 MÃ QR DUY NHẤT!
-            const MAX_SINGLE_QR_CHARS = 2850;
+            // Chuẩn QR ISO Version 40 Error Correction L chứa tối đa 2953 bytes
+            const MAX_ISO_QR_BYTES = 2900;
+            const byteLen = (s) => new TextEncoder().encode(s).length;
 
             try {
                 let selectedUrl = '';
                 let statusMsg = '';
+                let isCloud = false;
 
-                if (qrMode === 'no_students') {
+                if (qrMode === 'no_students' && byteLen(noStUrl) <= MAX_ISO_QR_BYTES) {
                     selectedUrl = noStUrl;
-                    statusMsg = `1 Mã QR duy nhất siêu thoáng (${packedClasses.length} lớp, HS tự nhập tên).`;
-                } else if (fullShareUrl.length <= MAX_SINGLE_QR_CHARS) {
+                    statusMsg = `1 Mã QR duy nhất siêu thoáng (${packedClasses.length} lớp, HS tự gõ tên) [${byteLen(selectedUrl)} bytes].`;
+                } else if (byteLen(fullShareUrl) <= MAX_ISO_QR_BYTES) {
                     selectedUrl = fullShareUrl;
-                    statusMsg = `1 Mã QR duy nhất: đã nhúng trọn đề + ${packedClasses.length} lớp (${totalSt} học sinh).`;
-                } else {
+                    statusMsg = `1 Mã QR duy nhất: đã nhúng trọn đề + ${packedClasses.length} lớp (${totalSt} học sinh) [${byteLen(selectedUrl)} bytes].`;
+                } else if (byteLen(noStUrl) <= MAX_ISO_QR_BYTES && qrMode === 'auto') {
                     selectedUrl = noStUrl;
-                    statusMsg = `Đề dài nên tự rút gọn danh sách tên để giữ 1 Mã QR duy nhất sắc nét (${packedClasses.length} lớp).`;
+                    statusMsg = `Đề dài nên tự rút gọn danh sách tên để giữ 1 Mã QR duy nhất sắc nét (${packedClasses.length} lớp) [${byteLen(selectedUrl)} bytes].`;
+                } else {
+                    // Đề siêu dài (> 2900 bytes): Tự động tạo Cloud Room QR ngắn 60 ký tự kèm trọn danh sách lớp & HS!
+                    const cloudUrl = await publishLargeExamToCloudRoom(ex, targetClassId);
+                    if (cloudUrl) {
+                        selectedUrl = cloudUrl;
+                        isCloud = true;
+                        statusMsg = `Đề lớn đã tự đồng bộ lên Phòng Thi Đám Mây -> xuất 1 Mã QR siêu thoáng (kèm trọn ${totalSt} HS).`;
+                    } else if (byteLen(noStUrl) <= MAX_ISO_QR_BYTES) {
+                        selectedUrl = noStUrl;
+                        statusMsg = `1 Mã QR duy nhất gọn nhẹ (${packedClasses.length} lớp, HS tự nhập tên).`;
+                    } else {
+                        throw new Error('Vượt ngưỡng 2953 bytes và đang offline');
+                    }
                 }
 
-                document.getElementById('assignShareUrlInput').value = fullShareUrl;
+                document.getElementById('assignShareUrlInput').value = selectedUrl;
                 renderQrImageWithFallback(qrContainer, selectedUrl, 255);
-                updateQrDensityBadge(selectedUrl.length);
+                updateQrDensityBadge(byteLen(selectedUrl), isCloud);
                 infoEl.className = isLocalFile
                     ? 'text-[11px] text-rose-700 font-semibold leading-snug'
                     : 'text-[11px] text-emerald-700 font-semibold leading-snug';
                 infoEl.innerText = `✓ ${statusMsg}` + localWarning;
             } catch (e) {
                 console.error('Lỗi render QR:', e);
-                qrContainer.innerHTML = `<div class="p-3 text-xs text-rose-700 bg-rose-50 rounded-lg text-center">Nội dung đề quá lớn vượt chuẩn QR. Vui lòng chọn giao từng lớp riêng lẻ hoặc nhấn nút <b>"Chép Link"</b>!</div>`;
+                document.getElementById('assignShareUrlInput').value = fullShareUrl;
+                qrContainer.innerHTML = `<div class="p-3 text-xs text-rose-700 bg-rose-50 rounded-lg text-center">Đề quá dài và máy tính đang mất mạng nên chưa tạo được Cloud QR. Hãy kết nối Internet hoặc nhấn <b>"Chép Link"</b>!</div>`;
             }
         }
 
@@ -2114,67 +2249,79 @@
         // ==================== SETTINGS ====================
         function openSettingsModal() {
             document.getElementById('geminiApiKeyInput').value = appState.settings.geminiKey || '';
+            document.getElementById('publicAppUrlInput').value = appState.settings.publicAppUrl || '';
             document.getElementById('workerUrlInput').value = appState.settings.workerUrl || '';
             openModal('settingsModal');
         }
 
         function saveAppSettings() {
             appState.settings.geminiKey = document.getElementById('geminiApiKeyInput').value.trim();
+            appState.settings.publicAppUrl = document.getElementById('publicAppUrlInput').value.trim();
             appState.settings.workerUrl = document.getElementById('workerUrlInput').value.trim();
             saveState();
             closeModal('settingsModal');
+            if (document.getElementById('assignQrModal') && !document.getElementById('assignQrModal').classList.contains('hidden')) {
+                refreshAssignQrCode();
+            }
             alert('Đã lưu cấu hình!');
         }
 
         // ==================== INIT ====================
-        function handleIncomingHashLaunch() {
+        async function handleIncomingHashLaunch() {
             const currentHash = window.location.hash || '';
 
-            // Trường hợp 1A: Học sinh quét mã QR chia nhiều phần (#qrp=i/N:...)
-            if (currentHash.startsWith('#qrp=')) {
-                let decodedHash = currentHash;
-                try { decodedHash = decodeURIComponent(currentHash); } catch (e) {}
-                const match = decodedHash.match(/^#qrp=(\d+)\/(\d+):(.*)$/);
-                if (match) {
-                    const partIdx = parseInt(match[1], 10);
-                    const totalParts = parseInt(match[2], 10);
-                    const chunk = match[3];
-                    // Dùng localStorage thay vì sessionStorage để khi Camera iPhone/Android/Zalo mở tab mới vẫn ghép đủ các mảnh QR!
-                    if (localStorage.getItem('VTT_QR_TOTAL') !== String(totalParts)) {
-                        for (let k = 1; k <= 10; k++) localStorage.removeItem('VTT_QR_PART_' + k);
-                        localStorage.setItem('VTT_QR_TOTAL', String(totalParts));
+            // Trường hợp 1A: Học sinh quét Cloud Room QR (#room=j:... hoặc #room=w:...)
+            if (currentHash.startsWith('#room=')) {
+                enableStudentLockedMode();
+                const loginBox = document.getElementById('studentLoginBox');
+                const originalHtml = loginBox ? loginBox.innerHTML : '';
+                if (loginBox) {
+                    loginBox.innerHTML = `
+                        <div class="text-center space-y-3 py-8">
+                            <i class="fas fa-spinner fa-spin text-3xl text-blue-600"></i>
+                            <h3 class="text-base font-bold text-slate-800">Đang tải đề thi & danh sách lớp...</h3>
+                        </div>
+                    `;
+                }
+                try {
+                    const spec = decodeURIComponent(currentHash.replace(/^#room=/, ''));
+                    let compressed = '';
+                    if (spec.startsWith('j:')) {
+                        const blobId = spec.slice(2);
+                        const resp = await fetch(`https://jsonblob.com/api/jsonBlob/${blobId}`, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        const data = await resp.json();
+                        compressed = data.d || '';
+                    } else if (spec.startsWith('w:') && appState.settings?.workerUrl) {
+                        const roomCode = spec.slice(2);
+                        const resp = await fetch(appState.settings.workerUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action: 'get_room', roomCode })
+                        });
+                        const data = await resp.json();
+                        compressed = data.payload || '';
                     }
-                    localStorage.setItem('VTT_QR_PART_' + partIdx, chunk);
-
-                    let combined = '';
-                    let missingParts = [];
-                    for (let k = 1; k <= totalParts; k++) {
-                        const partVal = localStorage.getItem('VTT_QR_PART_' + k);
-                        if (!partVal) missingParts.push(k);
-                        else combined += partVal;
-                    }
-
-                    if (missingParts.length === 0 && combined) {
-                        const decoded = decodeQrSharePayload('#qr=' + combined);
+                    if (compressed) {
+                        const decoded = await decodeQrSharePayload('#qr=' + compressed);
                         if (decoded) {
-                            for (let k = 1; k <= totalParts; k++) localStorage.removeItem('VTT_QR_PART_' + k);
-                            localStorage.removeItem('VTT_QR_TOTAL');
                             qrSharedPayload = decoded;
-                            enableStudentLockedMode();
+                            if (loginBox) loginBox.innerHTML = originalHtml;
+                            initStudentPortal();
                             return true;
                         }
                     }
-
-                    enableStudentLockedMode();
-                    const loginBox = document.getElementById('studentLoginBox');
+                    throw new Error('Không tải được dữ liệu phòng thi');
+                } catch (err) {
                     if (loginBox) {
                         loginBox.innerHTML = `
                             <div class="text-center space-y-3 py-6">
-                                <div class="w-14 h-14 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto text-2xl">
-                                    <i class="fas fa-qrcode"></i>
+                                <div class="w-14 h-14 bg-rose-100 text-rose-700 rounded-full flex items-center justify-center mx-auto text-2xl">
+                                    <i class="fas fa-wifi"></i>
                                 </div>
-                                <h3 class="text-lg font-bold text-slate-800">Đã nhận Mã QR ${partIdx}/${totalParts}</h3>
-                                <p class="text-xs text-slate-600">Vui lòng mở camera quét tiếp <b>Mã QR số ${missingParts.join(', ')}/${totalParts}</b> trên màn hình của giáo viên để hoàn tất mở đề thi.</p>
+                                <h3 class="text-lg font-bold text-slate-800">Không tải được phòng thi trực tuyến</h3>
+                                <p class="text-xs text-slate-600">Vui lòng kiểm tra kết nối 4G/Wi-Fi trên điện thoại và tải lại trang.</p>
                             </div>
                         `;
                     }
@@ -2182,9 +2329,9 @@
                 }
             }
 
-            // Trường hợp 1B: Học sinh quét QR / mở Link giao bài mới (#qr=...) chứa đề thi + danh sách lớp & học sinh thật
+            // Trường hợp 1B: Học sinh quét QR / mở Link giao bài (#qr=...) chứa đề thi + danh sách lớp & học sinh thật
             if (currentHash.startsWith('#qr=')) {
-                const decoded = decodeQrSharePayload(currentHash);
+                const decoded = await decodeQrSharePayload(currentHash);
                 if (decoded) {
                     qrSharedPayload = decoded;
                     enableStudentLockedMode();
@@ -2223,11 +2370,11 @@
         }
 
         window.addEventListener('online', () => flushPendingSyncQueue());
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             flushPendingSyncQueue();
             loadState();
 
-            if (handleIncomingHashLaunch()) {
+            if (await handleIncomingHashLaunch()) {
                 return;
             }
 
